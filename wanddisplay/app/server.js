@@ -1041,6 +1041,15 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
     if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) return servePage(res);
+    // Kurzadresse fürs Wandpanel: /p (erster Bereich aus panel.json) oder /p/2 (zweiter Bereich …)
+    const pm = req.method === 'GET' && url.pathname.match(/^\/(?:p|panel)(?:\/(\d+))?\/?$/i);
+    if (pm) {
+      const zs = panelZones(), z = zs[Math.max(0, Math.min(zs.length - 1, (Number(pm[1]) || 1) - 1))];
+      const q = new URLSearchParams({ ansicht: 'panel' });
+      if (z && Array.isArray(z.rooms)) { q.set('raum', z.rooms.join(',')); q.set('titel', z.name || ''); }
+      res.writeHead(302, { Location: `/?${q.toString()}`, 'Cache-Control': 'no-store' });
+      return res.end();
+    }
     if (req.method === 'GET' && STATIC[url.pathname]) {
       const [file, type] = STATIC[url.pathname];
       return send(res, 200, fs.readFileSync(path.join(PUBLIC_DIR, file)), type, { 'Cache-Control': 'public, max-age=86400' });

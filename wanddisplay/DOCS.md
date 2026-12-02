@@ -66,6 +66,7 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
   (`hide` in `PANEL_ZONES`, z. B. Dunstabzug im Wohnbereich).
   Ab 1.13.0 stehen die Bereiche in **`panel.json`** neben `config.json` (Samba-Freigabe `addon_configs`, Ordner
   `…_wanddisplay`), nicht mehr im Code. Änderungen gelten sofort, ohne Neustart. Vorlage: `panel.example.json`.
+  Kurzadresse (ab 1.13.1): `http://<HA-IP>:8090/p` öffnet den ersten Bereich, `/p/2` den zweiten usw.
   Ab 1.12.5: je Bereich feste Reihenfolge (`order`), eigene Anzeigenamen (`names`), Gruppen nur fürs Panel (`groups`,
   z. B. die 8 uRail-Spots) und breite Dimmer-Karten mit Helligkeitsbalken direkt am Panel (`dim`).
   Ab 1.12.7: Kommt das Panel aus seinem Ruhemodus zurück und der Browser ist nicht mehr im Vollbild, zeigt die
