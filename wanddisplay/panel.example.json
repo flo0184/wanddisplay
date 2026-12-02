@@ -1,0 +1,13 @@
+[
+  {
+    "name": "Wohnbereich",
+    "icon": "sofa",
+    "rooms": ["Wohnzimmer", "Esszimmer", "Küche"],
+    "hide": ["Dunstabzug", "light.beispiel_raumgruppe"],
+    "order": ["Deckenspots", "light.esstisch", "light.kueche_decke", "media_player.fernseher"],
+    "dim": ["Deckenspots"],
+    "names": { "light.kueche_decke": "Küche", "media_player.fernseher": "Fernseher" },
+    "groups": [{ "id": "pn-spots", "name": "Deckenspots", "members": ["ha:light.spot_1", "ha:light.spot_2"] }]
+  },
+  { "name": "Schlafzimmer", "icon": "bed", "rooms": ["Schlafzimmer"] }
+]

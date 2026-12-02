@@ -1,0 +1,82 @@
+# Wanddisplay
+
+Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
+
+- Öffnen am iPad: `http://<Adresse von Home Assistant>:8090`
+- Die Verbindung zu Home Assistant entsteht automatisch (kein Token nötig).
+- Einstellungen liegen in `config.json` im Samba-Share **addon_configs** → Ordner `…_wanddisplay`.
+  Nach Änderungen das Add-on neu starten.
+- Eigenes Hintergrundfoto: `background.jpg` in denselben Ordner legen.
+- Kameras: Das Add-on bringt **go2rtc** (Version 1.9.15, MIT-Lizenz) mit. Es hält pro Kamera eine Verbindung
+  und liefert das Live-Bild per WebRTC über **Port 8557** (TCP und UDP, nur im Heimnetz nötig).
+  Klappt WebRTC nicht, wird automatisch auf HLS ausgewichen. Die erzeugte Einstellung liegt als
+  `go2rtc.yaml` im selben Ordner und wird bei jedem Start neu geschrieben.
+- Leuchten zusammenfassen: In **Räume** bei „Beleuchtung“ auf **Zusammenfassen** tippen und die Leuchten
+  auswählen (z. B. mehrere Deckenspots). Sie erscheinen dann als eine Kachel, die alle gemeinsam schaltet und dimmt.
+  Bearbeiten oder Auflösen über die Detailansicht der Gruppe. Gespeichert in `settings.json` (gilt für alle Geräte).
+- „Gerade an“ in der Übersicht: Zeile antippen öffnet die Detailansicht, waagrecht über eine Lampe wischen dimmt sie.
+- **Homera** (zweiter Bedienmodus, ab 1.4.0): Einstellungen (Zahnrad) → Bedienung → **Homera**, oder einmal
+  `http://<Home Assistant>:8090/?modus=homera` öffnen (zurück mit `?modus=klassisch`). Eine Seite pro Raum mit großen
+  Karten, Raum-Leiste unten, Rückgängig nach jeder Aktion, große Medienkarte mit Cover, Weiter/Zurück, Zufall,
+  Wiederholen und Lautstärke. Das Befehlsfeld „Frag Homera“ schickt Sätze an **Home Assistant Assist**
+  (es gelten die Freigaben aus HA → Einstellungen → Sprachassistenten). Türen aufsperren/öffnen wird dabei immer
+  abgelehnt – das geht nur über die Nuki-App. In der Handy-Ansicht bleibt es bei der Handy-Ansicht.
+- **Homera-Favoriten** (ab 1.5.0): Stern in der linken Leiste. Oben deine festen Favoriten (über „Bearbeiten“
+  auswählen, Reihenfolge = Reihenfolge der Auswahl; gespeichert im Add-on, gilt für alle Displays), darunter
+  „Gerade an“ und „Oft benutzt“ (zählt, was an diesem Display bedient wird, ältere Bedienungen verblassen nach ~2 Wochen).
+- **Stimmung** (ab 1.6.0): ersetzt in der Übersicht die große Helligkeitskachel. Zeigt die Home-Assistant-Szenen
+  `scene.offen_…` (Hell, Essen, Gemütlich, Film), antippen blendet sie über 2 s ein. Die zuletzt gewählte Szene ist
+  markiert, bis eine ihrer Lampen von Hand verstellt wird. „Alles aus“ (quer: Symbol oben) schaltet alle Lampen aus,
+  die in einer der Szenen vorkommen. Gemeinsames Dimmen weiterhin über das Regler-Symbol. Gibt es keine solchen
+  Szenen, bleibt die alte Helligkeitskachel.
+  In **Homera** (ab 1.6.1, ab 1.6.2 als flache Leiste neben der Lichtkarte) erscheint sie auf den Raumseiten des offenen Bereichs (Wohnzimmer, Esszimmer)
+  und oben auf der Favoritenseite, jeweils mit „Rückgängig“ im Hinweis.
+- **Homera-Startseite = Favoriten** (ab 1.8.0): Erster Reiter der Leiste unten ist **Favoriten** (raumunabhängig),
+  Homera startet dort. Oben Stimmung und **alle Kameras in einer Karte** (Umschalter im Bild, Standard: Innenhof,
+  die Wahl merkt sich das Display), darunter die Favoriten als flache Zeilen. Die Geräte des kurzzeitigen
+  „Schnellzugriffs“ (1.7.x: Fernseher, Terrasse, Außenbeleuchtung, Haustürlampe) wurden einmalig an die Favoriten
+  angehängt. Die Lichtkarte der Raumseiten ist kompakt (waagrechter Balken, Warm/Neutral/Kalt nebeneinander).
+  Fernseher: Ausschalten geht immer, Einschalten nur, wenn Home Assistant es unterstützt (sonst Fernbedienung).
+- **Übersicht** (ab 1.9.0): Startseite und Favoriten sind eine Seite. Erster Reiter unten und Haus-Symbol links
+  führen dorthin: Begrüßung, Stimmung, alle Kameras, laufende Musik, Favoriten, Wetter, darunter „Gerade an“.
+  Der runde Knopf rechts in der Leiste schaltet dort alle Lichter aus (bzw. die zuletzt gemerkten wieder an).
+- **Homera am iPhone** (ab 1.11.0): Homera gibt es auch in der Handy-Ansicht (einschalten am Handy über Mehr →
+  Einstellungen → Bedienung → Homera, gilt nur für dieses Gerät). Eine Spalte mit zwei Kachelspalten wie in Apple Home:
+  Kachel antippen = an/aus, lange drücken = Einstellungen (Dimmen, Farbe) als Blatt von unten. Leiste unten: Übersicht,
+  Räume, Kameras, Musik, Mehr (Geräte, Energie, Einkauf, Kalender, Hinweise, Einstellungen). Auf den Raumseiten
+  schwebt die Raumauswahl über der Leiste, Hinweise mit „Rückgängig“ erscheinen oben. Wie bisher am Handy: kein
+  „Tür öffnen“, Klingeln nur als Hinweis, kein Sperrbildschirm.
+- **iPhone-Übersicht kompakt** (ab 1.11.1): Oben Stimmungen, darunter alle Kameras als Mosaik (eine große Kachel,
+  zwei kleine daneben, wie im klassischen Layout), dann eine schmale Musik-/TV-Leiste (Pause, Weiter; antippen öffnet
+  Musik) und direkt danach die Favoriten. Die Leiste erscheint nur, wenn etwas läuft oder zuletzt lief.
+- **iPhone-Raumseiten** (ab 1.11.2): Unter „Räume“ zeigt jeder Raum am iPhone nur seine eigenen Geräte –
+  keine Musik/TV-Karte aus anderen Räumen, kein Wetter und eine Kamera nur, wenn sie wie der Raum heißt. Oben steht im
+  Raum nur das Raumklima, die Außentemperatur erscheint auf der Übersicht. Wand und iPad bleiben unverändert.
+- **Wandpanel** (ab 1.12.0, z. B. Sonoff NSPanel Pro Gen2 mit 480 × 480): Adresse
+  `http://<HA-IP>:8090/?ansicht=panel&raum=Wohnzimmer,Esszimmer,Küche&titel=Wohnbereich` im Kiosk-Browser des Panels
+  öffnen (wird gemerkt). Zeigt nur diesen Bereich im Homera-Look: oben Name, Raumtemperatur, Luftfeuchte, außen, Uhr und
+  „Alles aus“; darunter Stimmungen (wenn der Bereich dazugehört), die Musik im Bereich und Kacheln für Lichter, Schalter
+  und TV (antippen = an/aus, lange drücken = Helligkeit/Farbe), Rollos, laufende Haushaltsgeräte und offene Fenster.
+  Bereichsnamen **antippen** → zwischen Bereichen wechseln (Wohnbereich, Terrasse & Garten, Flur & Eingang,
+  Schlafzimmer, Kinderzimmer – festgelegt in `server.js`, `PANEL_ZONES`); lange drücken → Räume und Namen ändern. Nach 2 Minuten schwarzer Uhr-Bildschirm.
+  Bei Klingeln Kamerabild, aber **kein „Tür öffnen“** am Panel (nur am Wanddisplay).
+  Ab 1.12.3: Die erste Berührung schaltet den Browser in den Vollbildmodus (Adressleiste weg). Empfohlen am NSPanel:
+  Browser „Fennec F-Droid“ (eigene Browser-Engine, unabhängig von der Android-WebView), nicht die Home-Assistant-App.
+  Ab 1.12.4: Räume erscheinen in der Reihenfolge der Adresse; je Bereich lassen sich Geräte ausblenden
+  (`hide` in `PANEL_ZONES`, z. B. Dunstabzug im Wohnbereich).
+  Ab 1.13.0 stehen die Bereiche in **`panel.json`** neben `config.json` (Samba-Freigabe `addon_configs`, Ordner
+  `…_wanddisplay`), nicht mehr im Code. Änderungen gelten sofort, ohne Neustart. Vorlage: `panel.example.json`.
+  Ab 1.12.5: je Bereich feste Reihenfolge (`order`), eigene Anzeigenamen (`names`), Gruppen nur fürs Panel (`groups`,
+  z. B. die 8 uRail-Spots) und breite Dimmer-Karten mit Helligkeitsbalken direkt am Panel (`dim`).
+  Ab 1.12.7: Kommt das Panel aus seinem Ruhemodus zurück und der Browser ist nicht mehr im Vollbild, zeigt die
+  Panel-Ansicht sofort den Uhr-Bildschirm; ein Tipp weckt ihn und schaltet wieder auf Vollbild. Der Ruhemodus des
+  Panels darf also aktiv bleiben.
+- **Außentemperatur in der Homera-Kopfzeile** (ab 1.10.1): Wettersymbol + aktuelle Temperatur am Standort (aus dem
+  Wetter), links neben dem Raumklima.
+- **Beschattung** (ab 1.10.0): Rollos, Zip-Screens und Markisen aus Home Assistant (`cover.*`, z. B. Somfy über
+  Overkiz, Velux über HomeKit Device). Homera: Karte je Rollo mit Stoff-Balken (nach unten ziehen = schließen) und
+  Knöpfen Auf/Stopp/Zu/„my“ (my nur, wenn das Gerät einen „Meine Position“-Knopf hat); als Favorit eine flache Zeile.
+  Klassisch: Gruppe „Beschattung“ in Räume und Geräte, mit Schieberegler.
+- **Produktbilder** (ab 1.8.1): Homera zeigt bei Herd/Backofen, Geschirrspüler, IKEA Symfonisk und Sonos Beam ein
+  freigestelltes Produktfoto (in `app/public/img/`) statt Symbol bzw. Plattenteller – in den Karten und als kleines
+  Bild in den Zeilen. Läuft Musik, dreht sich das Cover klein vor dem Lautsprecher; bei Geräten zeigt ein Balken den Fortschritt.

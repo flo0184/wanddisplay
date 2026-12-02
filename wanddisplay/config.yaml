@@ -1,0 +1,23 @@
+name: Wanddisplay
+version: "1.13.0"
+slug: wanddisplay
+description: Dashboard für das Wand-iPad – Home Assistant, Homebridge, Kameras, Energie, Pool, Einkaufsliste
+url: https://github.com/flo0184/wanddisplay
+arch:
+  - amd64
+  - aarch64
+startup: application
+boot: auto
+init: false
+homeassistant_api: true
+ports:
+  8090/tcp: 8090
+  8557/tcp: 8557
+  8557/udp: 8557
+ports_description:
+  8090/tcp: Wanddisplay (im Browser des iPads öffnen)
+  8557/tcp: Live-Bild der Kameras (WebRTC)
+  8557/udp: Live-Bild der Kameras (WebRTC)
+webui: "http://[HOST]:[PORT:8090]/"
+map:
+  - addon_config:rw
