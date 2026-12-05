@@ -23,6 +23,8 @@ function findBin() {
 
 const q = (s) => JSON.stringify(String(s)); // YAML versteht JSON-Zeichenketten
 const nameFor = (camId, i) => `c_${String(camId).replace(/[^\w-]/g, '_')}_${i}`;
+// Kameraname für Frigate: „Türklingel“ → tuerklingel
+const frigateName = (name) => String(name || 'kamera').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'kamera';
 
 function createGo2rtc({ dataDir, ffmpeg }) {
   const bin = findBin();
@@ -37,13 +39,15 @@ function createGo2rtc({ dataDir, ffmpeg }) {
     const lines = [
       '# wird vom Wanddisplay erzeugt – Änderungen hier werden überschrieben',
       `api: { listen: ${q(`127.0.0.1:${API_PORT}`)} }`,
-      `rtsp: { listen: ${q(`127.0.0.1:${RTSP_PORT}`)} }`,
+      // RTSP auch im internen Home-Assistant-Netz (nicht nach außen freigegeben): Frigate liest die Kameras darüber,
+      // ohne die Kamera-Passwörter zu kennen
+      `rtsp: { listen: ${q(`:${RTSP_PORT}`)} }`,
       `webrtc: { listen: ${q(`:${WEBRTC_PORT}`)}${host ? `, candidates: [ ${q(`${host}:${WEBRTC_PORT}`)} ]` : ''} }`,
       'srtp: { listen: "" }', 'rtmp: { listen: "" }',
       ffmpeg ? `ffmpeg: { bin: ${q(ffmpeg)} }` : '',
       'log: { level: warn }',
       'streams:',
-      ...Object.entries(streams).map(([n, url]) => `  ${n}: [ ${q(url)}, ${q(`ffmpeg:${n}#audio=opus`)} ]`),
+      ...Object.entries(streams).map(([n, url]) => (n.startsWith('frigate_') ? `  ${n}: [ ${q(url)} ]` : `  ${n}: [ ${q(url)}, ${q(`ffmpeg:${n}#audio=opus`)} ]`)),
     ].filter(Boolean);
     if (!Object.keys(streams).length) lines.push('  {}');
     fs.writeFileSync(cfgPath, lines.join('\n').replace('streams:\n  {}', 'streams: {}') + '\n', { mode: 0o600 });
@@ -97,15 +101,27 @@ function createGo2rtc({ dataDir, ffmpeg }) {
     if (!bin) return;
     const next = {};
     byUrl.clear();
+    const aliases = {};
     for (const c of cameras) {
       const urls = (c.streams || []).map((s) => s.url);
       if (c.snapshot && !urls.includes(c.snapshot)) urls.unshift(c.snapshot);
+      const mine = [];
       urls.forEach((u, i) => {
         if (!/^rtsps?:\/\//i.test(u || '')) return;
         const n = nameFor(c.id, i);
         next[n] = u; byUrl.set(u, n);
+        const q0 = (c.streams || []).find((s) => s.url === u);
+        mine.push({ n, res: q0 ? parseInt(String(q0.name).replace(/\D+/g, ''), 10) || 0 : 0 });
       });
+      // feste Namen für Frigate: frigate_<kamera>_detect (kleinste Auflösung) und frigate_<kamera>_record (größte)
+      if (mine.length) {
+        const slug = frigateName(c.name);
+        mine.sort((a, b) => a.res - b.res);
+        aliases[`frigate_${slug}_detect`] = `rtsp://127.0.0.1:${RTSP_PORT}/${mine[0].n}`;
+        aliases[`frigate_${slug}_record`] = `rtsp://127.0.0.1:${RTSP_PORT}/${mine[mine.length - 1].n}`;
+      }
     }
+    Object.assign(next, aliases);
     const k = JSON.stringify(next);
     if (k === key && (proc || starting)) return;
     key = k; streams = next;
@@ -157,4 +173,4 @@ function createGo2rtc({ dataDir, ffmpeg }) {
   return { available: Boolean(bin), bin, sync, relay, relayFailed, hasStream, webrtc, stop: () => { stopping = true; stop(); }, port: WEBRTC_PORT };
 }
 
-module.exports = { createGo2rtc, nameFor };
+module.exports = { createGo2rtc, nameFor, frigateName };
