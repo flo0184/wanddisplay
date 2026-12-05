@@ -83,6 +83,12 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
   bzw. 1.12.: das Saison-Motiv wechselt zwischen Adventkranz und Christbaum mit „Noch … Tage bis Weihnachten“, am 6.12.
   zusätzlich Nikolaus.
 - **Panel randlos** (ab 1.15.1): Kopfzeile sitzt bündig am oberen Rand, kein Rand mehr rund um die Seite.
+- **Ruhebildschirm als Ambient-Ansicht** (ab 1.16.0, Vorbild Loxone Ambient Mode; ersetzt Himmel und Szenenwechsel aus 1.15):
+  schwarz, oben Uhr, Datum, Saison-Motiv und Wetter, darunter Kacheln mit dem, was gerade aktiv ist (farbig: Licht mit Räumen,
+  Musik mit Cover, Fernseher, Stimmung, laufende Haushaltsgeräte mit Restzeit, Beschattung, PV; Warnungen orange/rot: Haustür,
+  offene Fenster, Müll mit „Erledigt“) und ruhiger Hausinfo in Grau (Innenklima, Pool, nächster Termin). iPad bis 12 Kacheln,
+  Panel 6 Kacheln für den eigenen Bereich (Haustür/Fenster/Müll dort als eine Kachel „Hinweise“). Jede Minute minimal versetzt,
+  neu gezeichnet nur bei Änderungen; 22:00–05:30 ganz schwarz, nur echte Warnungen bleiben.
 - **Aufwecken ohne Nebenwirkung** (ab 1.14.1, iPad und Panel): Der Tipp auf den Uhr-/Ruhebildschirm weckt nur auf –
   er löst nichts aus, was darunter liegt. Erst der nächste Tipp bedient.
   Ab 1.12.5: je Bereich feste Reihenfolge (`order`), eigene Anzeigenamen (`names`), Gruppen nur fürs Panel (`groups`,
