@@ -226,7 +226,7 @@ function createHA(cfg = {}) {
         track: [a.media_artist, a.media_title].filter(Boolean).join(' – '), group: Array.isArray(a.group_members) && a.group_members.length > 1 ? `${a.group_members.length} Lautsprecher` : '',
         // für die große Medienkarte (Homera): Cover, Titel, Position und was der Lautsprecher kann
         title: a.media_title || '', artist: a.media_artist || a.media_album_artist || '', album: a.media_album_name || '', source: a.app_name || a.source || '',
-        channel: a.media_channel || '', // Radiosender (z. B. Sonos)
+        channel: radioName(a), // Radiosender (Sonos meldet ihn oft nicht – dann aus Stream-Adresse und Senderliste)
         speakers: Array.isArray(a.group_members) ? a.group_members.filter((x) => typeof x === 'string') : [], // gruppierte Lautsprecher (Entitäts-IDs)
         art: typeof a.entity_picture === 'string' ? a.entity_picture : '',
         position: Number.isFinite(a.media_position) ? a.media_position : null, duration: Number.isFinite(a.media_duration) ? a.media_duration : null,
@@ -398,4 +398,21 @@ function createHA(cfg = {}) {
   return { rooms, moods, moodsOff, set, probe, browseMedia, playMedia, fetchImage, mediaPlayers, assist, status: () => ({ live: wsOk, error: lastError, changed }) };
 }
 
-module.exports = { createHA, HAError };
+// Radiosender ermitteln: media_channel, sonst Stream-Adresse (z. B. „…orf-live…/oe3…“) mit der Senderliste des Lautsprechers abgleichen
+function radioName(a) {
+  if (a.media_channel) return String(a.media_channel);
+  const id = String(a.media_content_id || '');
+  if (!/^(x-rincon-mp3radio|x-sonosapi-stream|x-sonosapi-radio|x-sonosapi-hls|aac|hls-radio)/i.test(id) && a.media_content_type !== 'radio') return '';
+  const norm = (x) => String(x).toLowerCase().replace(/ö/g, 'oe').replace(/ä/g, 'ae').replace(/ü/g, 'ue');
+  const skip = /^(http|https|www|com|net|org|at|de|ch|live|stream|streams|mp3|aac|radio|icecast|shoutcast|ors|hq|lq|q2a|high|low|listen|sid|flags|sn)$/;
+  const toks = norm(id.replace(/^[a-z-]+:\/*/i, '')).split(/[^a-z0-9]+/).filter((t) => t.length >= 2 && !skip.test(t) && !/^\d+$/.test(t));
+  let best = '', score = 0;
+  for (const src of Array.isArray(a.source_list) ? a.source_list : []) {
+    const words = norm(src).split(/[^a-z0-9]+/);
+    const sc = toks.filter((t) => words.includes(t)).length;
+    if (sc > score || (sc && sc === score && String(src).length < best.length)) { best = String(src); score = sc; }
+  }
+  return best ? best.replace(/\s*\([^)]*\)\s*$/, '') : 'Radio';
+}
+
+module.exports = { createHA, HAError, radioName };

@@ -99,6 +99,8 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
   Symbol). Musik-Karte zeigt Cover, Sender bzw. Album, Titel und klein die Lautsprecher, auf denen gerade gespielt wird
   (Sonos-Gruppe, mit Gerätefoto wo vorhanden); am Panel stehen die Lautsprecher im Kachelnamen. Platz für 3 Kacheln bleibt
   reserviert, damit die Uhr beim Seitenwechsel nicht springt.
+  Ab 1.17.1: meldet Sonos keinen Sendernamen, wird er aus der Stream-Adresse und der Senderliste des Lautsprechers ermittelt
+  (z. B. „ORF Hitradio OE3“), sonst steht „Radio“.
 - **Aufwecken ohne Nebenwirkung** (ab 1.14.1, iPad und Panel): Der Tipp auf den Uhr-/Ruhebildschirm weckt nur auf –
   er löst nichts aus, was darunter liegt. Erst der nächste Tipp bedient.
   Ab 1.12.5: je Bereich feste Reihenfolge (`order`), eigene Anzeigenamen (`names`), Gruppen nur fürs Panel (`groups`,
