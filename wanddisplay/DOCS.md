@@ -123,3 +123,6 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
 - **Panel wacht schneller auf** (ab 1.17.3): Geht das Display aus, wird der Ruhebildschirm sofort aufgebaut, damit er beim Aufwachen
   (Annäherung) schon fertig dasteht. Daten und Live-Verbindung holt das Panel erst 1,5 s nach dem Aufwachen und nur einmal. Der
   Ruhebildschirm am Panel ist leichter zu zeichnen: einfarbiger Hintergrund, keine weichen Schatten, keine Gleitbewegung.
+- **Panel: Annäherung zeigt gleich das Dashboard** (ab 1.17.4): Geht das Display aus, legt das Panel die Startseite des Bereichs bereit;
+  weckt die Annäherung es auf, steht sofort das Dashboard da (der erste Tipp holt das Vollbild zurück). Ganz schwarz wird der
+  Ruhebildschirm (iPad und Panel) nur noch nachts (22:00–05:30) und erst nach über 1 Stunde ohne Bedienung.

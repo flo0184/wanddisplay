@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-05-panel-schnell">
+<meta name="dashboard-version" content="2026-12-05-panel-direkt">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -5386,20 +5386,14 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
       if (req) { try { const r = req.call(el, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } catch { /* egal */ } }
     };
     document.addEventListener('pointerup', goFull, true);
-    // Nach dem Ruhemodus des Panels (Bildschirm aus / Sonoff-Bildschirmschoner) ist der Browser nicht mehr im Vollbild.
-    // Dann gleich den Uhr-Bildschirm zeigen: der erste Tipp weckt ihn und schaltet wieder auf Vollbild.
-    const lostFull = () => {
-      const d = document;
-      if (d.visibilityState !== 'visible' || d.fullscreenElement || d.webkitFullscreenElement) return;
-      if (typeof sleepNow === 'function' && $('idle').hidden) sleepNow(true); // steht schon da: nichts neu aufbauen
+    // Display geht aus (Ruhemodus des Panels): schon jetzt die Startseite des Bereichs bereitlegen. Weckt die Annäherung
+    // das Display wieder, steht sofort das Dashboard da – kein Ruhebildschirm dazwischen. Der erste Tipp holt das Vollbild zurück.
+    const panelReady = () => {
+      if (pnPage !== 'home') { pnPage = 'home'; idleDirty = true; }
+      if (typeof closeDetail === 'function') closeDetail();
+      if (typeof wake === 'function') wake();
     };
-    document.addEventListener('visibilitychange', () => {
-      // Display geht aus: Ruhebildschirm jetzt schon aufbauen, damit er beim Aufwachen (Annäherung) sofort fertig dasteht
-      if (document.visibilityState === 'hidden' && typeof sleepNow === 'function' && $('idle').hidden) { try { sleepNow(true); } catch { /* egal */ } return; }
-      setTimeout(lostFull, 300);
-    });
-    document.addEventListener('fullscreenchange', () => setTimeout(lostFull, 300));
-    document.addEventListener('webkitfullscreenchange', () => setTimeout(lostFull, 300));
+    document.addEventListener('visibilitychange', () => { try { panelReady(); } catch { /* egal */ } });
     let pnTimer = null, pnLong = false;
     document.addEventListener('pointerdown', (e) => {
       if (!e.target.closest('[data-pn-zone]')) return;
@@ -7028,7 +7022,8 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
   const idleDate = new Intl.DateTimeFormat('de-AT', { weekday: 'long', day: 'numeric', month: 'long' });
   // ---------- Ruhebildschirm als Ambient-Ansicht: Uhr, Datum, Wetter, Saison-Motiv und Kacheln mit dem, was gerade aktiv ist.
   // Bewusst ohne laufende Animationen: alles ist statisch und ändert sich höchstens einmal pro Minute (kühl und sparsam).
-  const IDLE_NIGHT = [22, 5.5]; // von 22:00 bis 05:30 ganz schwarz
+  const IDLE_NIGHT = [22, 5.5]; // von 22:00 bis 05:30 ganz schwarz …
+  const IDLE_BLACK_MS = 60 * 60 * 1000; // … aber erst nach über 1 Stunde ohne Bedienung (davor der normale Ruhebildschirm)
   const hFloat = (d) => d.getHours() + d.getMinutes() / 60;
   function isIdleNight(now = new Date()) { const h = hFloat(now); return h >= IDLE_NIGHT[0] || h < IDLE_NIGHT[1]; }
   function easterSunday(y) { // Gauß'sche Osterformel
@@ -7189,7 +7184,7 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
     return out.sort((a, b) => a.prio - b.prio);
   }
   function updateIdle() {
-    const now = new Date(), idle = $('idle'), night = isIdleNight(now);
+    const now = new Date(), idle = $('idle'), night = isIdleNight(now) && Date.now() - lastActive > IDLE_BLACK_MS;
     idle.classList.toggle('i-black', night);
     idleRotate(false);
     const se0 = seasonOf(now), se = se0.variants ? se0.variants[idleSaisonN % se0.variants.length] : se0;
@@ -7231,7 +7226,9 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
     if (PANEL && pnPage !== 'home') { pnPage = 'home'; render(); }
     closeDetail(); if (camFullId) closeCam(); $('confirm').hidden = true; $('themes').hidden = true; idleRotate(true); updateIdle(); $('idle').hidden = false;
   }
+  let lastActive = Date.now(); // letzte Bedienung (oder Aufwachen des Panels)
   function wake() {
+    lastActive = Date.now();
     $('idle').hidden = true;
     if (idleDirty) { idleDirty = false; render(); }
     clearTimeout(idleTimer);
