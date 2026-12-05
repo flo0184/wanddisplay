@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-05-wandpanel-loxone">
+<meta name="dashboard-version" content="2026-12-05-weckklick">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -6952,7 +6952,13 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
     e.stopPropagation();
     if (e.target.closest('[data-trash-done], [data-trash-undo]')) return; // Erledigt tippen, ohne aufzuwecken
     e.preventDefault(); wake();
+    wakeSwallow = Date.now() + 900; // dieser Tipp weckt nur – er darf nichts darunter auslösen
   });
+  // Der Tipp auf den Uhr-Bildschirm wird beim Loslassen sonst als Klick auf die Taste darunter gewertet (v. a. bei Touch).
+  let wakeSwallow = 0;
+  ['click', 'dblclick', 'contextmenu'].forEach((ev) => window.addEventListener(ev, (e) => {
+    if (Date.now() < wakeSwallow) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); if (ev === 'click') wakeSwallow = 0; }
+  }, true));
   $('idle').addEventListener('click', (e) => {
     e.stopPropagation();
     if (e.target.closest('[data-trash-done]')) trashSetDone(true);
