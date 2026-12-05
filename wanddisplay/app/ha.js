@@ -226,6 +226,8 @@ function createHA(cfg = {}) {
         track: [a.media_artist, a.media_title].filter(Boolean).join(' – '), group: Array.isArray(a.group_members) && a.group_members.length > 1 ? `${a.group_members.length} Lautsprecher` : '',
         // für die große Medienkarte (Homera): Cover, Titel, Position und was der Lautsprecher kann
         title: a.media_title || '', artist: a.media_artist || a.media_album_artist || '', album: a.media_album_name || '', source: a.app_name || a.source || '',
+        channel: a.media_channel || '', // Radiosender (z. B. Sonos)
+        speakers: Array.isArray(a.group_members) ? a.group_members.filter((x) => typeof x === 'string') : [], // gruppierte Lautsprecher (Entitäts-IDs)
         art: typeof a.entity_picture === 'string' ? a.entity_picture : '',
         position: Number.isFinite(a.media_position) ? a.media_position : null, duration: Number.isFinite(a.media_duration) ? a.media_duration : null,
         positionAt: a.media_position_updated_at || null, idle: s.state === 'idle' || s.state === 'off',

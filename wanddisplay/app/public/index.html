@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-05-ambient-dunkler">
+<meta name="dashboard-version" content="2026-12-05-ambient-glas2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -790,7 +790,8 @@ input[type="range"].slider::-moz-range-thumb { width: 28px; height: 28px; border
 #idle.i-black.idle { background: #000; }
 /* iPad, Wand und Panel: ruhige Ambient-Ansicht im Homera-Stil (Vorbild Loxone Ambient Mode). Links Wetter, große Uhr, Datum und höchstens
    drei Kacheln (bei mehr seitenweise im Minutentakt, Punkte zeigen die Seite); rechts laufende Musik oder das Saison-Motiv.
-   Hintergrund = Homera-Verlauf, stark abgedunkelt. Aktive Kacheln hell wie in Homera, ruhige Info als Glaskarte. */
+   Hintergrund = Homera-Verlauf, stark abgedunkelt. Kacheln als „umgedrehtes“ Liquid Glass: fast durchsichtig, Lichtkante oben;
+   aktiv = farbiges Symbol und ein Hauch der Farbe im Glas. Ohne Unschärfe-Effekt (Hintergrund ist ruhig, spart Rechenzeit). */
 #idle.idle:not(.i-black) { padding: 0; background: linear-gradient(rgba(6, 5, 4, .76), rgba(6, 5, 4, .76)),
   radial-gradient(55% 50% at 12% 18%, rgba(176, 140, 98, .55), transparent 70%), radial-gradient(50% 55% at 92% 85%, rgba(70, 92, 104, .55), transparent 70%),
   linear-gradient(160deg, #57493b 0%, #2e2924 55%, #1d1a17 100%); }
@@ -806,43 +807,46 @@ input[type="range"].slider::-moz-range-thumb { width: 28px; height: 28px; border
 #idle .am-date { margin-top: 14px; font-size: 26px; font-weight: 400; color: rgba(243, 241, 236, .72); }
 #idle .am-date b { font-weight: 400; color: inherit; }
 #idle .am-list { position: relative; margin-top: 40px; }
-#idle .am-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; gap: 10px; align-content: start; }
+#idle .am-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3, 80px); gap: 10px; align-content: start; } /* Platz für 3 Kacheln bleibt reserviert – die Uhr springt nicht */
 #idle .am-dots { position: absolute; left: -32px; top: 50%; transform: translateY(-50%); display: grid; gap: 10px; }
-#idle .am-t.am-dev .am-i { background: transparent !important; }
-#idle .am-t.am-dev .am-i img { position: static; width: 100%; height: 100%; object-fit: contain; }
-.am-np .am-art.dev img { object-fit: contain; padding: 14%; box-sizing: border-box; }
-.am-np small img { width: 22px; height: 22px; object-fit: contain; vertical-align: -6px; margin-right: 8px; }
 .am-dots i { display: block; width: 10px; height: 10px; border-radius: 50%; background: rgba(243, 241, 236, .28); }
 .am-dots i.cur { background: #f3f1ec; }
-#idle .am-t { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; row-gap: 2px; align-content: center; padding: 14px 20px 14px 14px; border-radius: 24px;
-  background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .08); color: #f3f1ec; }
+#idle .am-t { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; row-gap: 2px; align-content: center; padding: 12px 26px 12px 12px; border-radius: 999px;
+  border: 1px solid transparent; color: rgba(243, 241, 236, .9);
+  background: linear-gradient(rgba(58, 56, 53, .30), rgba(58, 56, 53, .22)) padding-box,
+    linear-gradient(155deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .06) 38%, rgba(255, 255, 255, .03) 62%, rgba(255, 255, 255, .14)) border-box;
+  box-shadow: inset 0 0 22px rgba(255, 255, 255, .035), 0 10px 26px rgba(0, 0, 0, .28); }
 #idle .am-h { display: contents; }
-#idle .am-i { grid-row: 1 / 3; align-self: center; width: 52px; height: 52px; background: rgba(255, 255, 255, .09); color: rgba(243, 241, 236, .72); }
+#idle .am-i { grid-row: 1 / 3; align-self: center; width: 52px; height: 52px; background: rgba(255, 255, 255, .06); color: rgba(243, 241, 236, .6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 0 10px rgba(255, 255, 255, .03); }
 #idle .am-i svg { width: 24px; height: 24px; }
-#idle .am-h small { grid-column: 2; align-self: end; font-size: 18px; font-weight: 600; color: #f3f1ec; }
+#idle .am-h small { grid-column: 2; align-self: end; font-size: 18px; font-weight: 600; color: rgba(243, 241, 236, .92); }
 #idle .am-v { grid-column: 2; align-self: start; display: flex; min-width: 0; white-space: nowrap; }
 #idle .am-v b { flex: none; max-width: 100%; font-size: 16px; font-weight: 400; color: rgba(243, 241, 236, .62); }
-#idle .am-v span { flex: 0 1 auto; min-width: 0; margin: 0; font-size: 16px; color: rgba(243, 241, 236, .45); }
+#idle .am-v span { flex: 0 1 auto; min-width: 0; margin: 0; font-size: 16px; color: rgba(243, 241, 236, .4); }
 #idle .am-v span::before { content: "\00a0· "; }
-#idle .am-t.on { background: #aea99f; border-color: transparent; color: #1d1c19; } /* gedimmtes Homera-Creme: klar „an“, aber nicht grell */
-#idle .am-t.on .am-h small { color: #1d1c19; }
-#idle .am-t.on .am-v b { color: rgba(29, 28, 25, .66); }
-#idle .am-t.on .am-v span { color: rgba(29, 28, 25, .45); }
-#idle .am-t.on .am-i { background: color-mix(in srgb, var(--tc) 82%, #000); color: rgba(20, 16, 8, .88); }
-#idle .am-t.crit { background: #bfa19b; }
-#idle .am-t.am-trash { padding-right: 140px; }
-#idle .am-t.am-trash .am-i { background: none; }
+/* aktiv: Glas bleibt neutral (wie im Vorbild), nur das Symbol trägt die Farbe */
+#idle .am-t.on .am-i { background: color-mix(in srgb, var(--tc) 72%, #000); color: rgba(20, 16, 8, .88); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25); }
+#idle .am-t.crit { background: linear-gradient(rgba(120, 40, 34, .32), rgba(120, 40, 34, .22)) padding-box, linear-gradient(155deg, rgba(255, 150, 140, .45), rgba(255, 255, 255, .05) 40%, rgba(255, 150, 140, .18)) border-box; }
+#idle .am-t.am-trash { padding-right: 150px; }
+#idle .am-t.am-trash .am-i { background: none; box-shadow: none; }
 #idle .am-t.am-trash .am-i svg { width: 38px; height: 44px; }
-#idle .am-bar { height: 4px; background: rgba(29, 28, 25, .08); }
-#idle .am-btn { top: 50%; right: 14px; transform: translateY(-50%); background: #1d1c19; color: #fff; padding: 10px 16px; font-size: 15px; }
+#idle .am-bar { left: 78px; right: 30px; bottom: 9px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .07); }
+#idle .am-bar i { border-radius: inherit; }
+#idle .am-btn { top: 50%; right: 14px; transform: translateY(-50%); border-radius: 999px; background: rgba(255, 255, 255, .1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22); color: #f3f1ec; padding: 10px 16px; font-size: 15px; }
 #idle .am-r { flex: none; width: min(340px, 32vw); }
-.am-np { padding: 20px; border-radius: 32px; background: rgba(30, 29, 27, .6); border: 1px solid rgba(255, 255, 255, .07); color: rgba(243, 241, 236, .86); }
+.am-np { padding: 20px; border-radius: 34px; color: rgba(243, 241, 236, .86); border: 1px solid transparent;
+  background: linear-gradient(rgba(58, 56, 53, .30), rgba(58, 56, 53, .22)) padding-box, linear-gradient(155deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .06) 38%, rgba(255, 255, 255, .03) 62%, rgba(255, 255, 255, .14)) border-box;
+  box-shadow: inset 0 0 22px rgba(255, 255, 255, .035), 0 10px 26px rgba(0, 0, 0, .28); }
 .am-np .am-art { position: relative; aspect-ratio: 1; max-width: 100%; border-radius: 22px; overflow: hidden; display: grid; place-items: center; background: rgba(255, 255, 255, .08); color: rgba(243, 241, 236, .4); }
 .am-np .am-art svg { width: 30%; height: 30%; }
 .am-np .am-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.am-np small { display: block; margin-top: 16px; font-size: 14px; color: rgba(243, 241, 236, .58); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.am-np small { display: block; margin-top: 16px; font-size: 13px; letter-spacing: .02em; color: rgba(243, 241, 236, .58); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .am-np b { display: block; margin-top: 4px; font-size: 24px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .am-np span { display: block; margin-top: 2px; font-size: 17px; color: rgba(243, 241, 236, .62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.am-devs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.am-np .am-dv { display: inline-flex; margin: 0; align-items: center; gap: 6px; max-width: 100%; padding: 3px 11px 3px 3px; border-radius: 999px; background: rgba(255, 255, 255, .07); font-size: 13px; color: rgba(243, 241, 236, .75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.am-np .am-dv img, .am-np .am-dv svg { flex: none; width: 24px; height: 24px; object-fit: contain; }
+.am-np .am-dv svg { width: 14px; height: 14px; padding: 5px; border-radius: 50%; background: rgba(255, 255, 255, .08); }
 .am-sea { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
 .am-sea .am-art { width: min(260px, 100%); }
 .am-sea .am-art svg { display: block; width: 100%; height: auto; }
@@ -2248,10 +2252,11 @@ html.panel #idle .am-date { margin-top: 1.6vmin; gap: 2vmin; font-size: 4.2vmin;
 html.panel #idle .am-season { padding: .4vmin 2.4vmin .4vmin .8vmin; gap: 1.2vmin; }
 html.panel #idle .am-season svg { width: 5.6vmin; height: 5.6vmin; }
 html.panel #idle .am-list { margin-top: 4vmin; }
-html.panel #idle .am-grid { gap: 1.8vmin; }
+html.panel #idle .am-grid { gap: 1.8vmin; grid-template-rows: repeat(3, 13.4vmin); }
 html.panel #idle .am-dots { left: -4.2vmin; gap: 1.6vmin; }
 html.panel .am-dots i { width: 1.8vmin; height: 1.8vmin; }
-html.panel #idle .am-t { column-gap: 2.6vmin; padding: 1.8vmin 3vmin 1.8vmin 2vmin; border-radius: 4.6vmin; }
+html.panel #idle .am-t { column-gap: 2.6vmin; padding: 1.8vmin 4.4vmin 1.8vmin 2vmin; border-radius: 999px; }
+html.panel #idle .am-bar { left: 13.6vmin; right: 5vmin; bottom: 1.4vmin; }
 html.panel #idle .am-i { width: 9.4vmin; height: 9.4vmin; }
 html.panel #idle .am-i svg { width: 4.6vmin; height: 4.6vmin; }
 html.panel #idle .am-t.am-trash .am-i svg { width: 7vmin; height: 8vmin; }
@@ -2890,7 +2895,7 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
           L('uRail Deckenspot 4', { on: false, brightness: 55, colorTemperature: 370, ...CT }),
           { id: id(), kind: 'light', name: 'Vitrine', on: false },
           { id: id(), kind: 'outlet', name: 'Fernseher', on: true, inUse: true },
-          S('Sonos Arc', { playing: true, volume: 24, track: 'Kammerton Quartett – Nachtfahrt', title: 'Nachtfahrt', artist: 'Kammerton Quartett', album: 'Lichter der Stadt', source: 'Spotify', art: DEMO_ART('#1d3b5a', '#e2814a'), position: 74, duration: 251, positionAt: new Date().toISOString(), shuffle: false, repeat: 'off', can: { prev: true, next: true, seek: true, shuffle: true, repeat: true, stop: true } }),
+          S('Sonos Arc', { playing: true, volume: 24, track: 'Kammerton Quartett – Nachtfahrt', title: 'Nachtfahrt', artist: 'Kammerton Quartett', album: 'Lichter der Stadt', source: 'Spotify', speakers: ['media_player.sonos_arc', 'media_player.symfonisk_kuche'], art: DEMO_ART('#1d3b5a', '#e2814a'), position: 74, duration: 251, positionAt: new Date().toISOString(), shuffle: false, repeat: 'off', can: { prev: true, next: true, seek: true, shuffle: true, repeat: true, stop: true } }),
           { id: id(), kind: 'temperature', name: 'Temperatur', value: 21.4 },
           { id: id(), kind: 'humidity', name: 'Luftfeuchte', value: 46 },
         ] },
@@ -7071,11 +7076,18 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
     st.style.setProperty('--ix', `${((Math.random() * 2 - 1) * 1.6).toFixed(1)}vmin`);
     st.style.setProperty('--iy', `${((Math.random() * 2 - 1) * 1.6).toFixed(1)}vmin`);
   }
+  // Medien: wo gespielt wird (Sonos-Gruppe) und was (Sender oder Album)
+  function npDevices(m) {
+    const ids = (m.speakers || []).length > 1 ? m.speakers : [];
+    const list = ids.map((e) => byId(`ha:${e}`) || { id: `ha:${e}`, kind: 'media', name: e.replace(/^media_player\./, '').replace(/_/g, ' ').replace(/(^|\s)\S/g, (c) => c.toUpperCase()) });
+    return list.length ? list : [m];
+  }
+  const npSource = (m) => (m.channel ? { k: 'Sender', v: m.channel } : m.album ? { k: 'Album', v: m.album } : m.source ? { k: '', v: m.source } : null);
+  const npDevHtml = (d) => { const src = prodImg(d); return `<span class="am-dv">${src ? `<img src="${src}" alt="">` : svg(d.tv ? 'tv' : 'media', 2.2)}${esc(d.name)}</span>`; };
   const setHtml = (id, h) => { const el = $(id); if (el._h !== h) { el.innerHTML = h; el._h = h; } }; // nur neu zeichnen, wenn sich etwas geändert hat
   // Ambient-Kacheln (Loxone-Vorbild): was gerade aktiv ist, farbig; ruhige Hausinfo grau. Am Panel nur der eigene Bereich.
   const AM_C = { light: '#f5c95a', music: '#6fd08c', tv: '#7cb6ff', mood: '#d6a7ff', cover: '#8fd0e8', pv: '#ffb547', pool: '#5fd3e6', info: '#c9d2cf', warn: '#ff9f4a', crit: '#ff5a4e' };
-  function amTile({ c = AM_C.info, on = false, cls = '', icon = 'info', img = '', dev = '', label, value, sub = '', bar = null, btn = '' }) {
-    if (dev) return amTile({ c, on, cls: `${cls} am-dev`.trim(), icon: `<img src="${esc(dev)}" alt="">`, label, value, sub, bar, btn });
+  function amTile({ c = AM_C.info, on = false, cls = '', icon = 'info', img = '', label, value, sub = '', bar = null, btn = '' }) {
     const ic = img ? `<img src="${esc(img)}" alt="">${svg(icon, 2)}` : String(icon).startsWith('<') ? icon : svg(icon, 2);
     return `<div class="am-t${on ? ' on' : ''}${cls ? ` ${cls}` : ''}" style="--tc:${c}"><div class="am-h"><span class="am-i">${ic}</span><small>${esc(label)}</small></div>`
       + `<div class="am-v"><b>${esc(value)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>${bar != null ? `<span class="am-bar"><i style="width:${bar}%"></i></span>` : ''}${btn}</div>`;
@@ -7116,7 +7128,8 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
     // Musik und Fernseher
     (PANEL ? P.spk : medias().filter((m) => !m.tv)).filter((m) => m.playing).slice(0, PANEL ? 1 : 2).forEach((m) => {
       const meta = hmMeta(m);
-      add(5, { key: 'music', c: AM_C.music, on: true, icon: 'media', dev: prodImg(m), img: hmArt(m), label: m.name, value: meta.title, sub: meta.artist }); // Gerätefoto vor Cover
+      const src = npSource(m), devs = npDevices(m);
+      add(5, { key: 'music', c: AM_C.music, on: true, icon: 'media', img: hmArt(m), label: devs.map((d) => d.name).join(' + '), value: meta.title, sub: src ? src.v : meta.artist });
     });
     (PANEL ? P.tvs : medias().filter((m) => m.tv)).filter((t) => t.on || t.playing).forEach((t) => {
       const meta = hmMeta(t);
@@ -7180,8 +7193,10 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
       setHtml('idle-season', `${se.art}<span>${esc(se.short || se.title)}</span>`);
     } else if (np) {
       const meta = hmMeta(np), art = hmArt(np);
-      const dev = prodImg(np);
-      setHtml('idle-side', `<div class="am-np"><div class="am-art${!art && dev ? ' dev' : ''}">${svg('media', 1.6)}${art ? `<img src="${esc(art)}" alt="">` : dev ? `<img src="${esc(dev)}" alt="">` : ''}</div><small>${dev && art ? `<img src="${esc(dev)}" alt="">` : ''}${esc(np.name)} · läuft</small><b>${esc(meta.title)}</b>${meta.artist ? `<span>${esc(meta.artist)}</span>` : ''}</div>`);
+      const src = npSource(np);
+      setHtml('idle-side', `<div class="am-np"><div class="am-art">${svg('media', 1.6)}${art ? `<img src="${esc(art)}" alt="">` : ''}</div>`
+        + `<small>${src ? esc(src.k ? `${src.k} · ${src.v}` : src.v) : 'Wiedergabe'}</small><b>${esc(meta.title)}</b>${meta.artist ? `<span>${esc(meta.artist)}</span>` : ''}`
+        + `<div class="am-devs">${npDevices(np).map(npDevHtml).join('')}</div></div>`);
       setHtml('idle-season', `${se.art}<span>${esc(se.title)}</span>`);
     } else {
       setHtml('idle-side', `<div class="am-sea"><div class="am-art">${se.art}</div><b>${esc(se.title)}</b></div>`);

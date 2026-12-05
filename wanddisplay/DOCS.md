@@ -94,7 +94,11 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
   laufende Musik mit Cover oder das Saison-Motiv. Das Panel behält die 6 Kacheln.
   Ab 1.16.2 sind die aktiven Kacheln gedimmt (gedecktes Creme statt Weiß).
   Ab 1.16.3 hat das Panel dieselbe ruhige Ansicht (höchstens 3 Kacheln für den Bereich, seitenweise; Musik als Kachel, keine rechte Spalte).
-  Ab 1.16.4 insgesamt dunkler (Hintergrund, Uhr, Kacheln) und bei laufender Musik das Gerätefoto des Lautsprechers (z. B. Symfonisk, Beam) statt des Musik-Symbols.
+  Ab 1.16.4 insgesamt dunkler (Hintergrund, Uhr, Kacheln).
+  Ab 1.17.0 Kacheln und Musik-Karte als dunkles, fast durchsichtiges Glas in Pillenform mit heller Lichtkante (aktiv = farbiges
+  Symbol). Musik-Karte zeigt Cover, Sender bzw. Album, Titel und klein die Lautsprecher, auf denen gerade gespielt wird
+  (Sonos-Gruppe, mit Gerätefoto wo vorhanden); am Panel stehen die Lautsprecher im Kachelnamen. Platz für 3 Kacheln bleibt
+  reserviert, damit die Uhr beim Seitenwechsel nicht springt.
 - **Aufwecken ohne Nebenwirkung** (ab 1.14.1, iPad und Panel): Der Tipp auf den Uhr-/Ruhebildschirm weckt nur auf –
   er löst nichts aus, was darunter liegt. Erst der nächste Tipp bedient.
   Ab 1.12.5: je Bereich feste Reihenfolge (`order`), eigene Anzeigenamen (`names`), Gruppen nur fürs Panel (`groups`,
