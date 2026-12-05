@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-05-kochen">
+<meta name="dashboard-version" content="2026-12-05-panel-schnell">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2241,6 +2241,13 @@ html.panel .pn-ro svg { width: 16px; height: 16px; opacity: 0; flex: none; }
 html.panel .pn-ro[aria-pressed="true"] { background: var(--hm-accent, #2e9e5b); color: var(--hm-accent-ink, #fff); border-color: transparent; }
 html.panel .pn-ro[aria-pressed="true"] svg { opacity: 1; }
 /* Ruhebildschirm am Panel: dieselbe ruhige Ansicht wie am iPad, im Quadrat ohne rechte Spalte (Musik steht als Kachel in der Liste) */
+/* Panel-Hardware ist schwach: beim Aufwachen muss das erste Bild sofort stehen – einfarbiger Hintergrund, Glas ohne weiche Schatten,
+   Lichtkante als einfache helle Oberkante statt Verlauf, Versatz gegen Einbrennen ohne Gleitbewegung */
+html.panel #idle.idle:not(.i-black) { background: #0f0d0b; }
+html.panel #idle .am { transition: none; }
+html.panel #idle .am-t { background: rgba(58, 56, 53, .26); border: 1px solid rgba(255, 255, 255, .09); border-top-color: rgba(255, 255, 255, .24); border-left-color: rgba(255, 255, 255, .16); box-shadow: none; }
+html.panel #idle .am-t.crit { background: rgba(120, 40, 34, .3); border-color: rgba(255, 150, 140, .22); border-top-color: rgba(255, 150, 140, .42); }
+html.panel #idle .am-i, html.panel #idle .am-t.on .am-i, html.panel #idle .am-btn { box-shadow: none; }
 html.panel #idle .am { padding: 5vmin 6vmin; gap: 0; }
 html.panel #idle .am-l { max-width: none; }
 html.panel #idle .am-r { display: none; }
@@ -5384,9 +5391,13 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
     const lostFull = () => {
       const d = document;
       if (d.visibilityState !== 'visible' || d.fullscreenElement || d.webkitFullscreenElement) return;
-      if (typeof sleepNow === 'function') sleepNow(true);
+      if (typeof sleepNow === 'function' && $('idle').hidden) sleepNow(true); // steht schon da: nichts neu aufbauen
     };
-    document.addEventListener('visibilitychange', () => setTimeout(lostFull, 300));
+    document.addEventListener('visibilitychange', () => {
+      // Display geht aus: Ruhebildschirm jetzt schon aufbauen, damit er beim Aufwachen (Annäherung) sofort fertig dasteht
+      if (document.visibilityState === 'hidden' && typeof sleepNow === 'function' && $('idle').hidden) { try { sleepNow(true); } catch { /* egal */ } return; }
+      setTimeout(lostFull, 300);
+    });
     document.addEventListener('fullscreenchange', () => setTimeout(lostFull, 300));
     document.addEventListener('webkitfullscreenchange', () => setTimeout(lostFull, 300));
     let pnTimer = null, pnLong = false;
@@ -7248,7 +7259,7 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
     if (PHONE && !PANEL) return;
     try { if ('wakeLock' in navigator && document.visibilityState === 'visible') await navigator.wakeLock.request('screen'); } catch { /* nicht erlaubt */ }
   }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); refresh(); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); if (!PANEL) refresh(); } });
 
   if (!DEMO) {
     const img = new Image();
@@ -7310,7 +7321,8 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
   setInterval(() => { if (view === 'home' && !detailId && $('idle').hidden) render(); }, 60000);
   wake(); keepAwake();
   refresh(true); refreshCalendar(); refreshCameras(); openLive();
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { openLive(); if (view === 'shop' && !DEMO) api.bring('sync').catch(() => {}); refresh(true); } });
+  // Am Panel (schwacher Prozessor) erst das Bild zeigen, dann nach 1,5 s Daten und Live-Verbindung holen
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(() => { if (document.visibilityState !== 'visible') return; openLive(); if (view === 'shop' && !DEMO) api.bring('sync').catch(() => {}); refresh(true); }, PANEL ? 1500 : 0); });
   setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, POLL_MS);
   setInterval(refreshCalendar, CAL_MS);
   setInterval(tickCameras, CAM_MS);

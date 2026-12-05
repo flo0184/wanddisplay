@@ -120,3 +120,6 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
 - **Stimmung „Kochen“** (ab 1.17.2): neue HA-Szene `scene.offen_kochen` (wie „Gemütlich“ plus Küchen-Deckenlicht) erscheint als
   5. Stimmung (Hell · Essen · Kochen · Gemütlich · Film) mit Topf-Symbol. Die HA-Automation „Kochen: Licht nach Außenhelligkeit“
   regelt danach die übrigen Lampen nach dem Lichtsensor des Bewegungsmelders Haustüre. Homera: 5 Stimmungen als 3 + 2, am iPhone in einer Reihe.
+- **Panel wacht schneller auf** (ab 1.17.3): Geht das Display aus, wird der Ruhebildschirm sofort aufgebaut, damit er beim Aufwachen
+  (Annäherung) schon fertig dasteht. Daten und Live-Verbindung holt das Panel erst 1,5 s nach dem Aufwachen und nur einmal. Der
+  Ruhebildschirm am Panel ist leichter zu zeichnen: einfarbiger Hintergrund, keine weichen Schatten, keine Gleitbewegung.
