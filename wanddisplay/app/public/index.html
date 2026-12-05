@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-05-ruhebildschirm">
+<meta name="dashboard-version" content="2026-12-05-weihnachten">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -443,8 +443,8 @@ img { max-width: 100%; }
 .ibtn.big svg { width: 22px; height: 22px; }
 .ibtn[disabled] { opacity: .35; cursor: default; }
 
-.panel { min-height: 0; overflow-y: auto; padding: var(--gap); border-radius: calc(var(--r) + 6px); background: var(--panel); border: 1px solid var(--panel-border); scrollbar-width: none; }
-.panel::-webkit-scrollbar { display: none; }
+.panel:where(:not(html)) { min-height: 0; overflow-y: auto; padding: var(--gap); border-radius: calc(var(--r) + 6px); background: var(--panel); border: 1px solid var(--panel-border); scrollbar-width: none; }
+.panel:where(:not(html))::-webkit-scrollbar { display: none; }
 .cards {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap);
   grid-template-areas: "light climate" "all climate" "dim rooms" "week week";
@@ -772,6 +772,9 @@ input[type="range"].slider::-moz-range-thumb { width: 28px; height: 28px; border
 #idle .line:empty, #idle .i-info:empty { display: none; }
 /* Nachts ganz schwarz – nur echte Warnungen (Wasser, Rauch, Schloss-Störung) bleiben als roter Hinweis */
 #idle.i-black { background: #000; }
+/* iPad/Wand: Ruhebildschirm schlicht schwarz – der farbige Himmel bleibt dem Panel vorbehalten */
+html:not(.panel) #idle.idle { background: #000; }
+html:not(.panel) #idle .i-sky { display: none; }
 #idle.i-black .i-sky { display: none; }
 #idle.i-black .i-stage > *:not(.line) { display: none !important; }
 #idle.i-black .line .i-chip:not(.crit) { display: none; }
@@ -1288,7 +1291,7 @@ input[type="range"].slider::-moz-range-thumb { width: 28px; height: 28px; border
   radial-gradient(70% 90% at 0% 110%, rgba(30, 200, 210, .22), transparent 60%),
   linear-gradient(155deg, rgba(23, 105, 141, .92) 0%, rgba(13, 69, 102, .92) 48%, rgba(10, 43, 64, .94) 100%); }
 .dialog.glass, .detail.glass { background: var(--sheen, none), var(--glass-hi); }
-.panel { box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .12); }
+.panel:where(:not(html)) { box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .12); }
 /* ausgewählter Reiter und Leiste: gewölbte Glaslinse */
 .tabs button[aria-current="page"], .rail button[aria-current="page"] {
   background: linear-gradient(180deg, color-mix(in srgb, var(--sel-bg) 100%, transparent), color-mix(in srgb, var(--sel-bg) 82%, transparent));
@@ -2056,7 +2059,7 @@ html.panel .pn-back { flex: none; width: 13vmin; height: 13vmin; border-radius: 
 html.panel .pn-back svg { width: 6.4vmin; height: 6.4vmin; }
 html.panel .pn-title { flex: 1; min-width: 0; margin: 0; font-size: 6.6vmin; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html.panel .pn-clock.sm b { font-size: 5.6vmin; }
-html.panel .pn-home { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 2.6vmin; height: calc(100vh - 30vmin); min-height: 60vmin; }
+html.panel .pn-home { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 2.6vmin; height: calc(100vh - 25.5vmin); min-height: 60vmin; }
 /* 5–6 Kacheln: drei Reihen, Kachel quer (Symbol links, Text rechts), passt ohne Scrollen auf 480 × 480 */
 html.panel .pn-home.n5, html.panel .pn-home.n6 { gap: 2.2vmin; }
 html.panel .pn-home.n5 .pn-cat:first-child { grid-column: 1 / -1; }
@@ -6981,10 +6984,17 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
     if (m === 12 && d >= 24 && d <= 26) return { key: 'xmas', title: 'Frohe Weihnachten', art: SEASON_ART.tree() };
     if (m === 12 && d === 31) return { key: 'nye', title: 'Guten Rutsch!', art: SEASON_ART.fireworks() };
     if (m === 1 && d === 1) return { key: 'ny', title: 'Prosit Neujahr!', art: SEASON_ART.fireworks() };
-    if (m === 12 && d === 6) return { key: 'niko', title: 'Heute ist Nikolaus', art: SEASON_ART.boot() };
-    if (day0 >= adv1 && day0 < new Date(y, 11, 24)) {
-      const n = Math.min(4, Math.floor((day0 - adv1) / 6048e5) + 1);
-      return { key: 'advent', title: `${n}. Advent`, art: SEASON_ART.wreath(n) };
+    // Weihnachtszeit: ab 1. Advent bzw. spätestens 1.12. bis 23.12. – Motive wechseln (Adventkranz, Christbaum mit Countdown, am 6.12. Nikolaus)
+    const xmasFrom = adv1 < new Date(y, 11, 1) ? adv1 : new Date(y, 11, 1);
+    if (day0 >= xmasFrom && day0 < new Date(y, 11, 24)) {
+      const n = day0 < adv1 ? 0 : Math.min(4, Math.floor((day0 - adv1) / 6048e5) + 1);
+      const left = Math.round((new Date(y, 11, 24) - day0) / 864e5);
+      const v = [
+        { title: n ? `${n}. Advent` : 'Adventzeit', art: SEASON_ART.wreath(n) },
+        { title: left === 1 ? 'Morgen ist Heiliger Abend' : `Noch ${left} Tage bis Weihnachten`, art: SEASON_ART.tree() },
+      ];
+      if (m === 12 && d === 6) v.unshift({ title: 'Heute ist Nikolaus', art: SEASON_ART.boot() });
+      return { key: 'advent', variants: v, ...v[0] };
     }
     const easter = easterSunday(y), diff = Math.round((day0 - easter) / 864e5);
     if (diff >= -3 && diff <= 1) return { key: 'easter', title: 'Frohe Ostern', art: SEASON_ART.egg() };
@@ -7025,13 +7035,14 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
   }
   // Wechselmodus: alle 60 s andere Anordnung und leicht versetzte Position, damit sich nichts einbrennt
   const IDLE_SCENES = ['uhr', 'saison', 'info'];
-  let idleScene = 0, idleSceneAt = 0;
+  let idleScene = 0, idleSceneAt = 0, idleSaisonN = 0;
   function idleRotate(force) {
     if (!force && Date.now() - idleSceneAt < 60000) return;
     idleSceneAt = Date.now(); idleScene = (idleScene + 1) % IDLE_SCENES.length;
     const st = $('idle-stage');
     st.style.setProperty('--ix', `${Math.round((Math.random() * 2 - 1) * 3)}vmin`);
     st.style.setProperty('--iy', `${Math.round((Math.random() * 2 - 1) * 3)}vmin`);
+    if (IDLE_SCENES[idleScene] === 'saison') idleSaisonN++; // jedes Mal ein anderes Motiv, wenn es mehrere gibt
     $('idle').dataset.scene = IDLE_SCENES[idleScene];
   }
   function updateIdle() {
@@ -7041,9 +7052,10 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
     idle.classList.toggle('i-black', night);
     idle.dataset.sky = skyPhase(now); idle.dataset.wx = skyWeather();
     idleRotate(false);
-    const se = seasonOf(now);
-    idle.dataset.season = se.key;
-    $('idle-season').innerHTML = `<span class="i-art">${se.art}</span><b>${esc(se.title)}</b>`;
+    const se0 = seasonOf(now), se = se0.variants ? se0.variants[idleSaisonN % se0.variants.length] : se0;
+    idle.dataset.season = se0.key;
+    const seHtml = `<span class="i-art">${se.art}</span><b>${esc(se.title)}</b>`;
+    if ($('idle-season').dataset.k !== se.title) { $('idle-season').innerHTML = seHtml; $('idle-season').dataset.k = se.title; }
     $('idle-info').innerHTML = night ? '' : idleInfoHtml(now);
     $('idle-date').innerHTML = `${esc(hello)} · <b>${esc(idleDate.format(now))}</b>`;
     const tr = trashDue(now);

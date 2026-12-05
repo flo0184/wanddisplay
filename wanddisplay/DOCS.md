@@ -79,6 +79,10 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
   ganz schwarz, nur echte Warnungen bleiben sichtbar. Keine Daueranimationen; solange der Ruhebildschirm zu sehen ist,
   wird die Oberfläche dahinter nicht neu gezeichnet (weniger Rechenlast und Wärme). Hinweise unten nur noch bei
   Abweichungen (Schloss offen, Fenster offen, Warnungen).
+  Ab 1.15.1: am iPad/Wanddisplay schlicht schwarz (der farbige Himmel nur am Panel). Weihnachtszeit ab dem 1. Advent
+  bzw. 1.12.: das Saison-Motiv wechselt zwischen Adventkranz und Christbaum mit „Noch … Tage bis Weihnachten“, am 6.12.
+  zusätzlich Nikolaus.
+- **Panel randlos** (ab 1.15.1): Kopfzeile sitzt bündig am oberen Rand, kein Rand mehr rund um die Seite.
 - **Aufwecken ohne Nebenwirkung** (ab 1.14.1, iPad und Panel): Der Tipp auf den Uhr-/Ruhebildschirm weckt nur auf –
   er löst nichts aus, was darunter liegt. Erst der nächste Tipp bedient.
   Ab 1.12.5: je Bereich feste Reihenfolge (`order`), eigene Anzeigenamen (`names`), Gruppen nur fürs Panel (`groups`,
