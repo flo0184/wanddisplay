@@ -118,7 +118,7 @@ ${cams.join('\n')}
     const rtsp = cameras.filter((c) => (c.streams || []).some((s) => /^rtsps?:/i.test(s.url || '')) || /^rtsps?:/i.test(c.snapshot || ''));
     names = new Map(cameras.map((c) => [frigateName(c.name), c.name]));
     if (!rtsp.length || !(await reachable())) return;
-    const yaml = configYaml(rtsp);
+    let yaml = configYaml(rtsp);
     if (yaml === lastKey) return;
     let raw = '';
     try {
@@ -126,8 +126,10 @@ ${cams.join('\n')}
       raw = await r.text();
       try { const j = JSON.parse(raw); if (typeof j === 'string') raw = j; } catch { /* schon Text */ }
     } catch (e) { console.log(`Frigate: Konfiguration nicht lesbar (${e.message})`); return; }
-    const fresh = /name_of_your_camera/.test(raw) || !/^\s*cameras\s*:/m.test(raw) || /^cameras:\s*\{\}\s*$/m.test(raw);
+    const fresh = /name_of_your_camera/.test(raw) || !/^\s*cameras\s*:/m.test(raw) || /^cameras:\s*\{\}/m.test(raw);
     if (!fresh && !raw.includes(MARK)) { lastKey = yaml; return; } // eigene Konfiguration: nicht anfassen
+    const ver = /^version:\s*(\S+)/m.exec(raw); // Frigate führt die Version der Konfiguration – übernehmen, damit Updates richtig umstellen
+    if (ver) yaml += `version: ${ver[1]}\n`;
     if (raw.trim() === yaml.trim()) { lastKey = yaml; return; }
     try {
       const r = await req('/api/config/save?save_option=restart', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: yaml }, 20000);
