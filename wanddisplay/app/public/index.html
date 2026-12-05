@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-05-panel-ruhig">
+<meta name="dashboard-version" content="2026-12-05-ereignisse">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -633,6 +633,38 @@ input[type="range"].slider::-moz-range-thumb { width: 28px; height: 28px; border
 
 /* ---------- Kameras */
 .cam-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: var(--gap); }
+/* Kamera-Historie (Frigate) */
+.ev-sec { margin-top: 22px; }
+.ev-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.ev-head h3 { margin: 0; font-size: 20px; font-weight: 600; }
+.ev-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ev-chips button { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .1); background: rgba(255, 255, 255, .06); color: inherit; font: inherit; font-size: 14px; }
+.ev-chips button[aria-pressed="true"] { background: var(--hm-accent, #2f9d5b); border-color: transparent; color: #fff; }
+.ev-sep { width: 1px; height: 22px; background: rgba(255, 255, 255, .15); margin: 0 4px; }
+.ev-day { margin: 14px 0 8px; font-size: 14px; font-weight: 500; letter-spacing: .04em; color: var(--muted, rgba(243, 241, 236, .6)); }
+.ev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 10px; }
+.ev-card { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .08); background: rgba(255, 255, 255, .05); color: inherit; font: inherit; text-align: left; min-width: 0; }
+.ev-thumb { position: relative; display: block; aspect-ratio: 4 / 3; max-width: 100%; border-radius: 12px; overflow: hidden; background: rgba(0, 0, 0, .35); }
+.ev-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ev-play { position: absolute; right: 8px; bottom: 8px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(0, 0, 0, .55); color: #fff; }
+.ev-play svg { width: 14px; height: 14px; }
+.ev-tx { display: grid; gap: 2px; min-width: 0; padding: 0 4px 2px; }
+.ev-tx b { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; }
+.ev-tx b svg { width: 16px; height: 16px; opacity: .75; }
+.ev-tx small { font-size: 13px; color: var(--muted, rgba(243, 241, 236, .6)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.phone .ev-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+html.phone .ev-tx small { white-space: normal; }
+.ev-empty { margin: 10px 2px; color: var(--muted, rgba(243, 241, 236, .6)); }
+.ev-player { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px)); background: rgba(0, 0, 0, .82); }
+.ev-player[hidden] { display: none; }
+.ev-box { width: min(1000px, 100%); display: grid; gap: 10px; color: #f3f1ec; }
+.ev-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ev-top span { display: grid; gap: 2px; min-width: 0; }
+.ev-top b { font-size: 18px; }
+.ev-top small { font-size: 14px; opacity: .65; }
+.ev-x { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; background: rgba(255, 255, 255, .12); color: #fff; }
+.ev-x svg { width: 20px; height: 20px; }
+.ev-box video, .ev-box img { width: 100%; max-height: 78vh; border-radius: 16px; background: #000; }
 .cam-mosaic { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 3px; border-radius: 24px; overflow: hidden; box-shadow: var(--glass-shadow, 0 10px 30px rgba(0, 0, 0, .18)); background: rgba(0, 0, 0, .35); }
 .ctile { position: relative; aspect-ratio: 16 / 9; min-width: 0; overflow: hidden; padding: 0; border: 0; border-radius: 0; background: #12161b; cursor: pointer; color: #fff; }
 .ctile.big { grid-row: span 2; aspect-ratio: auto; }
@@ -2769,6 +2801,8 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
 
   // ---------------------------------------------------------- Symbole
   const ICONS = {
+    car: '<path d="M5 16V12l2-5h10l2 5v4"/><path d="M3.5 16h17v2.5h-17zM5 12h14"/><circle cx="8" cy="18.5" r="1.4"/><circle cx="16" cy="18.5" r="1.4"/>',
+    paw: '<circle cx="7" cy="9" r="1.8"/><circle cx="11" cy="6" r="1.8"/><circle cx="15" cy="6.8" r="1.8"/><circle cx="18" cy="10.5" r="1.8"/><path d="M8.5 16.5c0-2.6 2-4.5 4-4.5s4 1.9 4 4.5c0 1.6-1.3 2.5-2.6 2.5-.8 0-1-.4-1.4-.4s-.6.4-1.4.4c-1.4 0-2.6-.9-2.6-2.5Z"/>',
     pot: '<path d="M4 11h16v4.5A4.5 4.5 0 0 1 15.5 20h-7A4.5 4.5 0 0 1 4 15.5V11Z"/><path d="M2 11h2M20 11h2M9.5 8c-.8-.9.8-1.6 0-2.6M14.5 8c-.8-.9.8-1.6 0-2.6"/>',
     light: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/>',
     outlet: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 9v2M14 9v2M9.5 15a3 3 0 0 0 5 0"/>',
@@ -4810,8 +4844,78 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
         <p><code>"cameras": [ { "name": "Einfahrt", "snapshot": "http://…/snapshot.jpg" } ]</code></p>
         <p>Statt eines Bild-Links geht auch ein Videostream (<code>rtsp://…</code>), wenn ffmpeg auf dem Pi installiert ist. Danach <code>sudo systemctl restart homebridge-dashboard</code>.</p></div>`;
     }
-    return `<div class="cam-mosaic" style="--cols:${mosaicCols(cams.length)}">${mosaicTiles(cams)}</div>`;
+    queueMicrotask(loadEvents);
+    return `<div class="cam-mosaic" style="--cols:${mosaicCols(cams.length)}">${mosaicTiles(cams)}</div>${evSectionHtml()}`;
   }
+  // ---------------------------------------------------------- Kamera-Historie (Frigate): Ereignisse mit Clip
+  const EV_FILTERS = [['', 'Alle'], ['person', 'Personen'], ['car', 'Autos'], ['tier', 'Tiere']];
+  const EV_ICON = { person: 'user', car: 'car', cat: 'paw', dog: 'paw', bird: 'paw' };
+  const ev = { list: [], ok: null, label: store.get('evLabel') || '', cam: '', at: 0, busy: false };
+  const evDay = (t) => { const d = new Date(t), y = new Date(); y.setHours(0, 0, 0, 0); const d0 = new Date(d); d0.setHours(0, 0, 0, 0);
+    const diff = Math.round((y - d0) / 864e5); return diff === 0 ? 'Heute' : diff === 1 ? 'Gestern' : longDate.format(d); };
+  const evDur = (e) => (e.end && e.start ? durShort(Math.max(1, Math.round((e.end - e.start) / 1000))) : 'läuft');
+  function evListHtml() {
+    if (ev.ok === false) return '<p class="ev-empty">Die Aufzeichnung (Frigate) ist gerade nicht erreichbar.</p>';
+    if (ev.ok === null) return '<p class="ev-empty">Ereignisse werden geladen …</p>';
+    const list = ev.list.filter((e) => !ev.cam || e.camera === ev.cam);
+    if (!list.length) return `<p class="ev-empty">${ev.label ? 'Keine solchen Ereignisse' : 'Noch keine Ereignisse'} in den letzten 7 Tagen.</p>`;
+    let day = '', out = '';
+    for (const e of list) {
+      const d = evDay(e.start);
+      if (d !== day) { if (day) out += '</div>'; day = d; out += `<h4 class="ev-day">${esc(d)}</h4><div class="ev-grid">`; }
+      out += `<button type="button" class="ev-card" data-ev-play="${esc(e.id)}"><span class="ev-thumb"><img loading="lazy" src="${esc(e.thumb || `/api/frigate/thumb?id=${encodeURIComponent(e.id)}`)}" alt="">${e.clip ? `<i class="ev-play">${svg('play', 2.2)}</i>` : ''}</span>
+        <span class="ev-tx"><b>${svg(EV_ICON[e.label] || 'camera', 2)}${esc(e.labelName)}</b><small>${esc(e.cameraName)} · ${esc(tFmt.format(new Date(e.start)))} · ${esc(evDur(e))}</small></span></button>`;
+    }
+    return `${out}</div>`;
+  }
+  function evSectionHtml() {
+    const camsWith = [...new Map(ev.list.map((e) => [e.camera, e.cameraName])).entries()];
+    return `<section class="ev-sec"><div class="ev-head"><h3>Ereignisse</h3>
+      <div class="ev-chips">${EV_FILTERS.map(([k, t]) => `<button type="button" data-ev-label="${k}" aria-pressed="${ev.label === k}">${t}</button>`).join('')}
+      ${camsWith.length > 1 ? `<span class="ev-sep"></span>${[['', 'Alle Kameras'], ...camsWith].map(([k, t]) => `<button type="button" data-ev-cam="${esc(k)}" aria-pressed="${ev.cam === k}">${esc(t)}</button>`).join('')}` : ''}</div></div>
+      <div id="ev-list">${evListHtml()}</div></section>`;
+  }
+  async function loadEvents(force) {
+    if (view !== 'cameras' || ev.busy || (!force && Date.now() - ev.at < 30000)) return;
+    ev.busy = true;
+    try {
+      if (DEMO) {
+        const now = Date.now(), L = [['person', 'Person', 'tuerklingel', 'Türklingel'], ['car', 'Auto', 'innenhof', 'Innenhof'], ['cat', 'Katze', 'innenhof', 'Innenhof']];
+        ev.list = Array.from({ length: 9 }, (_, i) => { const [label, labelName, camera, cameraName] = L[i % 3]; const start = now - (i * 5 + 2) * 36e5 / 2;
+          return { id: `demo-${i}`, label, labelName, camera, cameraName, start, end: start + (15 + i * 7) * 1000, clip: true, thumb: DEMO_ART(['#3b4a5c', '#4a3b2c', '#2c4a3b'][i % 3], ['#e2b04a', '#7cb6ff', '#6fd08c'][i % 3]) }; })
+          .filter((e) => !ev.label || (ev.label === 'tier' ? ['cat', 'dog', 'bird'].includes(e.label) : e.label === ev.label));
+        ev.ok = true;
+      } else {
+        const r = await fetch(`/api/frigate/events?label=${encodeURIComponent(ev.label)}`, { cache: 'no-store' });
+        const j = await r.json();
+        ev.ok = Boolean(j.ok); ev.list = j.events || [];
+      }
+    } catch { ev.ok = false; }
+    ev.at = Date.now(); ev.busy = false;
+    const box = $('ev-list');
+    if (box && view === 'cameras') { const sec = box.closest('.ev-sec'); if (sec) sec.outerHTML = evSectionHtml(); }
+  }
+  setInterval(() => { if (view === 'cameras' && document.visibilityState === 'visible' && $('idle').hidden) loadEvents(); }, 60000);
+  function evOpen(id) {
+    const e = ev.list.find((x) => x.id === id);
+    if (!e) return;
+    let dlg = $('ev-player');
+    if (!dlg) { dlg = document.createElement('div'); dlg.id = 'ev-player'; dlg.className = 'ev-player'; document.body.appendChild(dlg); }
+    const src = DEMO ? '' : `/api/frigate/clip?id=${encodeURIComponent(e.id)}`;
+    dlg.innerHTML = `<div class="ev-box"><div class="ev-top"><span><b>${esc(e.labelName)} · ${esc(e.cameraName)}</b><small>${esc(evDay(e.start))}, ${esc(tFmt.format(new Date(e.start)))} · ${esc(evDur(e))}</small></span>
+      <button type="button" class="ev-x" data-ev-close aria-label="Schließen">${svg('close', 2.2)}</button></div>
+      ${e.clip && src ? `<video src="${src}" controls autoplay playsinline preload="auto"></video>` : `<img src="${esc(e.thumb || `/api/frigate/snapshot?id=${encodeURIComponent(e.id)}`)}" alt="">`}</div>`;
+    dlg.hidden = false;
+  }
+  function evClose() { const d = $('ev-player'); if (d) { const v = d.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } d.hidden = true; d.innerHTML = ''; } }
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-ev-label],[data-ev-cam],[data-ev-play],[data-ev-close]') || (e.target.id === 'ev-player' ? e.target : null);
+    if (!t) return;
+    if (t.id === 'ev-player' || t.hasAttribute('data-ev-close')) { evClose(); return; }
+    if (t.hasAttribute('data-ev-play')) { evOpen(t.dataset.evPlay); return; }
+    if (t.hasAttribute('data-ev-label')) { ev.label = t.dataset.evLabel; store.set('evLabel', ev.label); ev.ok = null; const sec = document.querySelector('.ev-sec'); if (sec) sec.outerHTML = evSectionHtml(); loadEvents(true); return; }
+    if (t.hasAttribute('data-ev-cam')) { ev.cam = t.dataset.evCam; const sec = document.querySelector('.ev-sec'); if (sec) sec.outerHTML = evSectionHtml(); }
+  });
   // Mosaik wie in Apple Home: bei 3 (bzw. 5) Kameras eine große Kachel links, die anderen daneben gestapelt
   const mosaicCols = (n) => (n === 1 ? 1 : n <= 4 ? 2 : 3);
   function mosaicTiles(list) {

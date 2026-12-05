@@ -79,6 +79,7 @@ const { loadCalendars } = require('./calendar');
 const cams = require('./cameras');
 const radio = require('./radio');
 const { createGo2rtc } = require('./go2rtc');
+const { createFrigate } = require('./frigate');
 const pool = config.pool ? require('./pool').createPool(config.pool) : null;
 const nuki = config.nuki ? require('./nuki').createNuki(config.nuki) : null;
 const homeconnect = config.homeconnect ? require('./homeconnect').createHomeConnect(config.homeconnect) : null;
@@ -98,6 +99,8 @@ const SETTINGS_PATH = process.env.DASHBOARD_SETTINGS || path.join(DATA_DIR, 'set
 // go2rtc für schnelle Kamerabilder (im Add-on dabei; fehlt es, läuft alles direkt über ffmpeg)
 const go2rtc = createGo2rtc({ dataDir: DATA_DIR, ffmpeg: cams.findFfmpeg(config) });
 if (go2rtc.available) cams.setRelay(go2rtc);
+// Kamera-Historie über Frigate (eigene HA-App); in config.json mit "frigate": false abschaltbar
+const frigate = config.frigate === false ? null : createFrigate(config.frigate || {});
 const SEASON_DEFAULTS = { pool: { mode: 'on', from: 5, to: 9 }, mower: { mode: 'on', from: 4, to: 10 } };
 let settings = { seasonal: JSON.parse(JSON.stringify(SEASON_DEFAULTS)) };
 try {
@@ -1158,6 +1161,21 @@ const server = http.createServer(async (req, res) => {
       }
       return send(res, 404, { error: 'Unbekannt.' });
     }
+    // Kamera-Historie (Frigate): Ereignisse, Vorschaubilder, Clips
+    if (req.method === 'GET' && url.pathname === '/api/frigate/events') {
+      if (!frigate) return send(res, 200, { ok: false, events: [] });
+      return send(res, 200, await frigate.events({ label: url.searchParams.get('label') || '', camera: url.searchParams.get('camera') || '', before: Number(url.searchParams.get('before')) || 0 }));
+    }
+    if (req.method === 'GET' && (url.pathname === '/api/frigate/thumb' || url.pathname === '/api/frigate/snapshot')) {
+      const img = frigate ? await frigate.image(url.searchParams.get('id'), url.pathname.endsWith('snapshot') ? 'snapshot' : 'thumbnail') : null;
+      if (!img) { res.writeHead(404); return res.end(); }
+      res.writeHead(200, { 'Content-Type': img.type, 'Cache-Control': 'private, max-age=86400' });
+      return res.end(img.buf);
+    }
+    if (req.method === 'GET' && url.pathname === '/api/frigate/clip') {
+      if (!frigate) { res.writeHead(404); return res.end(); }
+      return frigate.pipeClip(url.searchParams.get('id'), req, res);
+    }
     if (req.method === 'GET' && url.pathname === '/api/cameras') {
       const list = await cams.listCameras(config, hb);
       return send(res, 200, { cameras: list.map((c) => ({ id: c.id, name: c.name, source: c.source, live: c.streams.length > 0, qualities: c.streams.map((x) => x.name),
@@ -1258,6 +1276,11 @@ if (require.main === module) {
     console.log(`Kameras: ${go2rtc.available ? `go2rtc (WebRTC über Port ${go2rtc.port})` : 'direkt über ffmpeg (go2rtc nicht installiert)'}`);
     // Kameraliste einmal laden, damit go2rtc die Verbindungen gleich bereithält
     cams.listCameras(config, hb).catch(() => {});
+    // Frigate: Kameras übergeben (kurz nach dem Start, dann alle 10 Minuten – z. B. wenn eine Kamera dazukommt)
+    if (frigate) {
+      const fsync = () => cams.listCameras(config, hb).then((l) => frigate.syncConfig(l)).catch((e) => console.log(`Frigate: ${e.message}`));
+      setTimeout(fsync, 15000); setInterval(fsync, 10 * 60 * 1000);
+    }
     console.log(`PV-Anlage: ${config.solar ? `SolarEdge per Modbus TCP (${config.solar.host}:${config.solar.port || 1502})` : config.solarPortal ? `SolarEdge-Portal (Anlage ${config.solarPortal.siteId})` : 'nicht eingerichtet'}`);
     if (solar) solar.snapshot();
     console.log(`Home Assistant: ${ha ? `${config.homeassistant.url}${useHb ? ' (zusammen mit Homebridge)' : ' (ohne Homebridge)'}` : 'nicht eingerichtet'}`);

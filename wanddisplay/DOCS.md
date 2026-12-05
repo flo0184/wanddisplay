@@ -134,3 +134,9 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
   Uhr, Datum, was gerade läuft (Cover/Senderlogo, Titel, Interpret, Sender) oder sonst das Saison-Motiv, und das Raumklima des Bereichs;
   echte Warnungen bleiben. Ist das Display aus, trennt das Panel die Live-Verbindung und holt nichts; kommen Live-Nachrichten gehäuft
   (z. B. nach dem Aufwachen), wird nur die neueste verarbeitet (gilt für alle Geräte).
+- **Kamera-Historie mit Frigate** (ab 1.19.0): Frigate (eigene HA-App, Erkennung auf dem Intel-Grafikchip) nimmt bei Personen, Autos und
+  Tieren kurze Clips auf (5 s davor, 10 s danach, 7 Tage). Frigate liest die Kameras über das go2rtc des Wanddisplays
+  (rtsp://dbf97577-wanddisplay:18554/frigate_<kamera>_detect/_record) und braucht keine Kamera-Passwörter. Das Wanddisplay schreibt die
+  Frigate-Konfiguration selbst, solange sie frisch ist oder die Kennzeile „verwaltet vom Wanddisplay“ trägt (Zeile löschen = selbst
+  pflegen); in config.json mit "frigate": false abschaltbar. Unter Kameras zeigt die Seite „Ereignisse“ nach Tagen mit Vorschaubild,
+  Filter (Personen, Autos, Tiere, je Kamera); antippen spielt den Clip ab.

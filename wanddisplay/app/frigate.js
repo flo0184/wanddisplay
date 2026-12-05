@@ -1,0 +1,180 @@
+'use strict';
+/*
+ * Frigate (Videorekorder mit Personen-/Auto-/Tiererkennung, eigene Home-Assistant-App) für die Kamera-Historie.
+ *  - Das Wanddisplay schreibt Frigate die Grundkonfiguration, solange Frigate noch keine eigenen Kameras hat
+ *    oder die Konfiguration die Kennzeile „verwaltet vom Wanddisplay“ trägt. Frigate liest die Kameras über das
+ *    go2rtc des Wanddisplays (rtsp://<wanddisplay>:18554/frigate_<kamera>_…) – Kamera-Passwörter bleiben hier.
+ *  - Ereignisse, Vorschaubilder und Clips holt der Server über Frigates interne Schnittstelle (Port 5000, nur im
+ *    Home-Assistant-Netz erreichbar) und reicht sie an iPad, iPhone und Panel weiter.
+ */
+const { Readable } = require('node:stream');
+const { frigateName } = require('./go2rtc');
+
+const MARK = '# verwaltet vom Wanddisplay';
+const SELF = process.env.WANDDISPLAY_HOST || 'dbf97577-wanddisplay';
+const RTSP_PORT = Number(process.env.GO2RTC_RTSP_PORT) || 18554;
+const LABELS = { person: 'Person', car: 'Auto', cat: 'Katze', dog: 'Hund', bird: 'Vogel' };
+
+function createFrigate(cfg = {}) {
+  const base = String(cfg.url || process.env.FRIGATE_URL || 'http://ccab4aaf-frigate:5000').replace(/\/+$/, '');
+  let ok = false, checkedAt = 0, lastKey = '', names = new Map(); // frigate-Name -> Anzeigename
+
+  async function req(p, opts = {}, ms = 8000) {
+    return fetch(`${base}${p}`, { ...opts, signal: AbortSignal.timeout(ms) });
+  }
+  async function reachable() {
+    if (Date.now() - checkedAt < 60000) return ok;
+    checkedAt = Date.now();
+    try { ok = (await req('/api/version', {}, 3000)).ok; } catch { ok = false; }
+    return ok;
+  }
+
+  function configYaml(cameras) {
+    const cams = cameras.map((c) => {
+      const n = frigateName(c.name);
+      const src = (role) => `rtsp://${SELF}:${RTSP_PORT}/frigate_${n}_${role}`;
+      return [`  ${n}:`, '    ffmpeg:', '      inputs:',
+        `        - path: ${src('detect')}`, '          input_args: preset-rtsp-restream', '          roles:', '            - detect',
+        `        - path: ${src('record')}`, '          input_args: preset-rtsp-restream', '          roles:', '            - record'].join('\n');
+    });
+    return `${MARK} – Kennzeile löschen, wenn du die Konfiguration selbst pflegen willst
+mqtt:
+  enabled: false
+
+# Erkennung auf dem Grafikchip (Intel) mit dem mitgelieferten Modell
+detectors:
+  ov:
+    type: openvino
+    device: GPU
+
+model:
+  width: 300
+  height: 300
+  input_tensor: nhwc
+  input_pixel_format: bgr
+  path: /openvino-model/ssdlite_mobilenet_v2.xml
+  labelmap_path: /openvino-model/coco_91cl_bkgr.txt
+
+# Videos ebenfalls über den Grafikchip entschlüsseln
+ffmpeg:
+  hwaccel_args: preset-vaapi
+
+detect:
+  enabled: true
+  fps: 5
+
+objects:
+  track:
+    - person
+    - car
+    - cat
+    - dog
+
+review:
+  alerts:
+    labels:
+      - person
+      - car
+      - cat
+      - dog
+
+# Nur Ereignisse aufnehmen (keine Daueraufnahme), 7 Tage aufheben
+record:
+  enabled: true
+  continuous:
+    days: 0
+  motion:
+    days: 0
+  alerts:
+    pre_capture: 5
+    post_capture: 10
+    retain:
+      days: 7
+      mode: motion
+  detections:
+    pre_capture: 5
+    post_capture: 10
+    retain:
+      days: 7
+      mode: motion
+
+snapshots:
+  enabled: true
+  retain:
+    default: 7
+
+# Die Kameras kommen über das Wanddisplay (go2rtc) – Frigate braucht keine Kamera-Passwörter
+cameras:
+${cams.join('\n')}
+`;
+  }
+
+  // Kameras mit RTSP-Stream an Frigate übergeben (nur frische oder vom Wanddisplay verwaltete Konfiguration)
+  async function syncConfig(cameras) {
+    const rtsp = cameras.filter((c) => (c.streams || []).some((s) => /^rtsps?:/i.test(s.url || '')) || /^rtsps?:/i.test(c.snapshot || ''));
+    names = new Map(cameras.map((c) => [frigateName(c.name), c.name]));
+    if (!rtsp.length || !(await reachable())) return;
+    const yaml = configYaml(rtsp);
+    if (yaml === lastKey) return;
+    let raw = '';
+    try {
+      const r = await req('/api/config/raw');
+      raw = await r.text();
+      try { const j = JSON.parse(raw); if (typeof j === 'string') raw = j; } catch { /* schon Text */ }
+    } catch (e) { console.log(`Frigate: Konfiguration nicht lesbar (${e.message})`); return; }
+    const fresh = /name_of_your_camera/.test(raw) || !/^\s*cameras\s*:/m.test(raw) || /^cameras:\s*\{\}\s*$/m.test(raw);
+    if (!fresh && !raw.includes(MARK)) { lastKey = yaml; return; } // eigene Konfiguration: nicht anfassen
+    if (raw.trim() === yaml.trim()) { lastKey = yaml; return; }
+    try {
+      const r = await req('/api/config/save?save_option=restart', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: yaml }, 20000);
+      const t = await r.text();
+      if (!r.ok) throw new Error(`${r.status} ${t.slice(0, 200)}`);
+      lastKey = yaml;
+      console.log(`Frigate: Konfiguration geschrieben (${rtsp.map((c) => c.name).join(', ')}) – Frigate startet neu.`);
+    } catch (e) { console.log(`Frigate: Konfiguration nicht gespeichert (${e.message})`); }
+  }
+
+  // Ereignisse (neueste zuerst)
+  async function events({ label = '', camera = '', before = 0, limit = 60 } = {}) {
+    if (!(await reachable())) return { ok: false, events: [] };
+    const p = new URLSearchParams({ limit: String(Math.min(200, Math.max(1, limit))), include_thumbnails: '0' });
+    if (label) p.set('labels', label === 'tier' ? 'cat,dog,bird' : label);
+    if (camera) p.set('cameras', camera);
+    if (before) p.set('before', String(before));
+    const r = await req(`/api/events?${p}`);
+    if (!r.ok) throw new Error(`Frigate antwortet mit ${r.status}.`);
+    const list = await r.json();
+    return { ok: true, events: (Array.isArray(list) ? list : []).map((e) => ({
+      id: e.id, camera: e.camera, cameraName: names.get(e.camera) || e.camera, label: e.label, labelName: LABELS[e.label] || e.label,
+      start: e.start_time ? Math.round(e.start_time * 1000) : null, end: e.end_time ? Math.round(e.end_time * 1000) : null,
+      score: e.data && (e.data.top_score || e.data.score) ? Math.round((e.data.top_score || e.data.score) * 100) : null,
+      clip: Boolean(e.has_clip), snapshot: Boolean(e.has_snapshot),
+    })) };
+  }
+
+  const okId = (id) => /^[\w.-]{6,80}$/.test(String(id || ''));
+  // Vorschaubild / Standbild
+  async function image(id, kind = 'thumbnail') {
+    if (!okId(id)) return null;
+    const p = kind === 'snapshot' ? `/api/events/${id}/snapshot.jpg?bbox=0` : `/api/events/${id}/thumbnail.jpg`;
+    const r = await req(p);
+    if (!r.ok) return null;
+    return { type: r.headers.get('content-type') || 'image/jpeg', buf: Buffer.from(await r.arrayBuffer()) };
+  }
+  // Clip mit Bereichsanfragen (Safari/iOS spielt Videos nur so ab)
+  async function pipeClip(id, req0, res) {
+    if (!okId(id)) { res.writeHead(400); return res.end(); }
+    const headers = {};
+    if (req0.headers.range) headers.Range = req0.headers.range;
+    const r = await fetch(`${base}/api/events/${id}/clip.mp4`, { headers, signal: AbortSignal.timeout(60000) });
+    const out = { 'Content-Type': r.headers.get('content-type') || 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'private, max-age=3600' };
+    for (const h of ['content-length', 'content-range']) { const v = r.headers.get(h); if (v) out[h.replace(/(^|-)\w/g, (m) => m.toUpperCase())] = v; }
+    res.writeHead(r.status, out);
+    if (!r.body) return res.end();
+    Readable.fromWeb(r.body).on('error', () => res.destroy()).pipe(res);
+  }
+
+  return { syncConfig, events, image, pipeClip, reachable, configYaml };
+}
+
+module.exports = { createFrigate };
