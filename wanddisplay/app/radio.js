@@ -58,4 +58,54 @@ async function resolve(uuid, fallbackUrl) {
   } catch { return fallbackUrl; }
 }
 
-module.exports = { search, resolve };
+// Senderlogo für das, was gerade läuft (Sonos liefert bei Livestreams wie Ö3 kein Cover):
+// erst über die Stream-Adresse suchen, dann über den Namen („ORF Hitradio OE3“ → „Hitradio Ö3“). Ergebnis wird gemerkt.
+const logoCache = new Map(); // Schlüssel -> { at, url }
+const imgCache = new Map(); // Logo-Adresse -> { at, type, buf }
+const umlaut = (x) => String(x).replace(/OE(?=\d|\b)/g, 'Ö').replace(/AE(?=\d|\b)/g, 'Ä').replace(/UE(?=\d|\b)/g, 'Ü');
+async function findLogo(name, stream) {
+  if (/^https?:\/\//i.test(stream)) {
+    const bare = stream.replace(/^https?:\/\//i, '');
+    for (const u of [`http://${bare}`, `https://${bare}`]) {
+      const r = await get(`/json/stations/byurl?url=${encodeURIComponent(u)}`).catch(() => []);
+      const hit = (Array.isArray(r) ? r : []).map(norm).find((x) => x.favicon);
+      if (hit) return hit.favicon;
+    }
+  }
+  const words = umlaut(String(name || '').replace(/\s*\([^)]*\)\s*$/, '')).split(/\s+/).filter(Boolean);
+  const tries = [];
+  for (let i = 0; i < words.length && tries.length < 3; i++) { const q = words.slice(i).join(' '); if (q.length >= 2) tries.push(q); }
+  for (const q of tries) {
+    const p = new URLSearchParams({ name: q, limit: '10', hidebroken: 'true', order: 'clickcount', reverse: 'true' });
+    const r = await get(`/json/stations/search?${p}`).catch(() => []);
+    const hit = (Array.isArray(r) ? r : []).map(norm).find((x) => x.favicon);
+    if (hit) return hit.favicon;
+  }
+  return '';
+}
+async function logo(name, stream) {
+  name = String(name || '').slice(0, 80); stream = String(stream || '').slice(0, 300);
+  const key = `${name}|${stream}`;
+  let hit = logoCache.get(key);
+  if (!hit || Date.now() - hit.at > (hit.url ? 7 * 864e5 : 6 * 36e5)) {
+    hit = { at: Date.now(), url: await findLogo(name, stream).catch(() => '') };
+    logoCache.set(key, hit);
+    if (logoCache.size > 200) logoCache.delete(logoCache.keys().next().value);
+  }
+  if (!hit.url) return null;
+  const img = imgCache.get(hit.url);
+  if (img && Date.now() - img.at < 7 * 864e5) return img;
+  try {
+    const res = await fetch(hit.url, { headers: { 'User-Agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(8000) });
+    const type = String(res.headers.get('content-type') || '').split(';')[0];
+    if (!res.ok || !/^image\//.test(type)) throw new Error('kein Bild');
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length > 600 * 1024) throw new Error('zu groß');
+    const out = { at: Date.now(), type, buf };
+    imgCache.set(hit.url, out);
+    if (imgCache.size > 40) imgCache.delete(imgCache.keys().next().value);
+    return out;
+  } catch { hit.url = ''; return null; }
+}
+
+module.exports = { search, resolve, logo };

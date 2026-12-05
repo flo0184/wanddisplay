@@ -126,3 +126,7 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
 - **Panel: Annäherung zeigt gleich das Dashboard** (ab 1.17.4): Geht das Display aus, legt das Panel die Startseite des Bereichs bereit;
   weckt die Annäherung es auf, steht sofort das Dashboard da (der erste Tipp holt das Vollbild zurück). Ganz schwarz wird der
   Ruhebildschirm (iPad und Panel) nur noch nachts (22:00–05:30) und erst nach über 1 Stunde ohne Bedienung.
+- **Senderlogo und zusammengefasste Sensoren** (ab 1.18.0): Liefert ein Livestream kein Cover (z. B. Ö3 auf Sonos), sucht der Server das
+  Senderlogo im Radioverzeichnis (radio-browser.info; über Stream-Adresse, sonst Name) und merkt es sich. Ein Bewegungsmelder erscheint
+  als ein Sensor mit Name des Geräts und seinen Messwerten (z. B. „Ruhig · 21,3 °C · 40 lx“); Einstellungs- und Diagnose-Entitäten
+  (z. B. „Bewegungssensor aktiviert“, „Lichtsensor aktiviert“) werden nicht mehr angezeigt; schwache Batterie je Gerät nur einmal als Hinweis.

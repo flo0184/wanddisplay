@@ -1134,6 +1134,12 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { 'Content-Type': img.type, 'Cache-Control': 'private, max-age=86400' });
         return res.end(img.buf);
       }
+      if (req.method === 'GET' && url.pathname === '/api/media/logo') { // Senderlogo, wenn ein Livestream kein Cover liefert
+        const img = await radio.logo(url.searchParams.get('n') || '', url.searchParams.get('u') || '');
+        if (!img) { res.writeHead(404, { 'Cache-Control': 'private, max-age=3600' }); return res.end(); }
+        res.writeHead(200, { 'Content-Type': img.type, 'Cache-Control': 'private, max-age=86400' });
+        return res.end(img.buf);
+      }
       if (req.method === 'GET' && url.pathname === '/api/media/radio') {
         return send(res, 200, { stations: await radio.search(url.searchParams.get('q') || '') });
       }

@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-05-panel-direkt">
+<meta name="dashboard-version" content="2026-12-05-senderlogo">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -809,6 +809,7 @@ input[type="range"].slider::-moz-range-thumb { width: 28px; height: 28px; border
 #idle .am-list { position: relative; margin-top: 40px; }
 #idle .am-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3, 80px); gap: 10px; align-content: start; } /* Platz für 3 Kacheln bleibt reserviert – die Uhr springt nicht */
 #idle .am-dots { position: absolute; left: -32px; top: 50%; transform: translateY(-50%); display: grid; gap: 10px; }
+img[src*="/api/media/logo"] { object-fit: contain !important; background: #f3f1ec; padding: 10%; box-sizing: border-box; }
 .am-dots i { display: block; width: 10px; height: 10px; border-radius: 50%; background: rgba(243, 241, 236, .28); }
 .am-dots i.cur { background: #f3f1ec; }
 #idle .am-t { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; row-gap: 2px; align-content: center; padding: 12px 26px 12px 12px; border-radius: 999px;
@@ -3218,14 +3219,19 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
     if (dimmable(d)) return `${Math.round(d.brightness)} %`;
     return 'An';
   }
+  // Messwerte, die am Bewegungsmelder hängen (Temperatur, Helligkeit …), hinter den Zustand schreiben
+  function withExtras(d, st) {
+    const more = (d.extras || []).map((x) => sensorText(x).text).filter((t) => t && t !== '–');
+    return more.length ? { ...st, text: [st.text, ...more].join(' · ') } : st;
+  }
   function sensorText(d) {
     const v = (x) => (x == null ? '–' : nf.format(x));
     switch (d.kind) {
       case 'temperature': return { text: `${v(d.value)} °C` };
       case 'humidity': return { text: `${v(d.value)} %`, cls: d.value >= 70 ? 'warn' : '' };
       case 'lightlevel': return { text: `${v(d.value)} lx` };
-      case 'motion': return d.active ? { text: 'Bewegung', cls: 'active' } : { text: 'Ruhig' };
-      case 'occupancy': return d.active ? { text: 'Anwesend', cls: 'active' } : { text: 'Leer' };
+      case 'motion': return withExtras(d, d.active ? { text: 'Bewegung', cls: 'active' } : { text: 'Ruhig' });
+      case 'occupancy': return withExtras(d, d.active ? { text: 'Anwesend', cls: 'active' } : { text: 'Leer' });
       case 'contact': return d.active ? { text: 'Offen', cls: 'warn' } : { text: 'Geschlossen' };
       case 'leak': return d.active ? { text: 'Wasser!', cls: 'crit' } : { text: 'Trocken' };
       case 'smoke': return d.active ? { text: 'Rauch!', cls: 'crit' } : { text: 'Kein Rauch' };
@@ -3235,7 +3241,7 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
     }
   }
   function alertsOf() {
-    const out = [];
+    const out = [], batSeen = new Set(); // Batterie je Gerät nur einmal (ein Bewegungsmelder = ein Hinweis, nicht fünf)
     for (const r0 of data.rooms) for (const d of r0.devices) {
       const r = r0.unassigned ? { name: '' } : r0;
       if ((d.kind === 'leak' || d.kind === 'smoke') && d.active) out.push({ room: r.name, text: `${d.name}: ${sensorText(d).text}`, crit: true });
@@ -3258,7 +3264,10 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
         if (d.phLevel === 'bad') out.push({ room: r.name, text: `${d.name}: pH ${nf.format(d.ph)}` });
         if (d.orpLevel === 'bad') out.push({ room: r.name, text: `${d.name}: Redox ${d.orp} mV` });
       }
-      if (d.lowBattery) out.push({ room: r.name, text: `${d.name}: Batterie ${d.battery != null ? `${Math.round(d.battery)} %` : 'schwach'}` });
+      if (d.lowBattery && !(d.dev && batSeen.has(d.dev))) {
+        if (d.dev) batSeen.add(d.dev);
+        out.push({ room: r.name, text: `${d.devName || d.name}: Batterie ${d.battery != null ? `${Math.round(d.battery)} %` : 'schwach'}` });
+      }
     }
     for (const p of data.problems || []) out.push({ room: '', text: p });
     const tr = trashDue();
@@ -4415,7 +4424,7 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
   function allWithRoom() {
     const seen = new Set(), out = [];
     for (const r of data.rooms) for (const d of r.devices) {
-      if (seen.has(d.id) || NO_DEV.has(d.kind)) continue;
+      if (seen.has(d.id) || NO_DEV.has(d.kind) || d.partOf) continue;
       seen.add(d.id);
       out.push({ d, room: r.unassigned ? '' : r.name });
     }
@@ -4495,7 +4504,7 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
     const L = lights(r.devices);
     const keys = r.devices.filter((d) => d.kind === 'switch' || d.kind === 'outlet');
     const ms = r.devices.filter((d) => d.kind === 'media');
-    const sensors = r.devices.filter((d) => !['light', 'switch', 'outlet', 'media', 'mower', 'pool', 'lock', 'appliance', 'cover'].includes(d.kind));
+    const sensors = r.devices.filter((d) => !d.partOf && !['light', 'switch', 'outlet', 'media', 'mower', 'pool', 'lock', 'appliance', 'cover'].includes(d.kind));
     const cvs = r.devices.filter((d) => d.kind === 'cover');
     const lks = r.devices.filter((d) => d.kind === 'lock');
     const aps = r.devices.filter((d) => d.kind === 'appliance');
@@ -5727,7 +5736,14 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
     if (!title && m.track) { const p = m.track.split(' – '); if (p.length > 1) { artist = p[0]; title = p.slice(1).join(' – '); } else title = m.track; }
     return { title: title || (m.playing ? 'Wiedergabe läuft' : 'Gerade nichts in der Wiedergabe'), artist, album: m.album || '', source: m.source || '' };
   }
-  const hmArt = (m) => { const a = m.art || ''; return !a ? '' : /^\/api\//.test(a) ? `/api/media/thumb?p=${encodeURIComponent(a)}` : /^(https?:|data:)/.test(a) ? a : ''; };
+  const hmArt = (m) => {
+    const a = m.art || '';
+    // kein Cover, aber ein Radiosender erkannt (z. B. Ö3-Livestream): Senderlogo aus dem Radioverzeichnis
+    if (!a && m.channel && m.channel !== 'Radio' && !DEMO) return `/api/media/logo?n=${encodeURIComponent(m.channel)}&u=${encodeURIComponent(m.stream || '')}`;
+    return !a ? '' : /^\/api\//.test(a) ? `/api/media/thumb?p=${encodeURIComponent(a)}` : /^(https?:|data:)/.test(a) ? a : '';
+  };
+  // Senderlogo nicht gefunden: Bild entfernen, dann bleibt das Musik-Symbol stehen
+  document.addEventListener('error', (e) => { const t = e.target; if (t && t.tagName === 'IMG' && /\/api\/media\/logo/.test(t.src || '')) t.remove(); }, true);
   function hmPos(m) {
     if (m.position == null || !m.duration) return null;
     let p = m.position + (m.playing && m.positionAt ? (Date.now() - Date.parse(m.positionAt)) / 1000 : 0);
@@ -6136,6 +6152,7 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
       if (extra.length) next = { ...next, lightGroups: [...(next.lightGroups || []), ...extra] };
     }
     next = groupLights(next);
+    next = groupSensors(next);
     const json = JSON.stringify([next.title, next.favorites || [], next.lightGroups || [], next.moods || null, next.rooms, next.energy ? { ...next.energy, hist: (next.energy.hist || []).length, updatedAt: 0 } : null, next.weather ? { ...next.weather, updatedAt: 0 } : null, next.shopping ? { ...next.shopping, updatedAt: 0 } : null]);
     const changed = json !== lastJson || pending.size;
     data = next;
@@ -6242,6 +6259,25 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
   // ---------------------------------------------------------- Leuchten zusammenfassen
   // Gruppen kommen aus den Server-Einstellungen (gelten für Wand und Handy). Die Mitglieder verschwinden aus der Liste,
   // stattdessen gibt es eine Kachel, die alle gemeinsam schaltet und dimmt.
+  // Ein Bewegungsmelder ist ein Gerät mit mehreren Messwerten (Bewegung, Temperatur, Helligkeit …). Auf dem Dashboard
+  // erscheint er als EIN Sensor: die übrigen Werte hängen am Bewegungssensor (für Raumklima & Co. bleiben sie erhalten).
+  function groupSensors(next) {
+    const rooms = next.rooms.map((r) => {
+      const heads = new Map();
+      for (const d of r.devices) if (d.dev && (d.kind === 'motion' || d.kind === 'occupancy') && !heads.has(d.dev)) heads.set(d.dev, d);
+      if (!heads.size) return r;
+      const extras = new Map();
+      const devices = r.devices.map((d) => {
+        const h = d.dev && heads.get(d.dev);
+        if (!h || h === d || !['temperature', 'humidity', 'lightlevel'].includes(d.kind)) return d;
+        if (!extras.has(h.id)) extras.set(h.id, []);
+        extras.get(h.id).push({ kind: d.kind, value: d.value });
+        return { ...d, partOf: h.id };
+      }).map((d) => (heads.get(d.dev) === d ? { ...d, name: d.devName || d.name, extras: extras.get(d.id) || [] } : d));
+      return { ...r, devices };
+    });
+    return { ...next, rooms };
+  }
   function groupLights(next) {
     const groups = Array.isArray(next.lightGroups) ? next.lightGroups : [];
     if (!groups.length || !Array.isArray(next.rooms)) return next;

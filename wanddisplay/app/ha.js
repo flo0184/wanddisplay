@@ -49,13 +49,23 @@ function createHA(cfg = {}) {
 
   // Bereich, Gerät und „versteckt“ je Entität – über eine Vorlage, das geht ohne WebSocket
   async function loadMeta() {
-    const tpl = "{% for s in states %}{{ s.entity_id }}\t{{ area_name(s.entity_id) or '' }}\t{{ device_id(s.entity_id) or '' }}\t{{ 1 if is_hidden_entity(s.entity_id) else 0 }}\n{% endfor %}";
+    const tpl = "{% for s in states %}{% set d = device_id(s.entity_id) %}{{ s.entity_id }}\t{{ area_name(s.entity_id) or '' }}\t{{ d or '' }}\t{{ 1 if is_hidden_entity(s.entity_id) else 0 }}\t{{ ((device_attr(d, 'name_by_user') or device_attr(d, 'name')) if d else '') }}\n{% endfor %}";
     const out = await rest('POST', '/api/template', { template: tpl });
     const m = new Map();
     for (const line of String(out).split('\n')) {
-      const [id, area, device, hidden] = line.split('\t');
-      if (id) m.set(id.trim(), { area: (area || '').trim(), device: (device || '').trim(), hidden: (hidden || '').trim() === '1' });
+      const [id, area, device, hidden, devName] = line.split('\t');
+      if (id) m.set(id.trim(), { area: (area || '').trim(), device: (device || '').trim(), hidden: (hidden || '').trim() === '1', devName: (devName || '').trim() });
     }
+    // Einstellungs- und Diagnose-Entitäten (z. B. „Bewegungssensor aktiviert“ beim Hue-Bewegungsmelder, Batterie) gehören
+    // nicht aufs Dashboard – die Kennzeichnung gibt es nur im Entitätsregister (WebSocket)
+    try {
+      const reg = await wsRequest({ type: 'config/entity_registry/list_for_display' }, 15000);
+      const cats = (reg && reg.entity_categories) || {};
+      for (const e of (reg && reg.entities) || []) {
+        if (e.ec == null || !m.has(e.ei)) continue;
+        m.get(e.ei).cat = cats[e.ec] || String(e.ec);
+      }
+    } catch { /* ohne WebSocket: alles anzeigen wie bisher */ }
     meta = m;
     metaAt = Date.now();
   }
@@ -194,6 +204,7 @@ function createHA(cfg = {}) {
     const m = meta.get(eid) || {};
     const name = cleanName(a.friendly_name || eid, area);
     const base0 = { id: `ha:${eid}`, name, accessory: '', fault: s.state === 'unavailable' };
+    if (m.device) Object.assign(base0, { dev: m.device.slice(0, 12), devName: cleanName(m.devName || '', area) }); // Gerät, zu dem die Entität gehört (fasst z. B. Batterie-Hinweise zusammen)
     const bat = m.device ? batteries.get(m.device) : null;
     if (bat != null) Object.assign(base0, { battery: bat, lowBattery: bat < 20 });
     const on = s.state === 'on';
@@ -227,6 +238,7 @@ function createHA(cfg = {}) {
         // für die große Medienkarte (Homera): Cover, Titel, Position und was der Lautsprecher kann
         title: a.media_title || '', artist: a.media_artist || a.media_album_artist || '', album: a.media_album_name || '', source: a.app_name || a.source || '',
         channel: radioName(a), // Radiosender (Sonos meldet ihn oft nicht – dann aus Stream-Adresse und Senderliste)
+        stream: radioStream(a), // Stream-Adresse des Senders (für das Senderlogo)
         speakers: Array.isArray(a.group_members) ? a.group_members.filter((x) => typeof x === 'string') : [], // gruppierte Lautsprecher (Entitäts-IDs)
         art: typeof a.entity_picture === 'string' ? a.entity_picture : '',
         position: Number.isFinite(a.media_position) ? a.media_position : null, duration: Number.isFinite(a.media_duration) ? a.media_duration : null,
@@ -274,7 +286,7 @@ function createHA(cfg = {}) {
     const batteries = batteryByDevice();
     for (const [eid, s] of states) {
       const m = meta.get(eid);
-      if (!m || !m.area || m.hidden) continue; // nur Entitäten mit Bereich, keine versteckten
+      if (!m || !m.area || m.hidden || m.cat) continue; // nur Entitäten mit Bereich, keine versteckten, keine Einstellungen/Diagnose
       const dev = deviceFor(eid, s, m.area, batteries);
       if (!dev) continue;
       if (!out.has(m.area)) out.set(m.area, []);
@@ -415,4 +427,12 @@ function radioName(a) {
   return best ? best.replace(/\s*\([^)]*\)\s*$/, '') : 'Radio';
 }
 
-module.exports = { createHA, HAError, radioName };
+// Stream-Adresse aus der Sonos-Radio-Adresse (x-rincon-mp3radio://host/pfad → http://host/pfad)
+function radioStream(a) {
+  const id = String(a.media_content_id || '');
+  const m = /^(?:x-rincon-mp3radio|aac|hls-radio):\/*(.+)$/i.exec(id);
+  if (m) return /^https?:\/\//i.test(m[1]) ? m[1] : `http://${m[1]}`;
+  return /^https?:\/\//i.test(id) && (a.media_content_type === 'radio' || radioName(a)) ? id : '';
+}
+
+module.exports = { createHA, HAError, radioName, radioStream };
