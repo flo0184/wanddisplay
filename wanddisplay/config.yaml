@@ -1,5 +1,5 @@
 name: Wanddisplay
-version: "1.16.1"
+version: "1.16.2"
 slug: wanddisplay
 description: Dashboard für das Wand-iPad – Home Assistant, Homebridge, Kameras, Energie, Pool, Einkaufsliste
 url: https://github.com/flo0184/wanddisplay
