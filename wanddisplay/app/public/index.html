@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-05-ambient-ipad2">
+<meta name="dashboard-version" content="2026-12-05-ambient-panel">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -788,50 +788,50 @@ input[type="range"].slider::-moz-range-thumb { width: 28px; height: 28px; border
 /* Nachts ganz schwarz – nur echte Warnungen (Wasser, Rauch, Schloss-Störung) bleiben sichtbar */
 #idle.i-black .am-wx, #idle.i-black .am-time, #idle.i-black .am-r, #idle.i-black .am-dots, #idle.i-black .am-t:not(.crit) { display: none; }
 #idle.i-black.idle { background: #000; }
-/* iPad/Wand: ruhige Ambient-Ansicht im Homera-Stil (Vorbild Loxone Ambient Mode). Links Wetter, große Uhr, Datum und höchstens
+/* iPad, Wand und Panel: ruhige Ambient-Ansicht im Homera-Stil (Vorbild Loxone Ambient Mode). Links Wetter, große Uhr, Datum und höchstens
    drei Kacheln (bei mehr seitenweise im Minutentakt, Punkte zeigen die Seite); rechts laufende Musik oder das Saison-Motiv.
    Hintergrund = Homera-Verlauf, stark abgedunkelt. Aktive Kacheln hell wie in Homera, ruhige Info als Glaskarte. */
-html:not(.panel) #idle.idle:not(.i-black) { padding: 0; background: linear-gradient(rgba(8, 7, 6, .6), rgba(8, 7, 6, .6)),
+#idle.idle:not(.i-black) { padding: 0; background: linear-gradient(rgba(8, 7, 6, .6), rgba(8, 7, 6, .6)),
   radial-gradient(55% 50% at 12% 18%, rgba(176, 140, 98, .55), transparent 70%), radial-gradient(50% 55% at 92% 85%, rgba(70, 92, 104, .55), transparent 70%),
   linear-gradient(160deg, #57493b 0%, #2e2924 55%, #1d1a17 100%); }
-html:not(.panel) #idle.idle { padding: 0; }
-html:not(.panel) #idle .am { max-width: 1180px; height: 100%; margin: 0 auto; box-sizing: border-box; flex-direction: row; align-items: center; justify-content: space-between; gap: 56px;
+#idle.idle { padding: 0; }
+#idle .am { max-width: 1180px; height: 100%; margin: 0 auto; box-sizing: border-box; flex-direction: row; align-items: center; justify-content: space-between; gap: 56px;
   padding: max(40px, env(safe-area-inset-top, 0px)) max(72px, env(safe-area-inset-right, 0px)) max(40px, env(safe-area-inset-bottom, 0px)) max(72px, env(safe-area-inset-left, 0px)); }
-html:not(.panel) #idle .am-l { flex: 1; min-width: 0; max-width: 540px; display: flex; flex-direction: column; }
-html:not(.panel) #idle .am-wx { gap: 10px; margin-bottom: 22px; }
-html:not(.panel) #idle .am-wx > svg { width: 40px; height: 40px; }
-html:not(.panel) #idle .am-wx b { font-size: 30px; font-weight: 400; }
-html:not(.panel) #idle .am-wx small { margin-top: 2px; font-size: 15px; }
-html:not(.panel) #idle .am-time time { font-size: clamp(96px, 10.5vw, 136px); font-weight: 600; letter-spacing: -.035em; line-height: .95; color: #f3f1ec; }
-html:not(.panel) #idle .am-date { margin-top: 14px; font-size: 26px; font-weight: 400; color: rgba(243, 241, 236, .86); }
-html:not(.panel) #idle .am-date b { font-weight: 400; color: inherit; }
-html:not(.panel) #idle .am-list { position: relative; margin-top: 40px; }
-html:not(.panel) #idle .am-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; gap: 10px; align-content: start; }
-html:not(.panel) #idle .am-dots { position: absolute; left: -32px; top: 50%; transform: translateY(-50%); display: grid; gap: 10px; }
+#idle .am-l { flex: 1; min-width: 0; max-width: 540px; display: flex; flex-direction: column; }
+#idle .am-wx { gap: 10px; margin-bottom: 22px; }
+#idle .am-wx > svg { width: 40px; height: 40px; }
+#idle .am-wx b { font-size: 30px; font-weight: 400; }
+#idle .am-wx small { margin-top: 2px; font-size: 15px; }
+#idle .am-time time { font-size: clamp(96px, 10.5vw, 136px); font-weight: 600; letter-spacing: -.035em; line-height: .95; color: #f3f1ec; }
+#idle .am-date { margin-top: 14px; font-size: 26px; font-weight: 400; color: rgba(243, 241, 236, .86); }
+#idle .am-date b { font-weight: 400; color: inherit; }
+#idle .am-list { position: relative; margin-top: 40px; }
+#idle .am-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; gap: 10px; align-content: start; }
+#idle .am-dots { position: absolute; left: -32px; top: 50%; transform: translateY(-50%); display: grid; gap: 10px; }
 .am-dots i { display: block; width: 10px; height: 10px; border-radius: 50%; background: rgba(243, 241, 236, .28); }
 .am-dots i.cur { background: #f3f1ec; }
-html:not(.panel) .am-t { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; row-gap: 2px; align-content: center; padding: 14px 20px 14px 14px; border-radius: 24px;
+#idle .am-t { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; row-gap: 2px; align-content: center; padding: 14px 20px 14px 14px; border-radius: 24px;
   background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .08); color: #f3f1ec; }
-html:not(.panel) .am-h { display: contents; }
-html:not(.panel) .am-i { grid-row: 1 / 3; align-self: center; width: 52px; height: 52px; background: rgba(255, 255, 255, .09); color: rgba(243, 241, 236, .72); }
-html:not(.panel) .am-i svg { width: 24px; height: 24px; }
-html:not(.panel) .am-h small { grid-column: 2; align-self: end; font-size: 18px; font-weight: 600; color: #f3f1ec; }
-html:not(.panel) .am-v { grid-column: 2; align-self: start; display: flex; min-width: 0; white-space: nowrap; }
-html:not(.panel) .am-v b { flex: 0 1 auto; font-size: 16px; font-weight: 400; color: rgba(243, 241, 236, .62); }
-html:not(.panel) .am-v span { flex: 0 1 auto; min-width: 0; margin: 0; font-size: 16px; color: rgba(243, 241, 236, .45); }
-html:not(.panel) .am-v span::before { content: "\00a0· "; }
-html:not(.panel) .am-t.on { background: #cdc8be; border-color: transparent; color: #1d1c19; } /* gedimmtes Homera-Creme: klar „an“, aber nicht grell */
-html:not(.panel) .am-t.on .am-h small { color: #1d1c19; }
-html:not(.panel) .am-t.on .am-v b { color: rgba(29, 28, 25, .66); }
-html:not(.panel) .am-t.on .am-v span { color: rgba(29, 28, 25, .45); }
-html:not(.panel) .am-t.on .am-i { background: var(--tc); color: rgba(20, 16, 8, .88); }
-html:not(.panel) .am-t.crit { background: #dcbcb6; }
-html:not(.panel) .am-t.am-trash { padding-right: 140px; }
-html:not(.panel) .am-t.am-trash .am-i { background: none; }
-html:not(.panel) .am-t.am-trash .am-i svg { width: 38px; height: 44px; }
-html:not(.panel) .am-bar { height: 4px; background: rgba(29, 28, 25, .08); }
-html:not(.panel) .am-btn { top: 50%; right: 14px; transform: translateY(-50%); background: #1d1c19; color: #fff; padding: 10px 16px; font-size: 15px; }
-html:not(.panel) #idle .am-r { flex: none; width: min(340px, 32vw); }
+#idle .am-h { display: contents; }
+#idle .am-i { grid-row: 1 / 3; align-self: center; width: 52px; height: 52px; background: rgba(255, 255, 255, .09); color: rgba(243, 241, 236, .72); }
+#idle .am-i svg { width: 24px; height: 24px; }
+#idle .am-h small { grid-column: 2; align-self: end; font-size: 18px; font-weight: 600; color: #f3f1ec; }
+#idle .am-v { grid-column: 2; align-self: start; display: flex; min-width: 0; white-space: nowrap; }
+#idle .am-v b { flex: none; max-width: 100%; font-size: 16px; font-weight: 400; color: rgba(243, 241, 236, .62); }
+#idle .am-v span { flex: 0 1 auto; min-width: 0; margin: 0; font-size: 16px; color: rgba(243, 241, 236, .45); }
+#idle .am-v span::before { content: "\00a0· "; }
+#idle .am-t.on { background: #cdc8be; border-color: transparent; color: #1d1c19; } /* gedimmtes Homera-Creme: klar „an“, aber nicht grell */
+#idle .am-t.on .am-h small { color: #1d1c19; }
+#idle .am-t.on .am-v b { color: rgba(29, 28, 25, .66); }
+#idle .am-t.on .am-v span { color: rgba(29, 28, 25, .45); }
+#idle .am-t.on .am-i { background: var(--tc); color: rgba(20, 16, 8, .88); }
+#idle .am-t.crit { background: #dcbcb6; }
+#idle .am-t.am-trash { padding-right: 140px; }
+#idle .am-t.am-trash .am-i { background: none; }
+#idle .am-t.am-trash .am-i svg { width: 38px; height: 44px; }
+#idle .am-bar { height: 4px; background: rgba(29, 28, 25, .08); }
+#idle .am-btn { top: 50%; right: 14px; transform: translateY(-50%); background: #1d1c19; color: #fff; padding: 10px 16px; font-size: 15px; }
+#idle .am-r { flex: none; width: min(340px, 32vw); }
 .am-np { padding: 20px; border-radius: 32px; background: rgba(40, 39, 36, .58); border: 1px solid rgba(255, 255, 255, .10); color: #f3f1ec; }
 .am-np .am-art { position: relative; aspect-ratio: 1; max-width: 100%; border-radius: 22px; overflow: hidden; display: grid; place-items: center; background: rgba(255, 255, 255, .08); color: rgba(243, 241, 236, .4); }
 .am-np .am-art svg { width: 30%; height: 30%; }
@@ -2231,36 +2231,28 @@ html.panel .pn-ro { display: flex; align-items: center; gap: 8px; min-height: 44
 html.panel .pn-ro svg { width: 16px; height: 16px; opacity: 0; flex: none; }
 html.panel .pn-ro[aria-pressed="true"] { background: var(--hm-accent, #2e9e5b); color: var(--hm-accent-ink, #fff); border-color: transparent; }
 html.panel .pn-ro[aria-pressed="true"] svg { opacity: 1; }
-/* Ruhebildschirm am Panel: Ambient-Ansicht im Quadrat – Uhr + Wetter oben, 2 × 3 Kacheln für den Bereich */
-html.panel #idle.idle { padding: 4.6vmin; }
-html.panel #idle .am { gap: 3vmin; }
-html.panel #idle .am-l { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "time wx" "list list"; column-gap: 2vmin; row-gap: 3vmin; }
-html.panel #idle .am-time { grid-area: time; min-width: 0; }
-html.panel #idle .am-wx { grid-area: wx; align-self: start; }
-html.panel #idle .am-list { grid-area: list; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; }
-html.panel #idle .am-grid { flex: none; }
-html.panel #idle .am-r, html.panel #idle .am-dots { display: none; }
-html.panel #idle .am-time time { font-size: 16vmin; }
-html.panel #idle .am-date { margin-top: 1.4vmin; gap: 2vmin; font-size: 3.6vmin; flex-wrap: nowrap; white-space: nowrap; }
+/* Ruhebildschirm am Panel: dieselbe ruhige Ansicht wie am iPad, im Quadrat ohne rechte Spalte (Musik steht als Kachel in der Liste) */
+html.panel #idle .am { padding: 5vmin 6vmin; gap: 0; }
+html.panel #idle .am-l { max-width: none; }
+html.panel #idle .am-r { display: none; }
+html.panel #idle .am-wx { gap: 1.6vmin; margin-bottom: 2vmin; }
+html.panel #idle .am-wx > svg { width: 7vmin; height: 7vmin; }
+html.panel #idle .am-wx b { font-size: 5.6vmin; }
+html.panel #idle .am-wx small { font-size: 3vmin; margin-top: .2vmin; }
+html.panel #idle .am-time time { font-size: 21vmin; }
+html.panel #idle .am-date { margin-top: 1.6vmin; gap: 2vmin; font-size: 4.2vmin; flex-wrap: nowrap; white-space: nowrap; }
 html.panel #idle .am-season { padding: .4vmin 2.4vmin .4vmin .8vmin; gap: 1.2vmin; }
 html.panel #idle .am-season svg { width: 5.6vmin; height: 5.6vmin; }
-html.panel #idle .am-wx { gap: 1.6vmin; padding-top: 1vmin; }
-html.panel #idle .am-wx > svg { width: 9vmin; height: 9vmin; }
-html.panel #idle .am-wx b { font-size: 9vmin; }
-html.panel #idle .am-wx small { display: none; }
-html.panel #idle .am-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 19.6vmin; gap: 2.4vmin; }
-html.panel .am-t { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; column-gap: 2.4vmin; row-gap: .4vmin; padding: 2vmin 2.6vmin; border-radius: 4.4vmin; }
-html.panel .am-h { display: contents; }
-html.panel .am-i { grid-row: 1 / 3; align-self: center; }
-html.panel .am-h small { grid-column: 2; align-self: end; }
-html.panel .am-v { grid-column: 2; align-self: start; }
-html.panel .am-i { width: 8.6vmin; height: 8.6vmin; }
-html.panel .am-i svg { width: 4.2vmin; height: 4.2vmin; }
-html.panel .am-t.am-trash .am-i svg { width: 6.6vmin; height: 7.6vmin; }
-html.panel .am-h small { font-size: 3vmin; }
-html.panel .am-v b { font-size: 4.6vmin; line-height: 1.12; }
-html.panel .am-v span { font-size: 2.8vmin; margin-top: .4vmin; }
-html.panel .am-btn { top: 2vmin; right: 2vmin; padding: 1.4vmin 2.4vmin; font-size: 3vmin; }
+html.panel #idle .am-list { margin-top: 4vmin; }
+html.panel #idle .am-grid { gap: 1.8vmin; }
+html.panel #idle .am-dots { left: -4.2vmin; gap: 1.6vmin; }
+html.panel .am-dots i { width: 1.8vmin; height: 1.8vmin; }
+html.panel #idle .am-t { column-gap: 2.6vmin; padding: 1.8vmin 3vmin 1.8vmin 2vmin; border-radius: 4.6vmin; }
+html.panel #idle .am-i { width: 9.4vmin; height: 9.4vmin; }
+html.panel #idle .am-i svg { width: 4.6vmin; height: 4.6vmin; }
+html.panel #idle .am-t.am-trash .am-i svg { width: 7vmin; height: 8vmin; }
+html.panel #idle .am-h small { font-size: 3.8vmin; }
+html.panel #idle .am-v b, html.panel #idle .am-v span { font-size: 3.3vmin; }
 /* ---------- Detailansicht als Seitenblatt rechts */
 html.homera #detail-wrap { place-items: stretch end; padding: 16px; }
 html.homera #detail-wrap .detail { height: 100%; max-height: none; width: min(460px, 100%); border-radius: 28px; align-content: start; animation: hmSide .3s cubic-bezier(.2, .9, .2, 1); }
@@ -7163,8 +7155,7 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
       const ev = upcoming(6).find((x) => !(x.allDay && TRASH_RE.test(x.title || '')));
       if (ev) add(50, { icon: 'calendar', label: `${dayName(ev.start)}${ev.allDay ? '' : `, ${tFmt.format(new Date(ev.start))}`}`, value: ev.title });
     }
-    out.sort((a, b) => a.prio - b.prio);
-    return PANEL ? out.slice(0, 6) : out;
+    return out.sort((a, b) => a.prio - b.prio);
   }
   function updateIdle() {
     const now = new Date(), idle = $('idle'), night = isIdleNight(now);
@@ -7175,16 +7166,14 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
     const wn = data && data.weather && data.weather.now, td = data && data.weather && (data.weather.days || [])[0];
     setHtml('idle-wx', wn && wn.temp != null ? `${wxIcon(wxOf(wn.code, wn.day)[1])}<span><b>${Math.round(wn.temp)}°</b><small>${esc(wxOf(wn.code, wn.day)[0])}${td && td.max != null ? ` · ${Math.round(td.min)}–${Math.round(td.max)}°` : ''}</small></span>` : '');
     const tiles = ambientTiles(now);
+    // Rechts Musik (sonst Saison-Motiv), links höchstens 3 Kacheln – nur was aktiv ist oder warnt, seitenweise.
+    // Am Panel keine rechte Spalte: Musik bleibt als Kachel in der Liste, das Saison-Motiv steht kurz neben dem Datum.
+    const np = !PANEL && data ? medias().find((m) => !m.tv && m.playing) : null;
+    setHtml('idle-date', `<b>${esc((PANEL ? hmDate : idleDate).format(now))}</b>`);
     if (PANEL) {
-      setHtml('idle-date', `<b>${esc(hmDate.format(now))}</b>`);
+      setHtml('idle-side', '');
       setHtml('idle-season', `${se.art}<span>${esc(se.short || se.title)}</span>`);
-      setHtml('idle-grid', (night ? tiles.filter((t) => t.crit) : tiles).map((t) => t.html).join(''));
-      return;
-    }
-    // iPad/Wand: rechts Musik (sonst Saison-Motiv), links höchstens 3 Kacheln – nur was aktiv ist oder warnt, seitenweise
-    const np = data ? medias().find((m) => !m.tv && m.playing) : null;
-    setHtml('idle-date', `<b>${esc(idleDate.format(now))}</b>`);
-    if (np) {
+    } else if (np) {
       const meta = hmMeta(np), art = hmArt(np);
       setHtml('idle-side', `<div class="am-np"><div class="am-art">${svg('media', 1.6)}${art ? `<img src="${esc(art)}" alt="">` : ''}</div><small>${esc(np.name)} · läuft</small><b>${esc(meta.title)}</b>${meta.artist ? `<span>${esc(meta.artist)}</span>` : ''}</div>`);
       setHtml('idle-season', `${se.art}<span>${esc(se.title)}</span>`);
