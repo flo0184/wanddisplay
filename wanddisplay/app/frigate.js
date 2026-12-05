@@ -17,7 +17,7 @@ const LABELS = { person: 'Person', car: 'Auto', cat: 'Katze', dog: 'Hund', bird:
 
 function createFrigate(cfg = {}) {
   const base = String(cfg.url || process.env.FRIGATE_URL || 'http://ccab4aaf-frigate:5000').replace(/\/+$/, '');
-  let ok = false, checkedAt = 0, lastKey = '', names = new Map(); // frigate-Name -> Anzeigename
+  let ok = false, checkedAt = 0, lastKey = '', lastError = '', lastSync = '', names = new Map(); // frigate-Name -> Anzeigename
 
   async function req(p, opts = {}, ms = 8000) {
     return fetch(`${base}${p}`, { ...opts, signal: AbortSignal.timeout(ms) });
@@ -25,7 +25,11 @@ function createFrigate(cfg = {}) {
   async function reachable() {
     if (Date.now() - checkedAt < 60000) return ok;
     checkedAt = Date.now();
-    try { ok = (await req('/api/version', {}, 3000)).ok; } catch { ok = false; }
+    try {
+      const r = await req('/api/version', {}, 3000);
+      ok = r.ok; lastError = ok ? '' : `Frigate antwortet mit ${r.status}`;
+    } catch (e) { ok = false; lastError = `${e.cause && e.cause.code ? e.cause.code : e.name}: ${e.message}`; }
+    if (!ok) console.log(`Frigate: unter ${base} nicht erreichbar (${lastError})`);
     return ok;
   }
 
@@ -129,7 +133,7 @@ ${cams.join('\n')}
       const r = await req('/api/config/save?save_option=restart', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: yaml }, 20000);
       const t = await r.text();
       if (!r.ok) throw new Error(`${r.status} ${t.slice(0, 200)}`);
-      lastKey = yaml;
+      lastKey = yaml; lastSync = new Date().toISOString();
       console.log(`Frigate: Konfiguration geschrieben (${rtsp.map((c) => c.name).join(', ')}) – Frigate startet neu.`);
     } catch (e) { console.log(`Frigate: Konfiguration nicht gespeichert (${e.message})`); }
   }
@@ -174,7 +178,8 @@ ${cams.join('\n')}
     Readable.fromWeb(r.body).on('error', () => res.destroy()).pipe(res);
   }
 
-  return { syncConfig, events, image, pipeClip, reachable, configYaml };
+  async function status() { checkedAt = 0; const r = await reachable(); return { ok: r, url: base, error: lastError, configWritten: lastSync, managed: Boolean(lastKey) }; }
+  return { syncConfig, events, image, pipeClip, reachable, configYaml, status };
 }
 
 module.exports = { createFrigate };

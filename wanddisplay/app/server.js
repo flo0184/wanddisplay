@@ -1162,6 +1162,12 @@ const server = http.createServer(async (req, res) => {
       return send(res, 404, { error: 'Unbekannt.' });
     }
     // Kamera-Historie (Frigate): Ereignisse, Vorschaubilder, Clips
+    if (req.method === 'GET' && url.pathname === '/api/frigate/status') {
+      if (!frigate) return send(res, 200, { ok: false, error: 'abgeschaltet' });
+      const st = await frigate.status();
+      if (st.ok && url.searchParams.get('sync') === '1') { await cams.listCameras(config, hb).then((l) => frigate.syncConfig(l)).catch(() => {}); Object.assign(st, await frigate.status()); }
+      return send(res, 200, st);
+    }
     if (req.method === 'GET' && url.pathname === '/api/frigate/events') {
       if (!frigate) return send(res, 200, { ok: false, events: [] });
       return send(res, 200, await frigate.events({ label: url.searchParams.get('label') || '', camera: url.searchParams.get('camera') || '', before: Number(url.searchParams.get('before')) || 0 }));
