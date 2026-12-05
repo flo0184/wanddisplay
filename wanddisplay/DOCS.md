@@ -67,6 +67,10 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
   Ab 1.13.0 stehen die Bereiche in **`panel.json`** neben `config.json` (Samba-Freigabe `addon_configs`, Ordner
   `…_wanddisplay`), nicht mehr im Code. Änderungen gelten sofort, ohne Neustart. Vorlage: `panel.example.json`.
   Kurzadresse (ab 1.13.1): `http://<HA-IP>:8090/p` öffnet den ersten Bereich, `/p/2` den zweiten usw.
+  Ab 1.14.0 verschachtelt wie bei Loxone: Start = große Kacheln (Stimmung, Licht, Musik, Beschattung, Geräte – nur was es
+  im Bereich gibt) mit Zustand; antippen öffnet die Kategorie mit großen Zeilen (ganze Zeile schaltet, Regler-Taste rechts
+  öffnet Helligkeit, Stufen 10/40/70/100 % und Farbton). Zurück oben links; nach 90 s ohne Berührung und beim Uhr-Bildschirm
+  automatisch zurück zum Start.
   Ab 1.12.5: je Bereich feste Reihenfolge (`order`), eigene Anzeigenamen (`names`), Gruppen nur fürs Panel (`groups`,
   z. B. die 8 uRail-Spots) und breite Dimmer-Karten mit Helligkeitsbalken direkt am Panel (`dim`).
   Ab 1.12.7: Kommt das Panel aus seinem Ruhemodus zurück und der Browser ist nicht mehr im Vollbild, zeigt die
