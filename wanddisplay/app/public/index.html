@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-05-ambient-glas2">
+<meta name="dashboard-version" content="2026-12-05-kochen">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -1722,7 +1722,7 @@ html.homera .hm-card .pill { flex: none; }
 .hm-lbar.off svg { color: var(--hm-faint); }
 /* Stimmung: Lichtszenen des offenen Bereichs */
 .hm-mood { display: flex; align-items: stretch; gap: 8px; padding: 10px; }
-.hm-moods { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; min-width: 0; }
+.hm-moods { flex: 1; display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 6px; min-width: 0; } /* 5 Stimmungen: 3 + 2 statt 4 + 1 */
 .hm-mood-b { display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; padding: 0 5px; border-radius: 18px;
   background: var(--hm-chip); border: 1px solid var(--hm-card-border); color: var(--hm-muted); font-size: 13px; transition: background .2s, color .2s, box-shadow .2s; }
 .hm-mood-b svg { width: 17px; height: 17px; flex: none; }
@@ -2048,6 +2048,7 @@ html.homera.phone .hm-cvrow b { -webkit-line-clamp: 1; }
 html.homera.phone .hm-lc .hm-hbar { height: 44px; }
 html.homera.phone .hm-lc .hm-tone { min-height: 34px; padding: 0 6px; font-size: 13px; }
 html.homera.phone .hm-mood { padding: 8px; gap: 6px; }
+html.homera.phone .hm-moods { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); } /* am iPhone alle Stimmungen in einer Reihe */
 html.homera.phone .hm-mood-b { flex-direction: column; gap: 4px; font-size: 12px; padding: 4px 2px; }
 html.homera.phone .hm-moff { width: 42px; }
 html.homera.phone .hm-np { gap: 12px; padding: 12px; grid-row: span 3; }
@@ -2748,6 +2749,7 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
 
   // ---------------------------------------------------------- Symbole
   const ICONS = {
+    pot: '<path d="M4 11h16v4.5A4.5 4.5 0 0 1 15.5 20h-7A4.5 4.5 0 0 1 4 15.5V11Z"/><path d="M2 11h2M20 11h2M9.5 8c-.8-.9.8-1.6 0-2.6M14.5 8c-.8-.9.8-1.6 0-2.6"/>',
     light: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/>',
     outlet: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 9v2M14 9v2M9.5 15a3 3 0 0 0 5 0"/>',
     switch: '<path d="M12 3v8M7.1 6.6a7 7 0 1 0 9.8 0"/>',
@@ -2883,7 +2885,7 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
     const S = (name, extra = {}) => ({ id: id(), kind: 'media', name, sonos: true, playing: false, play: { type: 'On', mode: 'on' }, volume: 20, volumeType: 'Volume', volumeRange: { min: 0, max: 100 }, muted: false, muteType: 'Mute', track: '', ...extra });
     return {
       title: 'Zuhause',
-      moods: { anyOn: true, list: [['hell', 'Hell'], ['essen', 'Essen'], ['gemutlich', 'Gemütlich'], ['film', 'Film']].map(([k, name]) => ({ id: `demo-mood-${k}`, name, lamps: [], ...(k === 'gemutlich' ? { active: true } : {}) })) },
+      moods: { anyOn: true, list: [['hell', 'Hell'], ['essen', 'Essen'], ['kochen', 'Kochen'], ['gemutlich', 'Gemütlich'], ['film', 'Film']].map(([k, name]) => ({ id: `demo-mood-${k}`, name, lamps: [], ...(k === 'gemutlich' ? { active: true } : {}) })) },
       rooms: [
         { name: 'Wohnzimmer', devices: [
           L('Deckenlicht', { on: true, brightness: 70, colorTemperature: 370, ...CT }),
@@ -4259,7 +4261,7 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
   // Lichtstimmungen (Szenen aus Home Assistant) statt der großen Helligkeitskachel
   const moodList = () => (data && data.moods && data.moods.list) || [];
   let moodPick = null; // { id, until } – gerade angetippt, bis Home Assistant es bestätigt
-  const MOOD_ICON = (n) => (/hell|alltag/i.test(n) ? 'sun' : /essen|dinner/i.test(n) ? 'dine' : /gem(ü|u)tlich|abend|couch/i.test(n) ? 'sofa' : /film|kino|tv/i.test(n) ? 'film' : /nacht/i.test(n) ? 'moon' : 'sparkle');
+  const MOOD_ICON = (n) => (/hell|alltag/i.test(n) ? 'sun' : /koch/i.test(n) ? 'pot' : /essen|dinner/i.test(n) ? 'dine' : /gem(ü|u)tlich|abend|couch/i.test(n) ? 'sofa' : /film|kino|tv/i.test(n) ? 'film' : /nacht/i.test(n) ? 'moon' : 'sparkle');
   function moodActiveId() {
     const picked = moodPick && Date.now() < moodPick.until ? moodPick.id : null;
     return picked || (moodList().find((m) => m.active) || {}).id;
@@ -4285,7 +4287,7 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
     const anyOn = Boolean(data.moods.anyOn), activeId = moodActiveId();
     // flache Leiste (eine Kartenreihe hoch) direkt neben der Lichtkarte
     return `<div class="hm-card hm-mood w2" role="group" aria-label="Stimmung">
-      <div class="hm-moods">${list.map((m) => `<button class="hm-mood-b" type="button" data-mood="${esc(m.id)}" aria-pressed="${m.id === activeId}"${m.fault ? ' disabled' : ''}>${svg(MOOD_ICON(m.name), 1.9)}<span>${esc(m.name)}</span></button>`).join('')}</div>
+      <div class="hm-moods" style="--n:${list.length};--cols:${list.length > 4 ? 3 : 4}">${list.map((m) => `<button class="hm-mood-b" type="button" data-mood="${esc(m.id)}" aria-pressed="${m.id === activeId}"${m.fault ? ' disabled' : ''}>${svg(MOOD_ICON(m.name), 1.9)}<span>${esc(m.name)}</span></button>`).join('')}</div>
       <button class="hm-moff" type="button" data-mood-off aria-label="Alles aus" ${anyOn ? '' : 'disabled'}>${svg('power', 2)}</button>
     </div>`;
   }

@@ -117,3 +117,6 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
 - **Produktbilder** (ab 1.8.1): Homera zeigt bei Herd/Backofen, Geschirrspüler, IKEA Symfonisk und Sonos Beam ein
   freigestelltes Produktfoto (in `app/public/img/`) statt Symbol bzw. Plattenteller – in den Karten und als kleines
   Bild in den Zeilen. Läuft Musik, dreht sich das Cover klein vor dem Lautsprecher; bei Geräten zeigt ein Balken den Fortschritt.
+- **Stimmung „Kochen“** (ab 1.17.2): neue HA-Szene `scene.offen_kochen` (wie „Gemütlich“ plus Küchen-Deckenlicht) erscheint als
+  5. Stimmung (Hell · Essen · Kochen · Gemütlich · Film) mit Topf-Symbol. Die HA-Automation „Kochen: Licht nach Außenhelligkeit“
+  regelt danach die übrigen Lampen nach dem Lichtsensor des Bewegungsmelders Haustüre. Homera: 5 Stimmungen als 3 + 2, am iPhone in einer Reihe.
