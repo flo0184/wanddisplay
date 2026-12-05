@@ -89,6 +89,9 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
   offene Fenster, Müll mit „Erledigt“) und ruhiger Hausinfo in Grau (Innenklima, Pool, nächster Termin). iPad bis 12 Kacheln,
   Panel 6 Kacheln für den eigenen Bereich (Haustür/Fenster/Müll dort als eine Kachel „Hinweise“). Jede Minute minimal versetzt,
   neu gezeichnet nur bei Änderungen; 22:00–05:30 ganz schwarz, nur echte Warnungen bleiben.
+  Ab 1.16.1 am iPad ruhiger und im Homera-Stil: abgedunkelter Homera-Hintergrund, links Wetter, große Uhr, Datum und höchstens
+  drei Kacheln (nur was aktiv ist oder warnt; bei mehr wechseln die Seiten jede Minute, Punkte zeigen die Seite), rechts die
+  laufende Musik mit Cover oder das Saison-Motiv. Das Panel behält die 6 Kacheln.
 - **Aufwecken ohne Nebenwirkung** (ab 1.14.1, iPad und Panel): Der Tipp auf den Uhr-/Ruhebildschirm weckt nur auf –
   er löst nichts aus, was darunter liegt. Erst der nächste Tipp bedient.
   Ab 1.12.5: je Bereich feste Reihenfolge (`order`), eigene Anzeigenamen (`names`), Gruppen nur fürs Panel (`groups`,
