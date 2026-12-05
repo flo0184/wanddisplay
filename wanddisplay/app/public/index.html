@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-05-senderlogo">
+<meta name="dashboard-version" content="2026-12-05-panel-ruhig">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2261,7 +2261,19 @@ html.panel #idle .am-date { margin-top: 1.6vmin; gap: 2vmin; font-size: 4.2vmin;
 html.panel #idle .am-season { padding: .4vmin 2.4vmin .4vmin .8vmin; gap: 1.2vmin; }
 html.panel #idle .am-season svg { width: 5.6vmin; height: 5.6vmin; }
 html.panel #idle .am-list { margin-top: 4vmin; }
-html.panel #idle .am-grid { gap: 1.8vmin; grid-template-rows: repeat(3, 13.4vmin); }
+html.panel #idle .am-grid { gap: 3.4vmin; grid-template-rows: none; grid-auto-rows: auto; align-content: start; flex: none; }
+html.panel #idle .am-list { margin-top: 5.5vmin; }
+.pc-row { display: flex; align-items: center; gap: 3.4vmin; min-width: 0; color: rgba(243, 241, 236, .86); }
+.pc-art { position: relative; flex: none; width: 13vmin; height: 13vmin; border-radius: 3.2vmin; overflow: hidden; display: grid; place-items: center; background: rgba(255, 255, 255, .07); color: rgba(243, 241, 236, .45); }
+.pc-art svg { width: 6vmin; height: 6vmin; }
+.pc-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pc-sea { flex: none; width: 13vmin; }
+.pc-sea svg { display: block; width: 100%; height: auto; }
+.pc-ic { flex: none; width: 13vmin; display: grid; place-items: center; color: rgba(243, 241, 236, .5); }
+.pc-ic svg { width: 6.6vmin; height: 6.6vmin; }
+.pc-tx { min-width: 0; display: flex; flex-direction: column; gap: .6vmin; }
+.pc-tx b { font-size: 5vmin; font-weight: 600; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.pc-tx small { font-size: 3.4vmin; color: rgba(243, 241, 236, .5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html.panel #idle .am-dots { left: -4.2vmin; gap: 1.6vmin; }
 html.panel .am-dots i { width: 1.8vmin; height: 1.8vmin; }
 html.panel #idle .am-t { column-gap: 2.6vmin; padding: 1.8vmin 4.4vmin 1.8vmin 2vmin; border-radius: 999px; }
@@ -5402,7 +5414,10 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
       if (typeof closeDetail === 'function') closeDetail();
       if (typeof wake === 'function') wake();
     };
-    document.addEventListener('visibilitychange', () => { try { panelReady(); } catch { /* egal */ } });
+    document.addEventListener('visibilitychange', () => {
+      try { panelReady(); } catch { /* egal */ }
+      if (document.visibilityState === 'hidden' && typeof closeLive === 'function') closeLive(); // kein Stau an Nachrichten, solange das Display aus ist
+    });
     let pnTimer = null, pnLong = false;
     document.addEventListener('pointerdown', (e) => {
       if (!e.target.closest('[data-pn-zone]')) return;
@@ -6164,17 +6179,24 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
     if (!$('themes').hidden) renderWake();
   }
   setInterval(() => { if (deferred && !dragging()) applyDevices(deferred); }, 800);
+  let liveNext = null, liveTimer = 0;
+  function closeLive() { if (live) { try { live.close(); } catch { /* egal */ } live = null; } clearTimeout(liveTimer); liveTimer = 0; liveNext = null; }
   function openLive() {
     if (DEMO || typeof EventSource !== 'function') return;
     if (live && live.readyState !== 2) return;
     live = new EventSource('/api/events');
-    live.addEventListener('devices', (e) => { liveAt = Date.now(); try { applyDevices(JSON.parse(e.data)); setConnection(true); } catch { /* nächste Nachricht */ } });
+    // Jede Nachricht ist der ganze Hausstand: kommen mehrere auf einmal (z. B. nach dem Aufwachen), nur die neueste verarbeiten
+    live.addEventListener('devices', (e) => {
+      liveAt = Date.now(); liveNext = e.data;
+      if (!liveTimer) liveTimer = setTimeout(() => { liveTimer = 0; const j = liveNext; liveNext = null; try { applyDevices(JSON.parse(j)); setConnection(true); } catch { /* nächste Nachricht */ } }, 80);
+    });
     live.addEventListener('ping', () => { liveAt = Date.now(); });
     live.addEventListener('problem', (e) => { liveAt = Date.now(); try { setConnection(false, JSON.parse(e.data).error); } catch { /* egal */ } });
   }
   const liveOk = () => live && live.readyState === 1 && Date.now() - liveAt < 30000;
   async function refresh(force) {
     if (polling || dragging()) return;
+    if (PANEL && document.visibilityState === 'hidden') return; // Panel-Display aus: nichts holen, nichts zeichnen
     if (force !== true && liveOk()) return; // die Live-Verbindung liefert schon
     polling = true;
     try {
@@ -7219,6 +7241,20 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
     }
     return out.sort((a, b) => a.prio - b.prio);
   }
+  // Panel-Ruhebildschirm, ganz reduziert: was läuft (Cover/Senderlogo, Titel, Sender), sonst das Saison-Motiv; dazu das Raumklima
+  function panelCalmRows(P, m, se) {
+    if (!P) return [];
+    const rows = [];
+    if (m) {
+      const meta = hmMeta(m), art = hmArt(m), src = npSource(m);
+      rows.push(`<div class="pc-row"><span class="pc-art">${svg('media', 1.8)}${art ? `<img src="${esc(art)}" alt="">` : ''}</span><span class="pc-tx"><b>${esc(meta.title)}</b><small>${esc([meta.artist, src && src.v].filter(Boolean).join(' · '))}</small></span></div>`);
+    } else {
+      rows.push(`<div class="pc-row"><span class="pc-sea">${se.art}</span><span class="pc-tx"><b>${esc(se.title)}</b></span></div>`);
+    }
+    const c = panelClimate(P.z);
+    if (c.t != null) rows.push(`<div class="pc-row"><span class="pc-ic">${svg('temperature', 2)}</span><span class="pc-tx"><b>${nf.format(c.t)} °C</b><small>${esc([P.z.name, c.h != null ? `${c.h} % Luftfeuchte` : ''].filter(Boolean).join(' · '))}</small></span></div>`);
+    return rows;
+  }
   function updateIdle() {
     const now = new Date(), idle = $('idle'), night = isIdleNight(now) && Date.now() - lastActive > IDLE_BLACK_MS;
     idle.classList.toggle('i-black', night);
@@ -7227,15 +7263,20 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
     idle.dataset.season = se0.key;
     const wn = data && data.weather && data.weather.now, td = data && data.weather && (data.weather.days || [])[0];
     setHtml('idle-wx', wn && wn.temp != null ? `${wxIcon(wxOf(wn.code, wn.day)[1])}<span><b>${Math.round(wn.temp)}°</b><small>${esc(wxOf(wn.code, wn.day)[0])}${td && td.max != null ? ` · ${Math.round(td.min)}–${Math.round(td.max)}°` : ''}</small></span>` : '');
+    if (PANEL) { // Panel: ganz reduziert – keine Gerätekacheln
+      const P = data ? panelParts() : null, m = P ? P.spk.find((x) => x.playing) : null;
+      setHtml('idle-date', `<b>${esc(hmDate.format(now))}</b>`);
+      setHtml('idle-side', ''); setHtml('idle-dots', '');
+      setHtml('idle-season', m ? `${se.art}<span>${esc(se.short || se.title)}</span>` : ''); // läuft Musik, wandert das Saison-Motiv neben das Datum
+      const crit = data ? ambientTiles(now).filter((t) => t.crit).map((t) => t.html) : [];
+      setHtml('idle-grid', night ? crit.join('') : [...crit, ...panelCalmRows(P, m, se)].join(''));
+      return;
+    }
     const tiles = ambientTiles(now);
     // Rechts Musik (sonst Saison-Motiv), links höchstens 3 Kacheln – nur was aktiv ist oder warnt, seitenweise.
-    // Am Panel keine rechte Spalte: Musik bleibt als Kachel in der Liste, das Saison-Motiv steht kurz neben dem Datum.
-    const np = !PANEL && data ? medias().find((m) => !m.tv && m.playing) : null;
-    setHtml('idle-date', `<b>${esc((PANEL ? hmDate : idleDate).format(now))}</b>`);
-    if (PANEL) {
-      setHtml('idle-side', '');
-      setHtml('idle-season', `${se.art}<span>${esc(se.short || se.title)}</span>`);
-    } else if (np) {
+    const np = data ? medias().find((m) => !m.tv && m.playing) : null;
+    setHtml('idle-date', `<b>${esc(idleDate.format(now))}</b>`);
+    if (np) {
       const meta = hmMeta(np), art = hmArt(np);
       const src = npSource(np);
       setHtml('idle-side', `<div class="am-np"><div class="am-art">${svg('media', 1.6)}${art ? `<img src="${esc(art)}" alt="">` : ''}</div>`

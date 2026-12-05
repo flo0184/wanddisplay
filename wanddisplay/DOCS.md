@@ -130,3 +130,7 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
   Senderlogo im Radioverzeichnis (radio-browser.info; über Stream-Adresse, sonst Name) und merkt es sich. Ein Bewegungsmelder erscheint
   als ein Sensor mit Name des Geräts und seinen Messwerten (z. B. „Ruhig · 21,3 °C · 40 lx“); Einstellungs- und Diagnose-Entitäten
   (z. B. „Bewegungssensor aktiviert“, „Lichtsensor aktiviert“) werden nicht mehr angezeigt; schwache Batterie je Gerät nur einmal als Hinweis.
+- **Panel: ruhigerer Ruhebildschirm, kein Nachrichtenstau** (ab 1.18.1): Am Panel zeigt der Ruhebildschirm keine Gerätekacheln mehr, nur Wetter,
+  Uhr, Datum, was gerade läuft (Cover/Senderlogo, Titel, Interpret, Sender) oder sonst das Saison-Motiv, und das Raumklima des Bereichs;
+  echte Warnungen bleiben. Ist das Display aus, trennt das Panel die Live-Verbindung und holt nichts; kommen Live-Nachrichten gehäuft
+  (z. B. nach dem Aufwachen), wird nur die neueste verarbeitet (gilt für alle Geräte).
