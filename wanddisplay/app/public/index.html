@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-05-weckklick">
+<meta name="dashboard-version" content="2026-12-05-ruhebildschirm">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -743,6 +743,38 @@ input[type="range"].slider::-moz-range-thumb { width: 28px; height: 28px; border
 #idle.idle { color: var(--text); position: fixed; inset: 0; z-index: 30; display: grid; place-content: center; justify-items: center; gap: 12px; background: rgba(2, 4, 5, .92); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); text-align: center; animation: fade .6s ease; }
 #idle.idle { padding: 24px; box-sizing: border-box; }
 #idle.idle > * { max-width: 760px; width: 100%; }
+/* ---------- Ruhebildschirm: Himmel (Sonnenstand + Wetter), Bühne mit Wechselmodus, nachts schwarz. Keine Daueranimation. */
+#idle.idle { background: #05070c; -webkit-backdrop-filter: none; backdrop-filter: none; overflow: hidden; animation: none; }
+#idle .i-sky { position: fixed; inset: 0; max-width: none; z-index: 0; background: var(--sky, #0b1222); }
+#idle .i-sky::after { content: ""; position: absolute; inset: 0; background: var(--wx, none); }
+#idle .i-stage { position: relative; z-index: 1; display: grid; justify-items: center; gap: 12px; transform: translate(var(--ix, 0), var(--iy, 0)); transition: transform 1.5s ease; }
+#idle .i-stage > * { max-width: 760px; width: 100%; }
+#idle[data-sky="dawn"] { --sky: radial-gradient(60% 40% at 70% 100%, rgba(255, 176, 120, .55), transparent 70%), linear-gradient(180deg, #1b2346 0%, #46386a 50%, #b4716a 100%); }
+#idle[data-sky="morning"] { --sky: radial-gradient(40% 35% at 78% 22%, rgba(255, 226, 160, .35), transparent 70%), linear-gradient(180deg, #13315c 0%, #2c6596 60%, #7fa9be 100%); }
+#idle[data-sky="day"] { --sky: radial-gradient(35% 30% at 72% 12%, rgba(255, 240, 190, .3), transparent 70%), linear-gradient(180deg, #0f3460 0%, #1d5a86 55%, #3a86a6 100%); }
+#idle[data-sky="dusk"] { --sky: radial-gradient(70% 45% at 25% 100%, rgba(255, 140, 80, .55), transparent 70%), linear-gradient(180deg, #1d1b3a 0%, #55305c 50%, #c06a48 100%); }
+#idle[data-sky="evening"] { --sky: radial-gradient(30% 25% at 78% 18%, rgba(220, 230, 255, .12), transparent 70%), linear-gradient(180deg, #05070f 0%, #0c1430 60%, #182040 100%); }
+#idle[data-wx="cloud"] { --wx: linear-gradient(180deg, rgba(110, 120, 138, .38), rgba(70, 80, 96, .32)); }
+#idle[data-wx="fog"] { --wx: linear-gradient(180deg, rgba(196, 202, 212, .30), rgba(170, 176, 188, .22)); }
+#idle[data-wx="rain"] { --wx: repeating-linear-gradient(104deg, rgba(220, 235, 255, .07) 0 1px, transparent 1px 16px), linear-gradient(180deg, rgba(18, 26, 40, .5), rgba(18, 26, 40, .4)); }
+#idle[data-wx="storm"] { --wx: repeating-linear-gradient(104deg, rgba(220, 235, 255, .06) 0 1px, transparent 1px 12px), linear-gradient(180deg, rgba(8, 10, 18, .62), rgba(8, 10, 18, .5)); }
+#idle[data-wx="snow"] { --wx: radial-gradient(circle, rgba(255, 255, 255, .5) 1.4px, transparent 2px) 0 0 / 38px 38px, radial-gradient(circle, rgba(255, 255, 255, .35) 1px, transparent 1.6px) 17px 23px / 61px 61px, linear-gradient(180deg, rgba(150, 160, 178, .3), rgba(120, 130, 150, .25)); }
+#idle .i-season { display: none; flex-direction: column; align-items: center; gap: 6px; }
+#idle .i-season .i-art { display: block; width: clamp(120px, 24vh, 230px); }
+#idle .i-season .i-art svg { display: block; width: 100%; height: auto; }
+#idle .i-season b { font-size: clamp(22px, 3vw, 32px); font-weight: 500; color: rgba(255, 255, 255, .9); }
+#idle[data-scene="saison"] .i-season { display: flex; }
+#idle[data-scene="saison"] time { font-size: clamp(64px, 10vw, 120px); }
+#idle[data-scene="saison"] .i-info, #idle[data-scene="saison"] #idle-next, #idle[data-scene="saison"] .i-appl { display: none; }
+#idle .i-info { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+#idle[data-scene="info"] time { font-size: clamp(80px, 13vw, 160px); }
+#idle[data-scene="info"] .i-info .i-chip { font-size: 1.15em; padding: 10px 16px; }
+#idle .line:empty, #idle .i-info:empty { display: none; }
+/* Nachts ganz schwarz – nur echte Warnungen (Wasser, Rauch, Schloss-Störung) bleiben als roter Hinweis */
+#idle.i-black { background: #000; }
+#idle.i-black .i-sky { display: none; }
+#idle.i-black .i-stage > *:not(.line) { display: none !important; }
+#idle.i-black .line .i-chip:not(.crit) { display: none; }
 .idle time { display: block; font-size: clamp(110px, 21vw, 260px); font-weight: 200; line-height: .9; font-variant-numeric: tabular-nums; color: rgba(243, 246, 244, .88); letter-spacing: -.02em; }
 #idle.has-trash time { font-size: clamp(96px, 17vw, 210px); }
 .idle .i-date { font-size: clamp(20px, 2.6vw, 28px); font-weight: 300; color: var(--muted); margin-top: 10px; }
@@ -2132,8 +2164,14 @@ html.panel .pn-ro svg { width: 16px; height: 16px; opacity: 0; flex: none; }
 html.panel .pn-ro[aria-pressed="true"] { background: var(--hm-accent, #2e9e5b); color: var(--hm-accent-ink, #fff); border-color: transparent; }
 html.panel .pn-ro[aria-pressed="true"] svg { opacity: 1; }
 /* Ruhebildschirm am Panel: nur Uhr, Datum und Zustand */
-html.panel #idle.idle { padding: 6vmin; gap: 2vmin; justify-content: center; background: #000; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.panel #idle.idle { padding: 6vmin; gap: 2vmin; justify-content: center; }
 html.panel #idle #idle-clock { font-size: 26vmin; }
+html.panel #idle .i-stage { gap: 2vmin; }
+html.panel #idle[data-scene="saison"] #idle-clock, html.panel #idle[data-scene="info"] #idle-clock { font-size: 17vmin; }
+html.panel #idle .i-season .i-art { width: 34vmin; }
+html.panel #idle .i-season b { font-size: 5vmin; }
+html.panel #idle .i-info { gap: 1.6vmin; font-size: 3.4vmin; }
+html.panel #idle[data-scene="info"] .i-info { flex-direction: column; align-items: center; font-size: 4vmin; }
 html.panel #idle .i-date { font-size: 4vmin; }
 html.panel #idle #idle-trash, html.panel #idle #idle-appl, html.panel #idle #idle-next { display: none; }
 html.panel #idle .line { flex-wrap: wrap; justify-content: center; gap: 1.6vmin; font-size: 3.4vmin; }
@@ -2309,12 +2347,17 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
 </div>
 
 <div class="idle" id="idle" hidden>
-  <time id="idle-clock">--:--</time>
-  <div class="i-date" id="idle-date"></div>
-  <div id="idle-trash"></div>
-  <div class="i-appl" id="idle-appl"></div>
-  <div class="line" id="idle-line"></div>
-  <ul class="next" id="idle-next"></ul>
+  <div class="i-sky" id="idle-sky" aria-hidden="true"></div>
+  <div class="i-stage" id="idle-stage">
+    <div class="i-season" id="idle-season"></div>
+    <time id="idle-clock">--:--</time>
+    <div class="i-date" id="idle-date"></div>
+    <div class="i-info" id="idle-info"></div>
+    <div id="idle-trash"></div>
+    <div class="i-appl" id="idle-appl"></div>
+    <div class="line" id="idle-line"></div>
+    <ul class="next" id="idle-next"></ul>
+  </div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -4703,7 +4746,7 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
       el.closest('.ctile').classList.toggle('stale', !at || Date.now() - at > 120000);
     });
   }
-  setInterval(() => { if ((view === 'cameras' || view === 'home') && document.visibilityState === 'visible') tickAges(); }, 1000);
+  setInterval(() => { if ((view === 'cameras' || view === 'home') && document.visibilityState === 'visible' && $('idle').hidden) tickAges(); }, 1000);
 
   // ---------------------------------------------------------- Kalender
   const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
@@ -6005,7 +6048,7 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
     const json = JSON.stringify([next.title, next.favorites || [], next.lightGroups || [], next.moods || null, next.rooms, next.energy ? { ...next.energy, hist: (next.energy.hist || []).length, updatedAt: 0 } : null, next.weather ? { ...next.weather, updatedAt: 0 } : null, next.shopping ? { ...next.shopping, updatedAt: 0 } : null]);
     const changed = json !== lastJson || pending.size;
     data = next;
-    if (changed) { lastJson = json; render(); }
+    if (changed) { lastJson = json; if ($('idle').hidden) render(); else idleDirty = true; }
     checkBell();
     if (!$('bell-panel').hidden) renderBell();
     checkWake();
@@ -6886,9 +6929,122 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
     }
   }
   const idleDate = new Intl.DateTimeFormat('de-AT', { weekday: 'long', day: 'numeric', month: 'long' });
+  // ---------- Ruhebildschirm: Himmel nach Sonnenstand und Wetter, Inhalt nach Tageszeit, Saison-Motiv, Wechselmodus.
+  // Bewusst ohne laufende Animationen: alles ist statisch und ändert sich höchstens einmal pro Minute (kühl und sparsam).
+  const IDLE_NIGHT = [22, 5.5]; // von 22:00 bis 05:30 ganz schwarz
+  const hFloat = (d) => d.getHours() + d.getMinutes() / 60;
+  function isIdleNight(now = new Date()) { const h = hFloat(now); return h >= IDLE_NIGHT[0] || h < IDLE_NIGHT[1]; }
+  function skyPhase(now = new Date()) {
+    const today = data && data.weather && (data.weather.days || [])[0];
+    const sr = today && today.sunrise ? hFloat(new Date(today.sunrise)) : 7.5, ss = today && today.sunset ? hFloat(new Date(today.sunset)) : 17;
+    const h = hFloat(now);
+    if (h < sr - .75 || h >= ss + 1.25) return 'evening';
+    if (h < sr + .75) return 'dawn';
+    if (h < 11) return 'morning';
+    if (h < ss - 1) return 'day';
+    return 'dusk';
+  }
+  function skyWeather() {
+    const c = data && data.weather && data.weather.now ? data.weather.now.code : null;
+    if (c == null) return 'clear';
+    if (c >= 95) return 'storm';
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'snow';
+    if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return 'rain';
+    if (c === 45 || c === 48) return 'fog';
+    if (c >= 2) return 'cloud';
+    return 'clear';
+  }
+  function easterSunday(y) { // Gauß'sche Osterformel
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(y, month - 1, day);
+  }
+  const SEASON_ART = {
+    wreath: (n) => `<svg viewBox="0 0 120 90" aria-hidden="true"><ellipse cx="60" cy="66" rx="50" ry="14" fill="none" stroke="#3f7d4e" stroke-width="10"/><ellipse cx="60" cy="66" rx="50" ry="14" fill="none" stroke="#5aa06a" stroke-width="3" stroke-dasharray="4 7"/>${[22, 46, 74, 98].map((x, i) => `<rect x="${x - 5}" y="${36 - (i % 2) * 4}" width="10" height="${30 + (i % 2) * 4}" rx="2" fill="#efe3c8"/>${i < n ? `<path d="M${x} ${22 - (i % 2) * 4}c-4 6-4 10 0 12 4-2 4-6 0-12Z" fill="#ffc25a"/>` : ''}`).join('')}<circle cx="30" cy="74" r="3" fill="#d6453d"/><circle cx="88" cy="76" r="3" fill="#d6453d"/><circle cx="60" cy="80" r="3" fill="#d6453d"/></svg>`,
+    tree: () => `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 14 30 58h14L24 88h72L76 58h14Z" fill="#3f7d4e"/><rect x="53" y="88" width="14" height="16" rx="2" fill="#8a5a3c"/><path d="M60 6l3 7 7 .5-5.5 4.5 2 7-6.5-4-6.5 4 2-7L50 13.5l7-.5Z" fill="#ffd166"/>${[[48, 48, '#d6453d'], [70, 54, '#ffd166'], [42, 76, '#ffd166'], [62, 72, '#d6453d'], [80, 80, '#7cc6ff']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="4" fill="${c}"/>`).join('')}</svg>`,
+    boot: () => `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M40 20h34v54l22 6c6 2 8 8 6 14H40Z" fill="#c8413a"/><rect x="36" y="16" width="42" height="12" rx="6" fill="#f3efe6"/><circle cx="62" cy="52" r="7" fill="#ffd166"/><circle cx="76" cy="40" r="5" fill="#8a5a3c"/></svg>`,
+    fireworks: () => `<svg viewBox="0 0 120 120" aria-hidden="true">${[[40, 44, '#ffd166', 18], [80, 36, '#7cc6ff', 14], [66, 76, '#ff8fab', 16]].map(([x, y, c, r]) => [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((a) => { const t = a * Math.PI / 180; return `<line x1="${(x + Math.cos(t) * r * .35).toFixed(1)}" y1="${(y + Math.sin(t) * r * .35).toFixed(1)}" x2="${(x + Math.cos(t) * r).toFixed(1)}" y2="${(y + Math.sin(t) * r).toFixed(1)}" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`; }).join('')).join('')}</svg>`,
+    egg: () => `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 14c20 0 34 34 34 56 0 20-15 34-34 34S26 90 26 70c0-22 14-56 34-56Z" fill="#9fd3a8"/><path d="M28 62c10-6 20 6 32 0s22-6 32 0M27 78c11 6 21-6 33 0s22 6 33 0" fill="none" stroke="#f3efe6" stroke-width="5" stroke-linecap="round"/><circle cx="48" cy="44" r="4" fill="#ffd166"/><circle cx="70" cy="40" r="4" fill="#ff8fab"/></svg>`,
+    pumpkin: () => `<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="44" cy="70" rx="22" ry="28" fill="#e2792f"/><ellipse cx="76" cy="70" rx="22" ry="28" fill="#e2792f"/><ellipse cx="60" cy="70" rx="20" ry="30" fill="#f08a3c"/><path d="M58 40c0-8 2-14 8-18" stroke="#5a7d3a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M46 64l6 6-8 2Z M74 64l-6 6 8 2Z M48 84q12 8 24 0" fill="#3b2410" stroke="#3b2410" stroke-width="2"/></svg>`,
+    heart: () => `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 100 20 60a22 22 0 0 1 40-26 22 22 0 0 1 40 26Z" fill="#e5486b"/></svg>`,
+    snowflake: () => `<svg viewBox="0 0 120 120" aria-hidden="true" stroke="#dbe9ff" stroke-width="4" stroke-linecap="round" fill="none">${[0, 60, 120].map((a) => `<g transform="rotate(${a} 60 60)"><line x1="60" y1="14" x2="60" y2="106"/><path d="M50 26l10 10 10-10M50 94l10-10 10 10"/></g>`).join('')}</svg>`,
+    flower: () => `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 70v38" stroke="#5a9d5a" stroke-width="5" stroke-linecap="round"/><path d="M60 92c-12-2-18-10-18-18 10 0 16 6 18 18Z" fill="#5a9d5a"/>${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="60" cy="36" rx="10" ry="18" fill="#f6a5c0" transform="rotate(${a} 60 54)"/>`).join('')}<circle cx="60" cy="54" r="9" fill="#ffd166"/></svg>`,
+    sun: () => `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="22" fill="#ffc94d"/>${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => { const t = a * Math.PI / 180; return `<line x1="${(60 + Math.cos(t) * 32).toFixed(1)}" y1="${(60 + Math.sin(t) * 32).toFixed(1)}" x2="${(60 + Math.cos(t) * 44).toFixed(1)}" y2="${(60 + Math.sin(t) * 44).toFixed(1)}" stroke="#ffc94d" stroke-width="6" stroke-linecap="round"/>`; }).join('')}</svg>`,
+    leaf: () => `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 104C30 86 22 52 34 20c26 8 48 30 46 62-2 10-8 18-20 22Z" fill="#d9822b"/><path d="M60 104C54 76 46 52 36 28" stroke="#8a4b1a" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M84 30c14 10 18 26 12 40-14-4-20-16-12-40Z" fill="#c25b2a"/></svg>`,
+  };
+  function seasonOf(now = new Date()) {
+    const y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate(), day0 = new Date(y, m - 1, d);
+    // 4. Advent = letzter Sonntag vor dem 25.12., 1. Advent = drei Wochen davor
+    const last = new Date(y, 11, 24); last.setDate(24 - last.getDay());
+    const adv1 = new Date(last); adv1.setDate(last.getDate() - 21);
+    if (m === 12 && d >= 24 && d <= 26) return { key: 'xmas', title: 'Frohe Weihnachten', art: SEASON_ART.tree() };
+    if (m === 12 && d === 31) return { key: 'nye', title: 'Guten Rutsch!', art: SEASON_ART.fireworks() };
+    if (m === 1 && d === 1) return { key: 'ny', title: 'Prosit Neujahr!', art: SEASON_ART.fireworks() };
+    if (m === 12 && d === 6) return { key: 'niko', title: 'Heute ist Nikolaus', art: SEASON_ART.boot() };
+    if (day0 >= adv1 && day0 < new Date(y, 11, 24)) {
+      const n = Math.min(4, Math.floor((day0 - adv1) / 6048e5) + 1);
+      return { key: 'advent', title: `${n}. Advent`, art: SEASON_ART.wreath(n) };
+    }
+    const easter = easterSunday(y), diff = Math.round((day0 - easter) / 864e5);
+    if (diff >= -3 && diff <= 1) return { key: 'easter', title: 'Frohe Ostern', art: SEASON_ART.egg() };
+    if (m === 10 && d === 31) return { key: 'halloween', title: 'Halloween', art: SEASON_ART.pumpkin() };
+    if (m === 2 && d === 14) return { key: 'valentin', title: 'Valentinstag', art: SEASON_ART.heart() };
+    const md = m * 100 + d;
+    if (md >= 320 && md < 621) return { key: 'spring', title: 'Frühling', art: SEASON_ART.flower() };
+    if (md >= 621 && md < 923) return { key: 'summer', title: 'Sommer', art: SEASON_ART.sun() };
+    if (md >= 923 && md < 1221) return { key: 'autumn', title: 'Herbst', art: SEASON_ART.leaf() };
+    return { key: 'winter', title: 'Winter', art: SEASON_ART.snowflake() };
+  }
+  // Tageszeit-Inhalt: morgens Wetter des Tages, tagsüber Energie/Pool, abends Stimmung/Musik/Lichter
+  function idleInfoHtml(now = new Date()) {
+    if (!data) return '';
+    const h = hFloat(now), items = [];
+    const wn = data.weather && data.weather.now, td = data.weather && (data.weather.days || [])[0];
+    const chip = (icon, text, cls = '') => `<span class="i-chip${cls ? ` ${cls}` : ''}">${icon}${esc(text)}</span>`;
+    if (h < 11) {
+      if (wn && wn.temp != null) items.push(chip(wxIcon(wxOf(wn.code, wn.day)[1]), `${Math.round(wn.temp)} °C · ${wxOf(wn.code, wn.day)[0]}`));
+      if (td && td.max != null) items.push(chip(svg('thermo'), `heute ${Math.round(td.min)}–${Math.round(td.max)} °C${td.rain != null && td.rain >= 30 ? ` · Regen ${td.rain} %` : ''}`));
+    } else if (h < 17) {
+      const e = data.energy;
+      if (e && e.pv != null && e.pv >= 20) items.push(chip(svg('pv'), `PV ${fmtW(e.pv)}${e.house != null ? ` · Haus ${fmtW(e.house)}` : ''}`));
+      else if (e && e.today && e.today.production) items.push(chip(svg('pv'), `heute ${fmtKWh(e.today.production)} kWh erzeugt`));
+      const p = pools()[0];
+      if (p && p.temp != null) items.push(chip(svg('pool'), `Pool ${nf.format(p.temp)} °C`));
+      if (wn && wn.temp != null) items.push(chip(wxIcon(wxOf(wn.code, wn.day)[1]), `${Math.round(wn.temp)} °C außen`));
+    } else {
+      const act = moodList().find((m) => m.id === moodActiveId());
+      if (act) items.push(chip(svg(MOOD_ICON(act.name)), `Stimmung ${act.name}`));
+      const pl = medias().find((m) => m.playing && !m.tv);
+      if (pl) { const meta = hmMeta(pl); items.push(chip(svg('media'), meta.title || pl.name)); }
+      const on = litOf(all()).length;
+      items.push(on ? chip(svg('bulb'), `${on} ${on === 1 ? 'Licht' : 'Lichter'} an`, 'on') : chip(svg('moon'), 'Alle Lichter aus'));
+      if (wn && wn.temp != null) items.push(chip(wxIcon(wxOf(wn.code, wn.day)[1]), `${Math.round(wn.temp)} °C außen`));
+    }
+    return items.join('');
+  }
+  // Wechselmodus: alle 60 s andere Anordnung und leicht versetzte Position, damit sich nichts einbrennt
+  const IDLE_SCENES = ['uhr', 'saison', 'info'];
+  let idleScene = 0, idleSceneAt = 0;
+  function idleRotate(force) {
+    if (!force && Date.now() - idleSceneAt < 60000) return;
+    idleSceneAt = Date.now(); idleScene = (idleScene + 1) % IDLE_SCENES.length;
+    const st = $('idle-stage');
+    st.style.setProperty('--ix', `${Math.round((Math.random() * 2 - 1) * 3)}vmin`);
+    st.style.setProperty('--iy', `${Math.round((Math.random() * 2 - 1) * 3)}vmin`);
+    $('idle').dataset.scene = IDLE_SCENES[idleScene];
+  }
   function updateIdle() {
     const now = new Date();
     const [hello] = daypart();
+    const night = isIdleNight(now), idle = $('idle');
+    idle.classList.toggle('i-black', night);
+    idle.dataset.sky = skyPhase(now); idle.dataset.wx = skyWeather();
+    idleRotate(false);
+    const se = seasonOf(now);
+    idle.dataset.season = se.key;
+    $('idle-season').innerHTML = `<span class="i-art">${se.art}</span><b>${esc(se.title)}</b>`;
+    $('idle-info').innerHTML = night ? '' : idleInfoHtml(now);
     $('idle-date').innerHTML = `${esc(hello)} · <b>${esc(idleDate.format(now))}</b>`;
     const tr = trashDue(now);
     $('idle-trash').innerHTML = tr ? trashCardHtml(tr) : '';
@@ -6919,13 +7075,9 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
       const on = litOf(list).length;
       const chips = [];
       // innen: Durchschnitt der Innenräume (wie oben in der Übersicht) – nicht irgendein erster Fühler
-      const tIn = indoorAvg();
-      if (tIn != null) chips.push(`<span class="i-chip">${svg('thermo')}${nf.format(tIn)} °C innen</span>`);
-      const wn = data.weather && data.weather.now;
-      if (wn && wn.temp != null) chips.push(`<span class="i-chip">${wxIcon(wxOf(wn.code, wn.day)[1])}${Math.round(wn.temp)} °C außen</span>`);
-      chips.push(on ? `<span class="i-chip on">${svg('bulb')}${on} ${on === 1 ? 'Licht' : 'Lichter'} an</span>` : `<span class="i-chip">${svg('moon')}Alle Lichter aus</span>`);
+      void on;
       const l = locks()[0];
-      if (l) { const li = lockInfo(l); chips.push(`<span class="i-chip${li.cls === 'lk-crit' ? ' crit' : li.cls === 'lk-open' ? ' warn' : ''}">${svg(li.icon)}${esc(l.name)}: ${esc(li.text)}</span>`); }
+      if (l) { const li = lockInfo(l); if (li.cls === 'lk-crit' || li.cls === 'lk-open') chips.push(`<span class="i-chip${li.cls === 'lk-crit' ? ' crit' : ' warn'}">${svg(li.icon)}${esc(l.name)}: ${esc(li.text)}</span>`); }
       const open = list.filter((d) => d.kind === 'contact' && d.active).length;
       if (open) chips.push(`<span class="i-chip warn">${open} ${open === 1 ? 'Fenster/Tür' : 'Fenster/Türen'} offen</span>`);
       const crit = alertsOf().filter((a) => a.crit).length;
@@ -6936,15 +7088,17 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
     $('idle-next').innerHTML = nx.map((e) => `<li><i style="background:${esc(colorOf(e))}"></i><span>${esc(dayName(e.start))}${e.allDay ? '' : `, ${tFmt.format(new Date(e.start))}`}</span>${esc(e.title)}</li>`).join('');
   }
   setInterval(() => { if (!$('idle').hidden) updateIdle(); }, 30000);
+  let idleDirty = false; // während der Ruhebildschirm zu sehen ist, wird die Oberfläche dahinter nicht neu gezeichnet (spart Rechenzeit/Wärme)
   let idleTimer;
   function sleepNow(manual) {
     if (PHONE && !PANEL) return; // am Handy kein Sperrbildschirm (das Wandpanel hat einen)
     if (livePlaying && manual !== true) { idleTimer = setTimeout(sleepNow, IDLE_MS); return; }
     if (PANEL && pnPage !== 'home') { pnPage = 'home'; render(); }
-    closeDetail(); if (camFullId) closeCam(); $('confirm').hidden = true; $('themes').hidden = true; updateIdle(); $('idle').hidden = false;
+    closeDetail(); if (camFullId) closeCam(); $('confirm').hidden = true; $('themes').hidden = true; idleRotate(true); updateIdle(); $('idle').hidden = false;
   }
   function wake() {
     $('idle').hidden = true;
+    if (idleDirty) { idleDirty = false; render(); }
     clearTimeout(idleTimer);
     idleTimer = setTimeout(sleepNow, IDLE_MS);
   }
@@ -7029,7 +7183,7 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
   applyTheme(true);
   tick(); setInterval(tick, 1000);
   setInterval(() => applyTheme(), 30000);
-  setInterval(() => { if (view === 'home' && !detailId) render(); }, 60000);
+  setInterval(() => { if (view === 'home' && !detailId && $('idle').hidden) render(); }, 60000);
   wake(); keepAwake();
   refresh(true); refreshCalendar(); refreshCameras(); openLive();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { openLive(); if (view === 'shop' && !DEMO) api.bring('sync').catch(() => {}); refresh(true); } });

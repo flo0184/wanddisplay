@@ -71,6 +71,14 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
   im Bereich gibt) mit Zustand; antippen öffnet die Kategorie mit großen Zeilen (ganze Zeile schaltet, Regler-Taste rechts
   öffnet Helligkeit, Stufen 10/40/70/100 % und Farbton). Zurück oben links; nach 90 s ohne Berührung und beim Uhr-Bildschirm
   automatisch zurück zum Start.
+- **Ruhebildschirm neu** (ab 1.15.0, iPad und Panel): Hintergrund-Himmel nach Sonnenstand (Morgen-, Tag-, Abenddämmerung,
+  Abend) und Wetter (Wolken, Regen, Schnee, Nebel – statisch). Inhalt nach Tageszeit: morgens Wetter des Tages, tagsüber
+  PV/Haus und Pool, abends Stimmung, Musik und Lichter. Saison-Motiv (Advent mit Kerzen je Adventsonntag, Nikolaus,
+  Weihnachten, Silvester/Neujahr, Ostern, Valentinstag, Halloween, sonst Frühling/Sommer/Herbst/Winter). Wechselmodus:
+  jede Minute andere Anordnung (Uhr / Saison / Info) und leicht versetzte Position gegen Einbrennen. Von 22:00 bis 05:30
+  ganz schwarz, nur echte Warnungen bleiben sichtbar. Keine Daueranimationen; solange der Ruhebildschirm zu sehen ist,
+  wird die Oberfläche dahinter nicht neu gezeichnet (weniger Rechenlast und Wärme). Hinweise unten nur noch bei
+  Abweichungen (Schloss offen, Fenster offen, Warnungen).
 - **Aufwecken ohne Nebenwirkung** (ab 1.14.1, iPad und Panel): Der Tipp auf den Uhr-/Ruhebildschirm weckt nur auf –
   er löst nichts aus, was darunter liegt. Erst der nächste Tipp bedient.
   Ab 1.12.5: je Bereich feste Reihenfolge (`order`), eigene Anzeigenamen (`names`), Gruppen nur fürs Panel (`groups`,
