@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-06-ereignisse-standbild">
+<meta name="dashboard-version" content="2026-12-06-designsystem">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2342,6 +2342,107 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
 .hm-seg { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--hm-well, var(--well)); }
 .hm-seg button { min-height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; color: var(--hm-muted, var(--muted)); }
 .hm-seg button[aria-pressed="true"] { background: var(--hm-accent, var(--primary-bg)); color: var(--hm-accent-ink, var(--primary-ink)); }
+
+/* =====================================================================================
+   Homera Designsystem (ab 1.20.0) – Richtung A mit der Klarheit aus B.
+   Quelle: Artifact „Homera Designsystem“ (tokens.json). Diese Schicht legt die Tokens fest und
+   ordnet die bestehenden Homera-Bausteine darauf um; Maße bleiben, Farben, Flächen und Zustände folgen dem System.
+   ===================================================================================== */
+html.homera {
+  --ds-bg: #16130f; --ds-bg-raised: #1e1a16; --ds-surface: #26211b; --ds-glass: rgba(255, 255, 255, .07); --ds-pressed: rgba(255, 255, 255, .12);
+  --ds-hairline: rgba(255, 255, 255, .10); --ds-text: #f4f1ea; --ds-text-2: #bdb7ac; --ds-text-3: #948e84;
+  --ds-accent: #34b36b; --ds-accent-fill: #1c7f48; --ds-accent-pressed: #156637;
+  --ds-tile-on: #ebe5d9; --ds-tile-on-pressed: #d9d2c4; --ds-on-tile-on: #1d1a16; --ds-on-tile-on-2: #5b544a;
+  --ds-lamp: #f5c95a; --ds-on-lamp: #2a2210; --ds-media: #5fc98a; --ds-on-media: #0f2a1a; --ds-cover: #7cc0dd;
+  --ds-info: #6aa8ff; --ds-warn: #f0a53a; --ds-crit: #ff6b5c; --ds-crit-surface: rgba(255, 107, 92, .16); --ds-focus: #34b36b;
+  --ds-shadow-raised: 0 6px 18px rgba(0, 0, 0, .28); --ds-shadow-glass: inset 0 1px 0 rgba(255, 255, 255, .10);
+  /* bestehende Homera-Variablen auf die Tokens legen */
+  --hm-accent: var(--ds-accent-fill); --hm-accent-ink: #fff; --hm-accent-soft: rgba(52, 179, 107, .20);
+  --hm-mint: var(--ds-media); --hm-mint-ink: var(--ds-on-media); --hm-coral: #f0a53a; --hm-coral-ink: #2a1a05;
+  --hm-win: rgba(30, 26, 22, .94); --hm-win-border: var(--ds-hairline); --hm-head: rgba(30, 26, 22, .97);
+  --hm-card: var(--ds-glass); --hm-card-hi: var(--ds-pressed); --hm-card-border: var(--ds-hairline);
+  --hm-text: var(--ds-text); --hm-muted: var(--ds-text-2); --hm-faint: var(--ds-text-3);
+  --hm-well: rgba(255, 255, 255, .08); --hm-chip: var(--ds-glass);
+  --hm-shadow: 0 24px 60px rgba(0, 0, 0, .35), var(--ds-shadow-glass);
+  --hm-r: 22px; --red: var(--ds-crit);
+}
+html.homera[data-hm-scheme="hell"] {
+  --ds-bg: #eef0f3; --ds-bg-raised: #e4e7ec; --ds-surface: #ffffff; --ds-glass: rgba(255, 255, 255, .72); --ds-pressed: rgba(20, 28, 40, .06);
+  --ds-hairline: rgba(20, 28, 40, .10); --ds-text: #1c1c1e; --ds-text-2: #4b5260; --ds-text-3: #5c6370;
+  --ds-accent: #146b39; --ds-accent-fill: #187a42; --ds-accent-pressed: #125f33;
+  --ds-tile-on: #ffffff; --ds-tile-on-pressed: #f1f3f6; --ds-on-tile-on: #1c1c1e; --ds-on-tile-on-2: #4b5260;
+  --ds-lamp: #ffcc00; --ds-on-lamp: #3d3000; --ds-media: #187a42; --ds-on-media: #fff; --ds-cover: #0a7fb0;
+  --ds-info: #0a64d6; --ds-warn: #b25e00; --ds-crit: #c62a1c; --ds-crit-surface: rgba(198, 42, 28, .08); --ds-focus: #146b39;
+  --ds-shadow-raised: 0 2px 6px rgba(20, 30, 50, .08), 0 12px 28px rgba(20, 30, 50, .10); --ds-shadow-glass: 0 1px 2px rgba(20, 30, 50, .06), 0 6px 18px rgba(20, 30, 50, .06);
+  --hm-win: rgba(238, 240, 243, .94); --hm-head: rgba(238, 240, 243, .97); --hm-card: var(--ds-surface); --hm-chip: var(--ds-surface);
+  --hm-well: rgba(20, 28, 40, .06); --hm-shadow: 0 24px 60px rgba(20, 30, 50, .14);
+  --fg: 28, 28, 30; --stroke: rgba(20, 28, 40, .08); --stroke-hi: rgba(20, 28, 40, .16); --pill-off: rgba(20, 28, 40, .16); --scrim: rgba(20, 28, 40, .32);
+}
+html.homera, html.homera body { background: var(--ds-bg); }
+html.homera[data-hm-scheme="hell"] .hm-card:not(.hm-cam):not(.hm-mosaic) { box-shadow: var(--ds-shadow-glass); }
+
+/* Schrift: Namen 600, klare Hierarchie */
+html.homera .hm-ch h3, html.homera .hm-row b, html.homera .hm-mini .hm-mtx b, html.homera .hm-house b, html.homera .hm-empty b { font-weight: 600; }
+html.homera .hm-title h1 { font-weight: 600; letter-spacing: -.02em; }
+html.homera .hm-sec { color: var(--ds-text-3); }
+
+/* Kacheln: an = helles Papier, Symbolkreis nach Gerätart */
+html.homera .hm-row.on, html.homera.phone .hm-tile.on, html.homera .hm-card.acc, html.homera .hm-card.mint, html.homera .hm-fl.on {
+  background: var(--ds-tile-on); color: var(--ds-on-tile-on); border-color: transparent; box-shadow: var(--ds-shadow-raised);
+  --hm-text: var(--ds-on-tile-on); --hm-muted: var(--ds-on-tile-on-2); --hm-faint: var(--ds-on-tile-on-2); --fg: 29, 26, 22;
+  --pill-on: var(--ds-accent-fill); --pill-off: rgba(29, 26, 22, .18); }
+html.homera .hm-row.on small, html.homera.phone .hm-tile.on small, html.homera .hm-card.acc .hm-ch small, html.homera .hm-card.mint .hm-ch small { color: var(--ds-on-tile-on-2); opacity: 1; }
+html.homera .hm-row.on .hm-ri { background: var(--ds-media); color: var(--ds-on-media); box-shadow: none; }
+html.homera .hm-row.on.lamp .hm-ri, html.homera .hm-row.warm.on .hm-ri { background: var(--ds-lamp); color: var(--ds-on-lamp); box-shadow: none; }
+html.homera .hm-cvrow.on .hm-ri { background: var(--ds-cover); color: #0b2430; }
+html.homera .hm-fl.on .hm-fico { background: var(--ds-lamp); color: var(--ds-on-lamp); box-shadow: none; }
+html.homera .hm-tog.acc .hm-ico { background: var(--ds-lamp); color: var(--ds-on-lamp); }
+html.homera .hm-card.mint .hm-foot, html.homera .hm-card.acc .hm-foot { background: rgba(29, 26, 22, .07); }
+html.homera .hm-card.coral { background: var(--ds-crit-surface); color: var(--ds-text); border-color: var(--ds-warn); box-shadow: none; }
+html.homera .hm-card.coral .hm-ch small { color: var(--ds-text-2); opacity: 1; }
+/* Hinweis und kritisch */
+html.homera .hm-row.warn .hm-ri { background: var(--ds-warn); color: var(--ds-on-tile-on); }
+html.homera .hm-row.crit { background: var(--ds-crit-surface); border-color: var(--ds-crit); }
+html.homera .hm-row.crit .hm-ri { background: var(--ds-crit); color: #fff; }
+/* offline und lädt */
+html.homera .hm-row.offl { opacity: .5; border-style: dashed; box-shadow: none; }
+html.homera .hm-row.busy small { color: var(--ds-text-3); }
+html.homera .hm-row.busy .hm-ri { background: transparent; box-shadow: inset 0 0 0 2px var(--ds-hairline); color: var(--ds-text-2); }
+
+/* Stimmungen, Chips, Segmente: gewählt = gefüllter Akzent ohne Leuchtschatten */
+html.homera .hm-mood-b, html.homera .hm-moff, html.homera .hm-tone, html.homera .hm-kw, html.homera .hm-edit, html.homera .cv-btns button { background: var(--ds-glass); border-color: var(--ds-hairline); color: var(--ds-text); }
+html.homera .hm-mood-b { font-weight: 500; }
+html.homera .hm-mood-b[aria-pressed="true"], html.homera .hm-seg button[aria-pressed="true"] { background: var(--ds-accent-fill); color: #fff; box-shadow: none; font-weight: 600; }
+html.homera .hm-tone[aria-pressed="true"] { border-color: var(--ds-accent); box-shadow: inset 0 0 0 1px var(--ds-accent); color: var(--ds-text); }
+html.homera .hm-camsel button[aria-pressed="true"] { background: var(--ds-tile-on); color: var(--ds-on-tile-on); }
+html.homera .hm-empty button { background: var(--ds-accent-fill); font-weight: 600; }
+
+/* Navigation: aktiv = gefüllter Akzent, ohne Leuchtschatten; Abzeichen in crit */
+html.homera .rail button[aria-current="page"], html.homera.phone .tabbar button[aria-current="page"] { background: var(--ds-accent-fill); color: #fff; box-shadow: none; }
+html.homera .rail button i { background: var(--ds-crit); }
+html.homera.phone .tabbar button i.dot { background: var(--ds-crit); }
+
+/* Medien: Play als Primärknopf */
+html.homera .hm-ctl .hm-play, html.homera[data-hm-scheme="hell"] .hm-ctl .hm-play { background: var(--ds-accent-fill); color: #fff; box-shadow: none; }
+html.homera .hm-ctl button[aria-pressed="true"] { color: var(--ds-accent); }
+html.homera .hm-mini .hm-mbtn:first-of-type { background: var(--ds-accent-fill); color: #fff; }
+html.homera .hm-src i { background: var(--ds-media); color: var(--ds-on-media); }
+
+/* Gedrückt: auf Papier dunkler, auf Glas heller – Skalierung kommt vom bestehenden Druck-Effekt */
+html.homera .pressable.pressed { filter: none; }
+html.homera .hm-card.pressed:not(.on):not(.acc):not(.mint):not(.crit) { background: var(--ds-pressed); }
+html.homera .hm-row.on.pressed, html.homera .hm-tile.on.pressed, html.homera .hm-card.acc.pressed { background: var(--ds-tile-on-pressed); }
+html.homera .hm-mood-b[aria-pressed="true"].pressed, html.homera .hm-mood-b[aria-pressed="true"]:active { background: var(--ds-accent-pressed); }
+html.homera button:disabled, html.homera button[disabled] { opacity: .4; }
+/* Fokus: 2 px Ring mit 2 px Abstand */
+html.homera :focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+
+/* Wandpanel: deckend, ohne Schatten und Übergänge */
+html.homera.panel { --hm-card: var(--ds-surface); --hm-chip: var(--ds-surface); }
+html.homera.panel .hm-head { background: var(--ds-bg-raised); }
+html.homera.panel .hm-card:not(.on):not(.acc):not(.mint):not(.crit):not(.coral) { background: var(--ds-surface); }
+html.homera.panel .hm-row.on, html.homera.panel .hm-card.acc, html.homera.panel .hm-card.mint { box-shadow: none !important; }
+html.homera.panel .pressable, html.homera.panel .pressable.pressed { transition: none; }
 </style>
 <script>try { var t = localStorage.getItem('theme') || 'nacht', au = localStorage.getItem('themeAuto') === '1', n = new Date(), h = n.getHours() + n.getMinutes() / 60; document.documentElement.dataset.theme = (au && t !== 'nacht' && (h >= 20.5 || h < 6.5)) ? 'nacht' : t; } catch (e) { document.documentElement.dataset.theme = 'nacht'; }</script>
 
@@ -2525,7 +2626,9 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
   const MODUS = (() => {
     const q = new URLSearchParams(location.search).get('modus') || window.DASHBOARD_MODUS;
     if (PANEL) return 'homera'; // das Wandpanel zeigt immer den Homera-Look
-    try { if (q === 'homera' || q === 'klassisch') localStorage.setItem('modus', q); return localStorage.getItem('modus') || 'klassisch'; } catch { return q || 'klassisch'; }
+    // ab 1.20.0 läuft das klassische Layout aus: Standard ist Homera, klassisch nur noch per ?modus=klassisch für diesen Aufruf
+    try { localStorage.removeItem('modus'); } catch { /* egal */ }
+    return q === 'klassisch' ? 'klassisch' : 'homera';
   })();
   const HOMERA = MODUS === 'homera';
   document.documentElement.classList.toggle('homera', HOMERA);
@@ -5620,14 +5723,14 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
     hmToast(`Licht ${name} ${anyOn ? 'aus' : 'an'}`, () => hmRestore(snap));
   }
   function hmLightRow(d, withRoom) {
-    const cls = d.on ? (d.kind === 'light' && d.colorTemperature && !d.color ? ' on warm' : ' on') : '';
+    const cls = (d.on ? (d.kind === 'light' ? ' on lamp' : ' on') : '') + (d.fault ? ' offl' : '');
     const rm = withRoom ? (roomOf(d) || {}).name : '';
     if (PHONE && HOMERA) {
       return `<div class="hm-card hm-row hm-tile${cls}" data-toggle="${esc(d.id)}" role="switch" aria-checked="${Boolean(d.on)}" tabindex="0" aria-label="${esc(d.name)}">
-      <span class="hm-ri">${svg(d.kind === 'light' ? 'light' : d.kind, 2)}</span><span><b>${esc(d.name)}</b><small>${esc([rm, stateText(d)].filter(Boolean).join(' · '))}</small></span><span></span></div>`;
+      <span class="hm-ri">${svg(d.kind === 'light' ? 'light' : d.kind, 2)}</span><span><b>${esc(d.name)}</b><small>${esc([rm, d.fault ? 'Nicht erreichbar' : stateText(d)].filter(Boolean).join(' · '))}</small></span><span></span></div>`;
     }
     return `<div class="hm-card hm-row${cls}" data-hm-row="${esc(d.id)}" role="button" tabindex="0" aria-label="${esc(d.name)}">
-      <span class="hm-ri">${svg(d.kind === 'light' ? 'light' : d.kind, 2)}</span><span><b>${esc(d.name)}</b><small>${esc([rm, stateText(d)].filter(Boolean).join(' · '))}${d.group ? ` · ${d.members.length} Leuchten` : ''}</small></span>
+      <span class="hm-ri">${svg(d.kind === 'light' ? 'light' : d.kind, 2)}</span><span><b>${esc(d.name)}</b><small>${esc([rm, d.fault ? 'Nicht erreichbar' : stateText(d)].filter(Boolean).join(' · '))}${d.group ? ` · ${d.members.length} Leuchten` : ''}</small></span>
       <button class="pill" type="button" role="switch" data-toggle="${esc(d.id)}" aria-checked="${Boolean(d.on)}" aria-label="${esc(d.name)} ${d.on ? 'ausschalten' : 'einschalten'}"></button></div>`;
   }
   // Rollo/Markise: Stoff kommt von oben (Balken ziehen), darunter Auf/Stopp/Zu/my

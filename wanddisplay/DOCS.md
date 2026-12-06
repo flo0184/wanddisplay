@@ -140,3 +140,7 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
   Frigate-Konfiguration selbst, solange sie frisch ist oder die Kennzeile „verwaltet vom Wanddisplay“ trägt (Zeile löschen = selbst
   pflegen); in config.json mit "frigate": false abschaltbar. Unter Kameras zeigt die Seite „Ereignisse“ nach Tagen mit Vorschaubild,
   Filter (Personen, Autos, Tiere, je Kamera); antippen spielt den Clip ab.
+- **Homera Designsystem** (ab 1.20.0): Alle Bildschirme folgen einem gemeinsamen System (Richtung A mit der Klarheit aus B):
+  warmer dunkler Grund bzw. kühles Hell-Thema, eingeschaltete Geräte als helles „Papier“ mit gelbem Lampen- bzw. grünem Musikkreis,
+  ein einziger grüner Akzent für Gewähltes, einheitliche Zustände (gedrückt, Fokusring, offline gestrichelt, Hinweis, kritisch).
+  Am Panel deckende Flächen ohne Schatten. Das klassische Layout läuft aus: Standard ist überall Homera, klassisch nur noch per ?modus=klassisch.
