@@ -108,6 +108,7 @@ try {
   for (const k of Object.keys(SEASON_DEFAULTS)) if (f.seasonal && f.seasonal[k]) settings.seasonal[k] = cleanSeason(f.seasonal[k], SEASON_DEFAULTS[k]);
   settings.lightGroups = cleanGroups(f.lightGroups);
   settings.favorites = cleanFavs(f.favorites);
+  settings.devices = cleanDevices(f.devices);
   settings.quick = Array.isArray(f.quick) ? cleanFavs(f.quick) : null;
   settings.quickMerged = Boolean(f.quickMerged);
 } catch { /* noch keine Einstellungen */ }
@@ -141,6 +142,41 @@ function mergeQuickIntoFavorites() {
   settings.favorites = cleanFavs([...settings.favorites, ...(settings.quick || DEFAULT_QUICK)]);
   settings.quickMerged = true;
   try { fs.writeFileSync(SETTINGS_PATH, JSON.stringify(settings, null, 2) + '\n'); } catch (err) { console.log(`Einstellungen: Favoriten nicht gespeichert (${err.message})`); }
+}
+// Geräte-Liste (ab 1.23.0, gepflegt in der Tabelle „Geräte im Wanddisplay“): je Geräte-ID ausblenden, umbenennen, in einen anderen Bereich legen.
+// { "<id>": { hide: true, name: "…", room: "…" } } – gilt nur im Wanddisplay, Home Assistant bleibt unverändert.
+function cleanDevices(map) {
+  const out = {};
+  if (!map || typeof map !== 'object' || Array.isArray(map)) return out;
+  for (const [id, v] of Object.entries(map).slice(0, 1000)) {
+    if (!id || id.length > 200 || !v || typeof v !== 'object') continue;
+    const e = {};
+    if (v.hide === true) e.hide = true;
+    if (typeof v.name === 'string' && v.name.trim()) e.name = v.name.trim().slice(0, 80);
+    if (typeof v.room === 'string' && v.room.trim()) e.room = v.room.trim().slice(0, 60);
+    if (Object.keys(e).length) out[id] = e;
+  }
+  return out;
+}
+function applyDeviceList(rooms) {
+  const map = settings.devices || {};
+  if (!Object.keys(map).length) return;
+  const moves = [];
+  for (const r of rooms) {
+    r.devices = r.devices.filter((d) => {
+      const e = map[d.id];
+      if (!e) return true;
+      if (e.hide) return false;
+      if (e.name) { d.name = e.name; d.devName = e.name; }
+      if (e.room && e.room !== r.name) { moves.push([e.room, d]); return false; }
+      return true;
+    });
+  }
+  for (const [name, d] of moves) {
+    let room = rooms.find((r) => r.name === name);
+    if (!room) { room = { name, devices: [] }; rooms.push(room); }
+    room.devices.push(d);
+  }
 }
 function cleanFavs(list) {
   if (!Array.isArray(list)) return [];
@@ -179,13 +215,14 @@ function settingsView() {
   for (const k of Object.keys(SEASON_DEFAULTS)) {
     out[k] = { ...settings.seasonal[k], active: seasonActive(k), available: k === 'pool' ? Boolean(pool) : mowerSeen };
   }
-  return { seasonal: out, lightGroups: settings.lightGroups, favorites: settings.favorites };
+  return { seasonal: out, lightGroups: settings.lightGroups, favorites: settings.favorites, devices: settings.devices || {} };
 }
 function saveSettings(body) {
   const sea = (body && body.seasonal) || {};
   for (const k of Object.keys(SEASON_DEFAULTS)) if (sea[k]) settings.seasonal[k] = cleanSeason({ ...settings.seasonal[k], ...sea[k] }, settings.seasonal[k]);
   if (body && Array.isArray(body.lightGroups)) settings.lightGroups = cleanGroups(body.lightGroups);
   if (body && Array.isArray(body.favorites)) settings.favorites = cleanFavs(body.favorites);
+  if (body && body.devices && typeof body.devices === 'object') settings.devices = cleanDevices(body.devices);
   fs.writeFileSync(SETTINGS_PATH, JSON.stringify(settings, null, 2) + '\n');
   cache.at = 0;
   return settingsView();
@@ -822,6 +859,7 @@ async function loadDevices(force = false) {
   // Klingel-Schalter nicht als Gerät anzeigen
   const bellIds = new Set(config.doorbells.flatMap((b) => [b.switchId, b.haEntity && `ha:${b.haEntity}`]).filter(Boolean));
   if (bellIds.size) for (const r of rooms) r.devices = r.devices.filter((d) => !bellIds.has(d.id));
+  applyDeviceList(rooms);
   for (let i = rooms.length - 1; i >= 0; i--) if (!rooms[i].devices.length) rooms.splice(i, 1);
   const data = { title: config.title, updatedAt: new Date().toISOString(), rooms, lightGroups: settings.lightGroups, favorites: settings.favorites, panelZones: panelZones(),
     moods: ha ? ha.moods() : { list: [], anyOn: false }, energy: solar ? solar.snapshot() : null, weather: weather ? weather.snapshot() : null, shopping: bring ? bring.snapshot() : null,

@@ -150,3 +150,6 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
   darunter „Favoriten“, „Gerade an“ und „Oft benutzt“ als gleich große Kacheln in vier Spalten (Hochformat: alles untereinander, zwei Spalten).
 - **Raumseiten am iPad im neuen Raster** (ab 1.22.0): oben Lichtkarte und Stimmungen links, Musik (sonst Kamera) rechts; darunter Abschnitte
   Licht, Beschattung, Geräte, Kamera, Sensoren. Steckdosen und Schalter als normale Kacheln; kein Wetter mehr auf Raumseiten.
+- **Geräte-Liste** (ab 1.23.0): in `settings.json` unter `devices` je Geräte-ID `hide`, `name`, `room` – ausblenden, umbenennen,
+  in einen anderen Bereich legen. Gilt nur im Wanddisplay (Home Assistant bleibt unverändert). Gepflegt über die Tabelle „Geräte im Wanddisplay“;
+  gesetzt per POST /api/settings mit `{ "devices": { … } }` (ersetzt die ganze Liste).
