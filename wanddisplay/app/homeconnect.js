@@ -79,7 +79,7 @@ function createHomeConnect(cfg = {}, { tokenFile = path.join(process.env.DASHBOA
   const programFetch = new Map(); // haId -> Zeitpunkt der letzten Programm-Abfrage
 
   async function accessToken(force) {
-    if (!token || !token.refresh_token) throw new HCError('Home Connect ist noch nicht angemeldet – bitte homeconnect.sh ausführen.', 401);
+    if (!token || !token.refresh_token) throw new HCError('Home Connect ist noch nicht angemeldet – bitte unter http://<Home-Assistant>:8090/homeconnect anmelden.', 401);
     if (!force && token.access_token && Date.now() < token.expires_at) return token.access_token;
     const p = { grant_type: 'refresh_token', refresh_token: token.refresh_token };
     if (cfg.clientSecret) p.client_secret = cfg.clientSecret;
@@ -87,7 +87,7 @@ function createHomeConnect(cfg = {}, { tokenFile = path.join(process.env.DASHBOA
     const { status, body } = await form(`${BASE}/security/oauth/token`, p);
     if (status !== 200 || !body.access_token) {
       if (status === 429) { blockedUntil = Date.now() + 15 * 60 * 1000; throw new HCError('Home Connect bremst gerade.', 429); }
-      throw new HCError('Home-Connect-Anmeldung abgelaufen – bitte homeconnect.sh noch einmal ausführen.', 401);
+      throw new HCError('Home-Connect-Anmeldung abgelaufen – bitte unter :8090/homeconnect neu anmelden.', 401);
     }
     token = withExpiry(body, token);
     store.write(token);
@@ -305,7 +305,22 @@ function createHomeConnect(cfg = {}, { tokenFile = path.join(process.env.DASHBOA
     return [...apps.values()].map(deviceFor);
   }
 
-  return { devices, probe };
+  // Anmeldung direkt aus der App (Device Flow): Code holen, im Hintergrund auf die Freigabe warten, Token speichern
+  let login = null; // { code, uri, until, state: 'wait'|'ok'|'error', error }
+  async function startLogin() {
+    if (login && login.state === 'wait' && Date.now() < login.until) return login;
+    if (!cfg.clientId) throw new HCError('In config.json fehlt homeconnect.clientId.');
+    const st = await deviceStart(cfg.clientId);
+    login = { code: st.user_code, uri: st.verification_uri_complete || st.verification_uri, until: Date.now() + (Number(st.expires_in) || 600) * 1000, state: 'wait', error: '' };
+    const me = login;
+    devicePoll(cfg.clientId, cfg.clientSecret, st).then((t) => {
+      token = t; store.write(t); lastError = null; listed = false; blockedUntil = 0; me.state = 'ok';
+      console.log('Home Connect: angemeldet');
+    }).catch((err) => { me.state = 'error'; me.error = err.message; });
+    return login;
+  }
+  const loginState = () => (token && token.refresh_token && (!login || login.state !== 'wait') ? { state: 'ok' } : login || { state: 'none' });
+  return { devices, probe, startLogin, loginState };
 }
 
 module.exports = { createHomeConnect, deviceStart, devicePoll, tokenStore, HCError };

@@ -144,3 +144,5 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
   warmer dunkler Grund bzw. kühles Hell-Thema, eingeschaltete Geräte als helles „Papier“ mit gelbem Lampen- bzw. grünem Musikkreis,
   ein einziger grüner Akzent für Gewähltes, einheitliche Zustände (gedrückt, Fokusring, offline gestrichelt, Hinweis, kritisch).
   Am Panel deckende Flächen ohne Schatten. Das klassische Layout läuft aus: Standard ist überall Homera, klassisch nur noch per ?modus=klassisch.
+- **Home Connect in der App anmelden** (ab 1.20.1): http://<Home-Assistant>:8090/homeconnect zeigt Code und Link; nach der Freigabe bei
+  Home Connect speichert die App das Token selbst (/config/homeconnect-token.json). homeconnect.sh ist dafür nicht mehr nötig.

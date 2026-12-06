@@ -1057,6 +1057,18 @@ const server = http.createServer(async (req, res) => {
       const [file, type] = STATIC[url.pathname];
       return send(res, 200, fs.readFileSync(path.join(PUBLIC_DIR, file)), type, { 'Cache-Control': 'public, max-age=86400' });
     }
+    // Home Connect anmelden: Seite mit Code und Link, die Freigabe macht man selbst bei Home Connect
+    if (req.method === 'GET' && url.pathname === '/homeconnect') {
+      const page = (inner) => send(res, 200, `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Home Connect anmelden</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#16130f;color:#f4f1ea;font:16px/1.5 system-ui,sans-serif}main{max-width:440px;padding:28px}h1{font-size:24px;margin:0 0 12px}p{color:#bdb7ac}code{display:block;margin:16px 0;font-size:32px;letter-spacing:.12em;color:#f4f1ea}a.b{display:inline-block;padding:12px 22px;border-radius:999px;background:#1c7f48;color:#fff;text-decoration:none;font-weight:600}</style><main>${inner}</main>`, 'text/html; charset=utf-8', { 'Cache-Control': 'no-store' });
+      if (!homeconnect) return page('<h1>Home Connect ist nicht eingerichtet</h1><p>In der Konfiguration fehlt der Eintrag „homeconnect“ mit der Client ID.</p>');
+      let st = homeconnect.loginState();
+      if (st.state === 'ok' && !url.searchParams.has('neu')) return page('<h1>Home Connect ist angemeldet ✓</h1><p>Die Geräte erscheinen in einigen Sekunden im Dashboard.</p>');
+      if (st.state !== 'wait') { try { st = await homeconnect.startLogin(); } catch (err) { return page(`<h1>Anmeldung nicht möglich</h1><p>${String(err.message).replace(/[<&]/g, '')}</p>`); } }
+      if (st.state === 'error') return page(`<h1>Anmeldung fehlgeschlagen</h1><p>${String(st.error).replace(/[<&]/g, '')}</p><p><a class="b" href="/homeconnect?neu">Noch einmal</a></p>`);
+      const safe = (x) => String(x || '').replace(/[<>"&]/g, '');
+      return page(`<h1>Home Connect anmelden</h1><p>1. Link öffnen und mit deinem Home-Connect-Konto anmelden.<br>2. Den Code bestätigen:</p><code>${safe(st.code)}</code><p><a class="b" href="${safe(st.uri)}" target="_blank" rel="noopener">Bei Home Connect freigeben</a></p><p>Diese Seite aktualisiert sich selbst.</p><script>setTimeout(()=>location.replace('/homeconnect'),5000)</script>`);
+    }
     if (req.method === 'GET' && url.pathname === '/api/events') return openEvents(req, res);
     // nach jeder Aktion sofort neu zusammenstellen und pushen
     if (req.method === 'POST') res.on('finish', pushKick);
