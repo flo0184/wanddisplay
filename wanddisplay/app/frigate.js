@@ -33,10 +33,25 @@ function createFrigate(cfg = {}) {
     return ok;
   }
 
+  const streamUrl = (n, role) => `rtsp://${SELF}:${RTSP_PORT}/frigate_${n}_${role}`;
+  // Liefert der große Stream Frigate kein Bild (z. B. Netatmo 720p), nimmt die Aufnahme den kleinen
+  const badRecord = new Set();
+  async function probeRecord(cameras) {
+    for (const c of cameras) {
+      const n = frigateName(c.name);
+      try {
+        const r = await req(`/api/ffprobe?paths=${encodeURIComponent(streamUrl(n, 'record'))}`, {}, 20000);
+        const j = await r.json();
+        const st = (j && j[0] && j[0].stdout && j[0].stdout.streams) || [];
+        if (st.some((x) => Number(x.width) > 0)) badRecord.delete(n);
+        else { badRecord.add(n); console.log(`Frigate: großer Stream von ${c.name} liefert kein Bild – Aufnahme über den kleinen.`); }
+      } catch { /* Prüfung nicht möglich: bisherigen Stand behalten */ }
+    }
+  }
   function configYaml(cameras) {
     const cams = cameras.map((c) => {
       const n = frigateName(c.name);
-      const src = (role) => `rtsp://${SELF}:${RTSP_PORT}/frigate_${n}_${role}`;
+      const src = (role) => streamUrl(n, role === 'record' && badRecord.has(n) ? 'detect' : role);
       return [`  ${n}:`, '    ffmpeg:', '      inputs:',
         `        - path: ${src('detect')}`, '          input_args: preset-rtsp-restream', '          roles:', '            - detect',
         `        - path: ${src('record')}`, '          input_args: preset-rtsp-restream', '          roles:', '            - record'].join('\n');
@@ -118,6 +133,7 @@ ${cams.join('\n')}
     const rtsp = cameras.filter((c) => (c.streams || []).some((s) => /^rtsps?:/i.test(s.url || '')) || /^rtsps?:/i.test(c.snapshot || ''));
     names = new Map(cameras.map((c) => [frigateName(c.name), c.name]));
     if (!rtsp.length || !(await reachable())) return;
+    await probeRecord(rtsp);
     let yaml = configYaml(rtsp);
     if (yaml === lastKey) return;
     let raw = '';
