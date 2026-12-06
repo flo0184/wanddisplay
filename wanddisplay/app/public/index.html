@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-06-raumseiten">
+<meta name="dashboard-version" content="2026-12-06-ruhe-unten">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2474,6 +2474,12 @@ html.homera:not(.phone) .hm-grid.hm-favs, html.homera:not(.phone) .hm-grid.rows 
   html.homera:not(.phone) .hm-ov-l .hm-moods { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); }
   html.homera:not(.phone) .hm-grid.hm-favs, html.homera:not(.phone) .hm-grid.rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Ruhebildschirm (1.22.1): reicht in der iPad-Web-App bis ganz nach unten; Wert und Zusatz in einer Grundlinie */
+#idle.idle { bottom: auto; height: 100%; min-height: 100vh; min-height: 100lvh; }
+#idle .am-v { align-items: baseline; }
+#idle .am-v b, #idle .am-v span { line-height: 22px; font-size: 16px; }
+html.panel #idle .am-v b, html.panel #idle .am-v span { line-height: 1.25; font-size: 3.3vmin; }
 </style>
 <script>try { var t = localStorage.getItem('theme') || 'nacht', au = localStorage.getItem('themeAuto') === '1', n = new Date(), h = n.getHours() + n.getMinutes() / 60; document.documentElement.dataset.theme = (au && t !== 'nacht' && (h >= 20.5 || h < 6.5)) ? 'nacht' : t; } catch (e) { document.documentElement.dataset.theme = 'nacht'; }</script>
 
