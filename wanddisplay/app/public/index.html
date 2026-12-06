@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-06-ruhe-unten">
+<meta name="dashboard-version" content="2026-12-06-minusgrade">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -5382,7 +5382,7 @@ html.panel #idle .am-v b, html.panel #idle .am-v span { line-height: 1.25; font-
     const clim = tv != null ? `<button class="hm-kw hm-tmp${cWarn ? ' warn' : ''}" type="button" data-hm-clim title="${esc(cTip)}" aria-label="${esc(cTip)}">${svg('temperature', 2)}${nf.format(tv)}°${hh ? `<small>${Math.round(hh.value)} %</small>` : ''}${cWarn ? '<i></i>' : ''}</button>` : '';
     // Außentemperatur (Wetter am Standort) als eigener kleiner Status vor dem Raumklima
     const wn = data.weather && data.weather.now;
-    const outC = wn && wn.temp != null && !(PHONE && view === 'home') ? (() => { const [lbl, kind] = wxOf(wn.code, wn.day); return `<span class="hm-kw hm-out" role="img" title="Außen ${nf.format(wn.temp)} °C · ${esc(lbl)}" aria-label="Außen ${nf.format(wn.temp)} Grad, ${esc(lbl)}">${wxIcon(kind)}${Math.round(wn.temp)}°<small>außen</small></span>`; })() : '';
+    const outC = wn && wn.temp != null && !(PHONE && view === 'home') ? (() => { const [lbl, kind] = wxOf(wn.code, wn.day); return `<span class="hm-kw hm-out" role="img" title="Außen ${nf.format(wn.temp)} °C · ${esc(lbl)}" aria-label="Außen ${nf.format(wn.temp)} Grad, ${esc(lbl)}">${wxIcon(kind)}${degTxt(wn.temp)}°<small>außen</small></span>`; })() : '';
     const kw = e && e.house != null ? `<button class="hm-kw${e.pv > e.house ? ' pv' : ''}" type="button" data-view="energy" aria-label="Verbrauch jetzt ${fmtW(e.house)}">${svg('bolt', 2)}${fmtW(e.house)}</button>` : '';
     const photo = $('scene').classList.contains('photo');
     const place = (data.weather && data.weather.name) || 'Zuhause';
@@ -5852,8 +5852,8 @@ html.panel #idle .am-v b, html.panel #idle .am-v span { line-height: 1.25; font-
   function hmWeatherCard() {
     const w = data.weather, n = w.now, today = (w.days || [])[0] || {};
     const [label, kind] = wxOf(n.code, n.day);
-    const days = (w.days || []).slice(1, 4).map((d) => { const [, dk] = wxOf(d.code, true); return `<div><span>${esc(wxDay.format(new Date(`${d.date}T12:00:00`)).replace('.', ''))}</span>${wxIcon(dk)}<b>${d.max != null ? Math.round(d.max) : '–'}°</b></div>`; }).join('');
-    return `<div class="hm-card hm-wx w2 h2">${wxIcon(kind)}<div><b>${n.temp != null ? Math.round(n.temp) : '–'}°<em> / ${today.min != null ? Math.round(today.min) : '–'}°</em></b><small>${esc(label)} · ${esc(w.name || 'außen')}</small></div><div class="hm-wd">${days}</div></div>`;
+    const days = (w.days || []).slice(1, 4).map((d) => { const [, dk] = wxOf(d.code, true); return `<div><span>${esc(wxDay.format(new Date(`${d.date}T12:00:00`)).replace('.', ''))}</span>${wxIcon(dk)}<b>${d.max != null ? degTxt(d.max) : '–'}°</b></div>`; }).join('');
+    return `<div class="hm-card hm-wx w2 h2">${wxIcon(kind)}<div><b>${n.temp != null ? degTxt(n.temp) : '–'}°<em> / ${today.min != null ? degTxt(today.min) : '–'}°</em></b><small>${esc(label)} · ${esc(w.name || 'außen')}</small></div><div class="hm-wd">${days}</div></div>`;
   }
   // Startseite: alle Kameras in einer Karte, gewählte Kamera wird gemerkt (Standard: Innenhof)
   let hmCamSel = (() => { try { return localStorage.getItem('hmCam') || ''; } catch { return ''; } })();
@@ -7421,6 +7421,9 @@ html.panel #idle .am-v b, html.panel #idle .am-v span { line-height: 1.25; font-
   const setHtml = (id, h) => { const el = $(id); if (el._h !== h) { el.innerHTML = h; el._h = h; } }; // nur neu zeichnen, wenn sich etwas geändert hat
   // Ambient-Kacheln (Loxone-Vorbild): was gerade aktiv ist, farbig; ruhige Hausinfo grau. Am Panel nur der eigene Bereich.
   const AM_C = { light: '#f5c95a', music: '#6fd08c', tv: '#7cb6ff', mood: '#d6a7ff', cover: '#8fd0e8', pv: '#ffb547', pool: '#5fd3e6', info: '#c9d2cf', warn: '#ff9f4a', crit: '#ff5a4e' };
+  // Temperaturen mit echtem Minuszeichen; Bereiche mit Minuswerten als „−4° bis −2°“ statt „-4--2°“
+  function degTxt(n) { const r = Math.round(n); return r < 0 ? `\u2212${-r}` : String(r); }
+  function degRange(a, b) { return Math.round(a) < 0 || Math.round(b) < 0 ? `${degTxt(a)}° bis ${degTxt(b)}°` : `${degTxt(a)}–${degTxt(b)}°`; }
   function amTile({ c = AM_C.info, on = false, cls = '', icon = 'info', img = '', label, value, sub = '', bar = null, btn = '' }) {
     const ic = img ? `<img src="${esc(img)}" alt="">${svg(icon, 2)}` : String(icon).startsWith('<') ? icon : svg(icon, 2);
     return `<div class="am-t${on ? ' on' : ''}${cls ? ` ${cls}` : ''}" style="--tc:${c}"><div class="am-h"><span class="am-i">${ic}</span><small>${esc(label)}</small></div>`
@@ -7530,7 +7533,7 @@ html.panel #idle .am-v b, html.panel #idle .am-v span { line-height: 1.25; font-
     const se0 = seasonOf(now), se = se0.variants ? se0.variants[idleSaisonN % se0.variants.length] : se0;
     idle.dataset.season = se0.key;
     const wn = data && data.weather && data.weather.now, td = data && data.weather && (data.weather.days || [])[0];
-    setHtml('idle-wx', wn && wn.temp != null ? `${wxIcon(wxOf(wn.code, wn.day)[1])}<span><b>${Math.round(wn.temp)}°</b><small>${esc(wxOf(wn.code, wn.day)[0])}${td && td.max != null ? ` · ${Math.round(td.min)}–${Math.round(td.max)}°` : ''}</small></span>` : '');
+    setHtml('idle-wx', wn && wn.temp != null ? `${wxIcon(wxOf(wn.code, wn.day)[1])}<span><b>${degTxt(wn.temp)}°</b><small>${esc(wxOf(wn.code, wn.day)[0])}${td && td.max != null ? ` · ${degRange(td.min, td.max)}` : ''}</small></span>` : '');
     if (PANEL) { // Panel: ganz reduziert – keine Gerätekacheln
       const P = data ? panelParts() : null, m = P ? P.spk.find((x) => x.playing) : null;
       setHtml('idle-date', `<b>${esc(hmDate.format(now))}</b>`);
