@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-06-ipad-raster">
+<meta name="dashboard-version" content="2026-12-06-raumseiten">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2460,6 +2460,13 @@ html.homera:not(.phone) .hm-ov-l .hm-wx > div > b { font-size: 38px; }
 html.homera:not(.phone) .hm-ov-l .hm-wx .hm-wd .wx-ic { width: 24px; height: 24px; }
 html.homera:not(.phone) .hm-ov-hero > .hm-cams { min-height: 320px; height: auto; }
 html.homera:not(.phone) .hm-sec { margin: 24px 4px 12px; }
+html.homera:not(.phone) .hm-ov-l .hm-lc { height: 188px; }
+html.homera:not(.phone) .hm-room-hero:not(.nocam) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+html.homera .pill[aria-checked="true"] { background: var(--ds-accent-fill); }
+html.homera:not(.phone) .hm-room-hero:not(.nocam) .hm-mood-b svg { display: none; }
+html.homera:not(.phone) .hm-room-hero > .hm-np .hm-cover { height: auto; width: 170px; align-self: center; }
+html.homera:not(.phone) .hm-room-hero > .hm-np { height: auto; min-height: 200px; }
+html.homera:not(.phone) .hm-room-hero > .hm-cams { min-height: 260px; }
 html.homera:not(.phone) .hm-grid.hm-favs, html.homera:not(.phone) .hm-grid.rows { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 88px; gap: 12px; }
 @media (max-width: 1000px), (orientation: portrait) {
   html.homera:not(.phone) .hm-ov-hero { grid-template-columns: minmax(0, 1fr); }
@@ -5409,6 +5416,23 @@ html.homera:not(.phone) .hm-grid.hm-favs, html.homera:not(.phone) .hm-grid.rows 
     const ds = r.devices;
     const L = lights(ds), D = L.filter(dimmable);
     const kinds = (...k) => ds.filter((d) => k.includes(d.kind));
+    const lit = litOf(ds).length, play = kinds('media').filter((m) => m.playing).length;
+    const open = kinds('contact').filter((d) => d.active).length;
+    const sum = [L.length ? (lit ? `${lit} ${lit === 1 ? 'Licht' : 'Lichter'} an` : 'Lichter aus') : '', open ? `${open} ${open === 1 ? 'Fenster' : 'Fenster'} offen` : '', play ? 'Musik läuft' : ''].filter(Boolean).join(' · ');
+    if (!PHONE) { // iPad/Wand (ab 1.22.0, Designsystem-Raster): oben Licht + Stimmung | Musik oder Kamera, darunter Abschnitte mit gleich großen Kacheln
+      const l = [];
+      if (D.length) l.push(hmLightCard(r, D));
+      if (moodRooms().includes(r.name)) l.push(hmMoodCard());
+      const cam = hmCamFor(r, false), np = medias().length ? hmPlayerFor(r) : null;
+      const right = np ? hmNowPlayingCard(np, false) : cam ? `<div class="hm-card hm-cam hm-cams">${mosaicTiles([cam])}</div>` : '';
+      const sec = (title, list, cls = '') => (list.length ? `<h5 class="hm-sec">${title}</h5><div class="hm-grid hm-favs${cls}">${list.join('')}</div>` : '');
+      const restL = (D.length === 1 ? L.filter((d) => d !== D[0]) : L).map((d) => hmLightRow(d));
+      const dev = [...kinds('media').map(hmSpeakerCard), ...kinds('appliance').map(hmApplCard), ...kinds('outlet', 'switch').map((d) => hmLightRow(d)), ...kinds('lock').map(hmLockCard)];
+      const sens = kinds('contact', 'motion', 'occupancy', 'leak', 'smoke', 'co2', 'airquality').map(hmSensorRow);
+      const hero = l.length || right ? `<div class="hm-ov-hero hm-room-hero${right && l.length ? '' : ' nocam'}">${l.length ? `<div class="hm-ov-l">${l.join('')}</div>` : ''}${right}</div>` : '';
+      const camSec = np && cam ? `<h5 class="hm-sec">Kamera</h5><div class="hm-grid hm-favs"><div class="hm-card hm-cam w2 h2">${mosaicTiles([cam])}</div></div>` : '';
+      return `<div class="hm-title"><div><h1>${esc(r.name)}</h1><p>${esc(sum)}</p></div></div>${hero}${sec(D.length === 1 ? 'Weitere Lichter' : 'Licht', restL)}${sec('Beschattung', kinds('cover').map(hmCoverCard))}${sec('Geräte', dev)}${camSec}${sec('Sensoren', sens)}`;
+    }
     const cards = [];
     if (D.length) cards.push(hmLightCard(r, D));
     if (moodRooms().includes(r.name)) cards.push(hmMoodCard());
@@ -5424,9 +5448,6 @@ html.homera:not(.phone) .hm-grid.hm-favs, html.homera:not(.phone) .hm-grid.rows 
     if (cam) cards.push(`<div class="hm-card hm-cam w2 h2">${mosaicTiles([cam])}</div>`);
     (D.length === 1 ? L.filter((d) => d !== D[0]) : L).forEach((d) => cards.push(hmLightRow(d)));
     kinds('contact', 'motion', 'occupancy', 'leak', 'smoke', 'co2', 'airquality').forEach((d) => cards.push(hmSensorRow(d)));
-    const lit = litOf(ds).length, play = kinds('media').filter((m) => m.playing).length;
-    const open = kinds('contact').filter((d) => d.active).length;
-    const sum = [L.length ? (lit ? `${lit} ${lit === 1 ? 'Licht' : 'Lichter'} an` : 'Lichter aus') : '', open ? `${open} ${open === 1 ? 'Fenster' : 'Fenster'} offen` : '', play ? 'Musik läuft' : ''].filter(Boolean).join(' · ');
     return `<div class="hm-title"><div><h1>${esc(r.name)}</h1><p>${esc(sum)}</p></div></div><div class="hm-grid">${cards.join('')}</div>`;
   }
   // ---------- Wandpanel (Sonoff NSPanel Pro Gen2 u. ä.): ein Raum bzw. eine Zone, quadratisch, ohne Leisten

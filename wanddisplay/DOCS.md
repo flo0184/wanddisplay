@@ -148,3 +148,5 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
   Home Connect speichert die App das Token selbst (/config/homeconnect-token.json). homeconnect.sh ist dafür nicht mehr nötig.
 - **iPad-Übersicht im neuen Raster** (ab 1.21.0): oben links Stimmungen (eine Reihe), Musik und Wetter, rechts die Kamera in voller Höhe;
   darunter „Favoriten“, „Gerade an“ und „Oft benutzt“ als gleich große Kacheln in vier Spalten (Hochformat: alles untereinander, zwei Spalten).
+- **Raumseiten am iPad im neuen Raster** (ab 1.22.0): oben Lichtkarte und Stimmungen links, Musik (sonst Kamera) rechts; darunter Abschnitte
+  Licht, Beschattung, Geräte, Kamera, Sensoren. Steckdosen und Schalter als normale Kacheln; kein Wetter mehr auf Raumseiten.
