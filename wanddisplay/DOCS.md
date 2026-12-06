@@ -146,3 +146,5 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
   Am Panel deckende Flächen ohne Schatten. Das klassische Layout läuft aus: Standard ist überall Homera, klassisch nur noch per ?modus=klassisch.
 - **Home Connect in der App anmelden** (ab 1.20.1): http://<Home-Assistant>:8090/homeconnect zeigt Code und Link; nach der Freigabe bei
   Home Connect speichert die App das Token selbst (/config/homeconnect-token.json). homeconnect.sh ist dafür nicht mehr nötig.
+- **iPad-Übersicht im neuen Raster** (ab 1.21.0): oben links Stimmungen (eine Reihe), Musik und Wetter, rechts die Kamera in voller Höhe;
+  darunter „Favoriten“, „Gerade an“ und „Oft benutzt“ als gleich große Kacheln in vier Spalten (Hochformat: alles untereinander, zwei Spalten).

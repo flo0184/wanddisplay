@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-06-designsystem">
+<meta name="dashboard-version" content="2026-12-06-ipad-raster">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2443,6 +2443,30 @@ html.homera.panel .hm-head { background: var(--ds-bg-raised); }
 html.homera.panel .hm-card:not(.on):not(.acc):not(.mint):not(.crit):not(.coral) { background: var(--ds-surface); }
 html.homera.panel .hm-row.on, html.homera.panel .hm-card.acc, html.homera.panel .hm-card.mint { box-shadow: none !important; }
 html.homera.panel .pressable, html.homera.panel .pressable.pressed { transition: none; }
+
+/* ---------- Übersicht am iPad im Designsystem-Raster (ab 1.21.0): klare Zonen statt gemischter Kartengrößen */
+html.homera:not(.phone) .hm-ov-hero { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 12px; }
+html.homera:not(.phone) .hm-ov-hero.nocam { grid-template-columns: minmax(0, 1fr); }
+html.homera:not(.phone) .hm-ov-l { display: grid; gap: 12px; align-content: start; min-width: 0; }
+html.homera:not(.phone) .hm-ov-hero .hm-card { grid-column: auto; grid-row: auto; }
+html.homera:not(.phone) .hm-ov-l .hm-mood { padding: 8px; gap: 8px; }
+html.homera:not(.phone) .hm-ov-l .hm-moods { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 8px; }
+html.homera:not(.phone) .hm-ov-l .hm-mood-b { min-height: 52px; border-radius: 999px; font-size: 13.5px; padding: 0 4px; gap: 5px; }
+html.homera:not(.phone) .hm-ov-l .hm-moff { width: 52px; border-radius: 999px; }
+html.homera:not(.phone) .hm-ov-l .hm-np { height: 200px; }
+html.homera:not(.phone) .hm-ov-l .hm-wx { height: 104px; padding: 12px 20px; gap: 14px; }
+html.homera:not(.phone) .hm-ov-l .hm-wx > .wx-ic { width: 60px; height: 60px; }
+html.homera:not(.phone) .hm-ov-l .hm-wx > div > b { font-size: 38px; }
+html.homera:not(.phone) .hm-ov-l .hm-wx .hm-wd .wx-ic { width: 24px; height: 24px; }
+html.homera:not(.phone) .hm-ov-hero > .hm-cams { min-height: 320px; height: auto; }
+html.homera:not(.phone) .hm-sec { margin: 24px 4px 12px; }
+html.homera:not(.phone) .hm-grid.hm-favs, html.homera:not(.phone) .hm-grid.rows { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 88px; gap: 12px; }
+@media (max-width: 1000px), (orientation: portrait) {
+  html.homera:not(.phone) .hm-ov-hero { grid-template-columns: minmax(0, 1fr); }
+  html.homera:not(.phone) .hm-ov-hero > .hm-cams { min-height: 0; aspect-ratio: 16 / 9; }
+  html.homera:not(.phone) .hm-ov-l .hm-moods { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); }
+  html.homera:not(.phone) .hm-grid.hm-favs, html.homera:not(.phone) .hm-grid.rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 </style>
 <script>try { var t = localStorage.getItem('theme') || 'nacht', au = localStorage.getItem('themeAuto') === '1', n = new Date(), h = n.getHours() + n.getMinutes() / 60; document.documentElement.dataset.theme = (au && t !== 'nacht' && (h >= 20.5 || h < 6.5)) ? 'nacht' : t; } catch (e) { document.documentElement.dataset.theme = 'nacht'; }</script>
 
@@ -5867,17 +5891,19 @@ html.homera.panel .pressable, html.homera.panel .pressable.pressed { transition:
       if (cams.length) top.push(hmCamMosaic());
       const np = medias().length ? hmPlayerFor(null) : null;
       if (np && (np.playing || np.title || np.track)) top.push(hmMiniPlayer(np));
-    } else {
-      if (moodList().length) cards.push(hmMoodCard());
-      if (cams.length) cards.push(hmCamsCard());
-      if (medias().length) cards.push(hmNowPlayingCard(hmPlayerFor(null), false));
+    } else { // iPad/Wand (ab 1.21.0, Designsystem-Raster): links Stimmung, Musik, Wetter – rechts die Kamera in voller Höhe
+      const l = [];
+      if (moodList().length) l.push(hmMoodCard());
+      if (medias().length) l.push(hmNowPlayingCard(hmPlayerFor(null), false));
+      if (data.weather && data.weather.now) l.push(hmWeatherCard());
+      if (l.length || cams.length) top.push(`<div class="hm-ov-l">${l.join('')}</div>${cams.length ? hmCamsCard() : ''}`);
     }
     const items = favs.filter((x) => !(x.cam && cams.length) && !(x.d && x.d.kind === 'media' && !x.d.tv && x.d === hmPlayerFor(null)));
     items.forEach((x) => cards.push(hmFavItem(x)));
     if (!favs.length) cards.push(`<div class="hm-card hm-empty w2"><div><b>Deine wichtigsten Geräte auf einen Blick</b><small>Wähle Lichter, Lautsprecher oder das Schloss aus – unabhängig vom Raum.</small></div><button type="button" data-hm-fav-edit>Favoriten auswählen</button></div>`);
-    if (data.weather && data.weather.now) cards.push(hmWeatherCard());
+    if (PHONE && data.weather && data.weather.now) cards.push(hmWeatherCard());
     return `<div class="hm-title"><div><h1>${hello}</h1><p>${esc(sub)}</p></div><button class="hm-edit" type="button" data-hm-fav-edit aria-label="Favoriten bearbeiten">${svg('star', 2)}<span>Favoriten bearbeiten</span></button></div>
-      ${top.length ? `<div class="hm-grid hm-top">${top.join('')}</div>` : ''}<div class="hm-grid">${cards.join('')}</div>
+      ${top.length ? (PHONE ? `<div class="hm-grid hm-top">${top.join('')}</div>` : `<div class="hm-ov-hero${cams.length ? '' : ' nocam'}">${top.join('')}</div>`) : ''}${!PHONE && cards.length ? '<h5 class="hm-sec">Favoriten</h5>' : ''}<div class="hm-grid hm-favs">${cards.join('')}</div>
       ${onNow.length ? `<h5 class="hm-sec">Gerade an</h5><div class="hm-grid rows">${onNow.map(hmMiniRow).join('')}</div>` : ''}
       ${used.length ? `<h5 class="hm-sec">Oft benutzt <small>auf diesem Display</small></h5><div class="hm-grid rows">${used.map(hmMiniRow).join('')}</div>` : ''}`;
   }
