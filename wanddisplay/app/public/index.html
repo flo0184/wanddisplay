@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-05-ereignisse">
+<meta name="dashboard-version" content="2026-12-06-ereignisse-standbild">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -664,6 +664,7 @@ html.phone .ev-tx small { white-space: normal; }
 .ev-top small { font-size: 14px; opacity: .65; }
 .ev-x { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; background: rgba(255, 255, 255, .12); color: #fff; }
 .ev-x svg { width: 20px; height: 20px; }
+.ev-note { font-size: 14px; opacity: .65; }
 .ev-box video, .ev-box img { width: 100%; max-height: 78vh; border-radius: 16px; background: #000; }
 .cam-mosaic { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 3px; border-radius: 24px; overflow: hidden; box-shadow: var(--glass-shadow, 0 10px 30px rgba(0, 0, 0, .18)); background: rgba(0, 0, 0, .35); }
 .ctile { position: relative; aspect-ratio: 16 / 9; min-width: 0; overflow: hidden; padding: 0; border: 0; border-radius: 0; background: #12161b; cursor: pointer; color: #fff; }
@@ -4906,6 +4907,13 @@ html.homera .theme-dlg > .d-label:first-of-type, html.homera #theme-list, html.h
       <button type="button" class="ev-x" data-ev-close aria-label="Schließen">${svg('close', 2.2)}</button></div>
       ${e.clip && src ? `<video src="${src}" controls autoplay playsinline preload="auto"></video>` : `<img src="${esc(e.thumb || `/api/frigate/snapshot?id=${encodeURIComponent(e.id)}`)}" alt="">`}</div>`;
     dlg.hidden = false;
+    // Clip fehlt (z. B. Aufnahme damals nicht gespeichert): stattdessen das Standbild des Ereignisses zeigen
+    const v = dlg.querySelector('video');
+    if (v) v.addEventListener('error', () => {
+      const img = document.createElement('img'); img.alt = ''; img.src = `/api/frigate/snapshot?id=${encodeURIComponent(e.id)}`;
+      const note = document.createElement('small'); note.className = 'ev-note'; note.textContent = 'Für dieses Ereignis gibt es kein Video – Standbild.';
+      v.replaceWith(img); img.after(note);
+    }, { once: true });
   }
   function evClose() { const d = $('ev-player'); if (d) { const v = d.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } d.hidden = true; d.innerHTML = ''; } }
   document.addEventListener('click', (e) => {
