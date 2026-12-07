@@ -7574,6 +7574,8 @@ html.panel #idle .am-v b, html.panel #idle .am-v span { line-height: 1.25; font-
     if (PANEL && pnPage !== 'home') { pnPage = 'home'; render(); }
     closeDetail(); if (camFullId) closeCam(); $('confirm').hidden = true; $('themes').hidden = true; idleRotate(true); updateIdle(); $('idle').hidden = false;
   }
+  // Präsentation: ?demo&ruhe zeigt sofort den Ruhebildschirm
+  if (DEMO && new URLSearchParams(location.search).has('ruhe')) setTimeout(() => sleepNow(true), 900);
   let lastActive = Date.now(); // letzte Bedienung (oder Aufwachen des Panels)
   function wake() {
     lastActive = Date.now();
