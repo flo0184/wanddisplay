@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-07-dezent">
+<meta name="dashboard-version" content="2026-12-07-leiste">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -5433,16 +5433,33 @@ html.homera[data-hm-scheme="hell"] .hm-row.on, html.homera[data-hm-scheme="hell"
       const rs = hmRooms();
       const anyLit = cur && litOf(cur.devices).length > 0;
       const allLit = litOf(all()).length > 0;
-      pill.innerHTML = `<div class="hm-pl">${PHONE ? '' : `<button type="button" class="hm-plfav" data-view="fav" aria-current="${fav}">${svg('home', 2)}Übersicht</button>`}${rs.map((r) => `<button type="button" data-hm-room="${esc(r.name)}" aria-current="${r === cur}">${esc(r.name)}${litOf(r.devices).length ? '<i></i>' : ''}</button>`).join('')}</div>
+      const html = `<div class="hm-pl">${PHONE ? '' : `<button type="button" class="hm-plfav" data-view="fav" aria-current="${fav}">${svg('home', 2)}Übersicht</button>`}${rs.map((r) => `<button type="button" data-hm-room="${esc(r.name)}" aria-current="${r === cur}">${esc(r.name)}${litOf(r.devices).length ? '<i></i>' : ''}</button>`).join('')}</div>
         ${fav ? `<button class="hm-go" type="button" data-all-lights aria-label="${allLit ? 'Alle Lichter aus' : 'Letzte Lichter wieder an'}">${svg(allLit ? 'power' : 'light', 2.2)}</button>`
           : cur && lights(cur.devices).length ? `<button class="hm-go" type="button" data-hm-roompower="${esc(cur.name)}" aria-label="Licht im Raum ${anyLit ? 'aus' : 'an'}">${svg(anyLit ? 'power' : 'light', 2.2)}</button>` : ''}`;
+      // Nur neu zeichnen, wenn sich etwas ändert – und dabei die Wischposition behalten (sonst springt die Leiste zum Anfang)
+      if (pill.dataset.html !== html) {
+        const pl = pill.querySelector('.hm-pl'), x = pl ? pl.scrollLeft : 0;
+        pill.innerHTML = html; pill.dataset.html = html;
+        const npl = pill.querySelector('.hm-pl'); if (npl) npl.scrollLeft = x;
+      }
       pill.hidden = rs.length < 1;
-      const a = pill.querySelector('[aria-current="true"]');
-      if (a && a.scrollIntoView) a.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+      // gewählten Raum nur beim Wechsel ins Bild holen, nicht bei jeder Aktualisierung
+      const key = fav ? '§fav' : cur ? cur.name : '';
+      if (pill.dataset.cur !== key) {
+        pill.dataset.cur = key;
+        const a = pill.querySelector('[aria-current="true"]');
+        if (a && a.scrollIntoView) a.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+      }
     } else if (view === 'media' && medias().length > 1) {
       const cur = hmPlayerFor(null);
-      pill.innerHTML = `<div class="hm-pl">${medias().map((m) => `<button type="button" data-hm-pick="${esc(m.id)}" aria-current="${m === cur}">${esc(m.name)}${m.playing ? '<i></i>' : ''}</button>`).join('')}</div>
+      pill.dataset.cur = '';
+      const html = `<div class="hm-pl">${medias().map((m) => `<button type="button" data-hm-pick="${esc(m.id)}" aria-current="${m === cur}">${esc(m.name)}${m.playing ? '<i></i>' : ''}</button>`).join('')}</div>
         <button class="hm-go" type="button" id="rail-pause" aria-label="Musik überall pausieren">${svg('pausefill')}</button>`;
+      if (pill.dataset.html !== html) {
+        const pl = pill.querySelector('.hm-pl'), x = pl ? pl.scrollLeft : 0;
+        pill.innerHTML = html; pill.dataset.html = html;
+        const npl = pill.querySelector('.hm-pl'); if (npl) npl.scrollLeft = x;
+      }
       pill.hidden = false;
     } else pill.hidden = true;
   }
