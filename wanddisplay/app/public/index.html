@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-07-stimmungen">
+<meta name="dashboard-version" content="2026-12-07-ruhe-kuehl">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2480,6 +2480,12 @@ html.homera:not(.phone) .hm-grid.hm-favs, html.homera:not(.phone) .hm-grid.rows 
 #idle .am-v { align-items: baseline; }
 #idle .am-v b, #idle .am-v span { line-height: 22px; font-size: 16px; }
 html.panel #idle .am-v b, html.panel #idle .am-v span { line-height: 1.25; font-size: 3.3vmin; }
+
+/* Ruhebildschirm (1.24.1): die Oberfläche dahinter wird gar nicht mehr gezeichnet – keine Animationen, kein Unschärfe-Hintergrund,
+   keine Sekunden-Aktualisierungen. Spart am iPad deutlich Rechenleistung und damit Wärme. */
+html.is-idle #scene, html.is-idle header.bar, html.is-idle .body, html.is-idle #tabbar, html.is-idle #hm-pill { visibility: hidden; content-visibility: hidden; }
+html.is-idle *:not(#idle):not(#idle *) { animation-play-state: paused !important; }
+html.is-idle, html.is-idle body { background: #000 !important; }
 </style>
 <script>try { var t = localStorage.getItem('theme') || 'nacht', au = localStorage.getItem('themeAuto') === '1', n = new Date(), h = n.getHours() + n.getMinutes() / 60; document.documentElement.dataset.theme = (au && t !== 'nacht' && (h >= 20.5 || h < 6.5)) ? 'nacht' : t; } catch (e) { document.documentElement.dataset.theme = 'nacht'; }</script>
 
@@ -6077,7 +6083,7 @@ html.panel #idle .am-v b, html.panel #idle .am-v span { line-height: 1.25; font-
     if (what === 'repeat') { const nx = { off: 'all', all: 'one', one: 'off' }[m.repeat || 'off']; send(m.id, [['repeat', nx]], { repeat: nx }); hmToast(`Wiederholen: ${{ off: 'aus', all: 'alle', one: 'dieser Titel' }[nx]}`); }
   }
   function hmTickProg() {
-    if (!HOMERA) return;
+    if (!HOMERA || document.documentElement.classList.contains('is-idle')) return;
     document.querySelectorAll('[data-hm-prog]').forEach((el) => {
       const m = byId(el.dataset.hmProg); const pos = m && hmPos(m);
       if (!pos) return;
@@ -7334,10 +7340,13 @@ html.panel #idle .am-v b, html.panel #idle .am-v span { line-height: 1.25; font-
   // ---------------------------------------------------------- Uhr & Ruhebildschirm
   const clockFmt = new Intl.DateTimeFormat('de-AT', { hour: '2-digit', minute: '2-digit' });
   const shortDate = new Intl.DateTimeFormat('de-AT', { weekday: 'short', day: 'numeric', month: 'short' });
+  // Text nur setzen, wenn er sich ändert – jedes Setzen kostet sonst Layout und Zeichnen (Wärme am iPad)
+  const setText = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
   function tick() {
     const now = new Date();
+    setText($('idle-clock'), clockFmt.format(now));
+    if (document.documentElement.classList.contains('is-idle')) return; // Ruhebildschirm: nur die Uhr dort
     $('clock').textContent = clockFmt.format(now);
-    $('idle-clock').textContent = clockFmt.format(now);
     $('date').textContent = shortDate.format(now);
     const night = now.getHours() >= 19 || now.getHours() < 6;
     $('daypart-ico').innerHTML = svg(night ? 'moon' : 'sun');
@@ -7573,13 +7582,14 @@ html.panel #idle .am-v b, html.panel #idle .am-v span { line-height: 1.25; font-
     if (PHONE && !PANEL) return; // am Handy kein Sperrbildschirm (das Wandpanel hat einen)
     if (livePlaying && manual !== true) { idleTimer = setTimeout(sleepNow, IDLE_MS); return; }
     if (PANEL && pnPage !== 'home') { pnPage = 'home'; render(); }
-    closeDetail(); if (camFullId) closeCam(); $('confirm').hidden = true; $('themes').hidden = true; idleRotate(true); updateIdle(); $('idle').hidden = false;
+    closeDetail(); if (camFullId) closeCam(); $('confirm').hidden = true; $('themes').hidden = true; idleRotate(true); updateIdle(); $('idle').hidden = false; document.documentElement.classList.add('is-idle');
   }
   // Präsentation: ?demo&ruhe zeigt sofort den Ruhebildschirm
   if (DEMO && new URLSearchParams(location.search).has('ruhe')) setTimeout(() => sleepNow(true), 900);
   let lastActive = Date.now(); // letzte Bedienung (oder Aufwachen des Panels)
   function wake() {
     lastActive = Date.now();
+    document.documentElement.classList.remove('is-idle');
     $('idle').hidden = true;
     if (idleDirty) { idleDirty = false; render(); }
     clearTimeout(idleTimer);
