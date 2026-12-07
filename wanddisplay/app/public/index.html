@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-07-randlos">
+<meta name="dashboard-version" content="2026-12-07-dezent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2502,6 +2502,16 @@ html.homera:not(.phone):not(.panel) .main { border-radius: 0; border: 0; box-sha
   padding: 0 max(28px, env(safe-area-inset-right, 0px)) 0 28px; }
 html.homera:not(.phone):not(.panel) .hm-head { padding-top: max(16px, env(safe-area-inset-top, 0px)); background: color-mix(in srgb, var(--ds-bg) 92%, transparent); }
 html.homera:not(.phone):not(.panel) .hm-pill { left: calc(50% + 38px + env(safe-area-inset-left, 0px) / 2); }
+
+/* Eingeschaltete Kacheln dezent (1.25.1): kein helles Papier mehr, sondern eine warm getönte dunkle Fläche mit feiner Kante.
+   Der farbige Symbolkreis (Licht gelb, Musik grün) zeigt „an“. Gilt im dunklen Thema; das helle bleibt weiß. */
+html.homera { --ds-tile-on: #2e2619; --ds-tile-on-pressed: #3a3020; --ds-on-tile-on: #f4f1ea; --ds-on-tile-on-2: #c8bda9; }
+html.homera .hm-row.on, html.homera.phone .hm-tile.on, html.homera .hm-card.acc, html.homera .hm-card.mint, html.homera .hm-fl.on {
+  border-color: rgba(245, 201, 90, .20) !important; box-shadow: none; --pill-off: rgba(255, 255, 255, .16); }
+html.homera .hm-row.on.lamp, html.homera .hm-fl.on { background: linear-gradient(135deg, #3a2f1c, #2a2318); }
+html.homera .hm-row.on:not(.lamp), html.homera .hm-card.mint { background: linear-gradient(135deg, #1f3327, #1c2620); border-color: rgba(95, 201, 138, .20) !important; }
+html.homera .hm-card.mint .hm-foot, html.homera .hm-card.acc .hm-foot { background: rgba(255, 255, 255, .06); }
+html.homera[data-hm-scheme="hell"] .hm-row.on, html.homera[data-hm-scheme="hell"].phone .hm-tile.on, html.homera[data-hm-scheme="hell"] .hm-card.acc, html.homera[data-hm-scheme="hell"] .hm-card.mint, html.homera[data-hm-scheme="hell"] .hm-fl.on { background: #fff; border-color: transparent !important; }
 </style>
 <script>try { var t = localStorage.getItem('theme') || 'nacht', au = localStorage.getItem('themeAuto') === '1', n = new Date(), h = n.getHours() + n.getMinutes() / 60; document.documentElement.dataset.theme = (au && t !== 'nacht' && (h >= 20.5 || h < 6.5)) ? 'nacht' : t; } catch (e) { document.documentElement.dataset.theme = 'nacht'; }</script>
 
