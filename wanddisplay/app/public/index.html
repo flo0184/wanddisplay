@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-07-ruhe-kuehl">
+<meta name="dashboard-version" content="2026-12-07-randlos">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2486,6 +2486,22 @@ html.panel #idle .am-v b, html.panel #idle .am-v span { line-height: 1.25; font-
 html.is-idle #scene, html.is-idle header.bar, html.is-idle .body, html.is-idle #tabbar, html.is-idle #hm-pill { visibility: hidden; content-visibility: hidden; }
 html.is-idle *:not(#idle):not(#idle *) { animation-play-state: paused !important; }
 html.is-idle, html.is-idle body { background: #000 !important; }
+
+/* iPad randlos (1.25.0): kein schwebendes Fenster mehr – die Oberfläche nutzt den ganzen Bildschirm.
+   Leiste links als feste Spalte, Inhalt direkt auf dem Grund, kein Unschärfe-Hintergrund. */
+html.homera:not(.phone):not(.panel) #scene { display: none; }
+html.homera:not(.phone):not(.panel), html.homera:not(.phone):not(.panel) body { background: var(--ds-bg); }
+html.homera:not(.phone):not(.panel) .app { padding: 0; }
+html.homera:not(.phone):not(.panel) .body { grid-template-columns: calc(76px + env(safe-area-inset-left, 0px)) minmax(0, 1fr); gap: 0; height: 100%; }
+html.homera:not(.phone):not(.panel) .rail { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  padding: max(20px, env(safe-area-inset-top, 0px)) 0 max(20px, env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px);
+  background: var(--ds-bg-raised); border-right: 1px solid var(--ds-hairline); border-radius: 0; }
+html.homera:not(.phone):not(.panel) .rail .hm-cap { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0; gap: 8px; }
+html.homera:not(.phone):not(.panel) .rail button { width: 52px; height: 52px; border-radius: 16px; }
+html.homera:not(.phone):not(.panel) .main { border-radius: 0; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--ds-bg);
+  padding: 0 max(28px, env(safe-area-inset-right, 0px)) 0 28px; }
+html.homera:not(.phone):not(.panel) .hm-head { padding-top: max(16px, env(safe-area-inset-top, 0px)); background: color-mix(in srgb, var(--ds-bg) 92%, transparent); }
+html.homera:not(.phone):not(.panel) .hm-pill { left: calc(50% + 38px + env(safe-area-inset-left, 0px) / 2); }
 </style>
 <script>try { var t = localStorage.getItem('theme') || 'nacht', au = localStorage.getItem('themeAuto') === '1', n = new Date(), h = n.getHours() + n.getMinutes() / 60; document.documentElement.dataset.theme = (au && t !== 'nacht' && (h >= 20.5 || h < 6.5)) ? 'nacht' : t; } catch (e) { document.documentElement.dataset.theme = 'nacht'; }</script>
 

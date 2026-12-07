@@ -157,3 +157,4 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
   „Nicht dabei / Aus / An“, Helligkeit, Weißton (Gemütlich 2200 K, Warm 2700 K, Neutral 4000 K, Kalt 5000 K) oder Bernstein; weitere Lampen
   hinzufügen. „Live mitschalten“ stellt die Lampe beim Ändern sofort ein, „Stimmung ausprobieren“ die ganze Stimmung. „Speichern“ schreibt
   die Szenen `scene.offen_…` direkt in Home Assistant (wie der Szenen-Editor).
+- **iPad randlos** (ab 1.25.0): kein schwebendes Fenster mehr; Leiste links als feste Spalte, Inhalt über die ganze Fläche, einfarbiger Grund.
