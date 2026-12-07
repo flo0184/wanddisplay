@@ -959,13 +959,13 @@ function readText(req, max) {
     req.on('error', reject);
   });
 }
-function readBody(req) {
+function readBody(req, limit = 10_000) {
   return new Promise((resolve, reject) => {
     let size = 0;
     const chunks = [];
     req.on('data', (chunk) => {
       size += chunk.length;
-      if (size > 10_000) { reject(new HttpError(413, 'Anfrage zu groß.')); req.destroy(); return; }
+      if (size > limit) { reject(new HttpError(413, 'Anfrage zu groß.')); req.destroy(); return; }
       chunks.push(chunk);
     });
     req.on('end', () => {
@@ -1151,6 +1151,21 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/moods-off') {
       if (!ha) return send(res, 404, { error: 'Dafür muss Home Assistant verbunden sein.' });
       try { const r = await ha.moodsOff(); cache.at = 0; pushKick(); return send(res, 200, r); } catch (err) { return send(res, 502, { error: err.message }); }
+    }
+    // ---------- Lichtstimmungen bearbeiten (Seite /stimmungen)
+    if (url.pathname === '/api/moods/edit') {
+      if (!ha) return send(res, 404, { error: 'Dafür muss Home Assistant verbunden sein.' });
+      try {
+        if (req.method === 'GET') return send(res, 200, await ha.moodEditor());
+        if (req.method === 'POST') { const b = await readBody(req, 100_000); const r = await ha.saveMood(b.id, b.entities); cache.at = 0; pushKick(); return send(res, 200, r); }
+      } catch (err) { return send(res, err.status && err.status < 500 ? err.status : 502, { error: err.message }); }
+    }
+    if (req.method === 'POST' && url.pathname === '/api/moods/preview') {
+      if (!ha) return send(res, 404, { error: 'Dafür muss Home Assistant verbunden sein.' });
+      try { const b = await readBody(req); await ha.previewLamp(b.entity, b.value); return send(res, 200, { ok: true }); } catch (err) { return send(res, 502, { error: err.message }); }
+    }
+    if (req.method === 'GET' && (url.pathname === '/stimmungen' || url.pathname === '/stimmungen/')) {
+      return send(res, 200, fs.readFileSync(path.join(PUBLIC_DIR, 'stimmungen.html')), 'text/html; charset=utf-8', { 'Cache-Control': 'no-cache' });
     }
     if (req.method === 'POST' && url.pathname === '/api/media-pause') {
       return send(res, 200, await pauseAllMedia());

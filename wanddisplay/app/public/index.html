@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-06-minusgrade">
+<meta name="dashboard-version" content="2026-12-07-stimmungen">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -6173,7 +6173,7 @@ html.panel #idle .am-v b, html.panel #idle .am-v span { line-height: 1.25; font-
       <button class="hm-q" type="button" data-hm-q="lights"><span><b>Alle Lichter</b><small>${lit ? `${lit} an – tippen zum Ausschalten` : 'alle aus – letzte Szene einschalten'}</small></span><span class="pill" aria-hidden="true" aria-checked="${lit > 0}"></span></button>
       ${medias().length ? `<button class="hm-q" type="button" data-hm-q="music"><span><b>Musik</b><small>${playing ? `${playing} ${playing === 1 ? 'Lautsprecher spielt' : 'Lautsprecher spielen'}` : 'überall pausiert'}</small></span><span class="pill" aria-hidden="true" aria-checked="${playing > 0}"></span></button>` : ''}
       <div class="hm-q"><span><b>Darstellung</b></span><span class="hm-seg">${[['dunkel', 'Dunkel'], ['hell', 'Hell'], ['auto', 'Auto']].map(([k, l]) => `<button type="button" data-hm-scheme="${k}" aria-pressed="${sch === k}">${l}</button>`).join('')}</span></div>
-      <div class="hm-qbtns"><button type="button" data-hm-q="classic">${svg('tiles', 2)}Klassische Ansicht</button><button type="button" data-hm-q="sleep">${svg('moon', 2)}Schlafen</button></div>`;
+      <div class="hm-qbtns"><button type="button" data-hm-q="moods">${svg('sun', 2)}Lichtstimmungen</button><button type="button" data-hm-q="sleep">${svg('moon', 2)}Schlafen</button></div>`;
   }
   function hmOpenQuick() {
     hmRenderQuick();
@@ -6299,6 +6299,7 @@ html.panel #idle .am-v b, html.panel #idle .am-v span { line-height: 1.25; font-
       if (k === 'lights') { hmCloseQuick(); allLightsSwitch(); }
       else if (k === 'music') { hmCloseQuick(); if (medias().some((m) => m.playing)) pauseAll(); else toast('Es spielt gerade nichts.'); }
       else if (k === 'classic') hmSetMode('klassisch');
+      else if (k === 'moods') { if (!DEMO) location.href = '/stimmungen'; }
       else if (k === 'sleep') { hmCloseQuick(); sleepNow(true); }
       return;
     }

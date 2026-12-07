@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Lichtstimmungen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap">
+<style>
+/* Lichtstimmungen bearbeiten – Homera Designsystem (dunkel). Liest/schreibt die Szenen in Home Assistant. */
+:root{--bg:#16130f;--raised:#1e1a16;--surface:#26211b;--glass:rgba(255,255,255,.07);--pressed:rgba(255,255,255,.12);--hair:rgba(255,255,255,.10);
+ --text:#f4f1ea;--text2:#bdb7ac;--text3:#948e84;--accent:#34b36b;--fill:#1c7f48;--fillp:#156637;--paper:#ebe5d9;--ink:#1d1a16;--lamp:#f5c95a;--warn:#f0a53a;--crit:#ff6b5c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 Outfit,system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 120px max(20px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.back{width:44px;height:44px;border-radius:999px;border:1px solid var(--hair);background:var(--glass);display:grid;place-items:center;text-decoration:none;color:var(--text)}
+h1{font-size:30px;font-weight:600;margin:0;letter-spacing:-.02em;margin-right:auto}
+.live{display:flex;align-items:center;gap:10px;color:var(--text2);font-size:15px}
+.sw{width:52px;height:32px;padding:2px;border-radius:999px;border:0;background:var(--pressed);display:inline-flex;align-items:center}
+.sw::before{content:"";width:28px;height:28px;border-radius:50%;background:#fff;transition:transform .18s}
+.sw[aria-checked=true]{background:var(--fill)}.sw[aria-checked=true]::before{transform:translateX(20px)}
+.tabs{display:flex;gap:8px;margin:20px 0 14px;overflow-x:auto;padding-bottom:4px}
+.tab{flex:none;min-height:48px;padding:0 20px;border-radius:999px;border:1px solid var(--hair);background:var(--glass);font-weight:500;position:relative}
+.tab[aria-selected=true]{background:var(--fill);border-color:transparent;font-weight:600}
+.tab .dot{position:absolute;top:6px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px;color:var(--text2);font-size:14px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--hair);background:var(--glass);font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--fill);border-color:transparent;color:#fff;font-weight:600}
+.btn.primary:active{background:var(--fillp)}
+.btn:disabled{opacity:.4;pointer-events:none}
+.room{margin:22px 4px 10px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--text3);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.lamp{border-radius:22px;padding:14px 16px 16px;background:var(--glass);border:1px solid var(--hair);display:grid;gap:12px}
+.lamp.on{background:var(--paper);color:var(--ink);border-color:transparent}
+.lamp.out{opacity:.55;border-style:dashed}
+.head{display:flex;align-items:center;gap:12px}
+.ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--pressed);color:var(--text2);flex:none}
+.lamp.on .ic{background:var(--lamp);color:#2a2210}
+.nm{min-width:0;flex:1}.nm b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm span{font-size:14px;color:var(--text2)}.lamp.on .nm span{color:#5b544a}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:999px;background:var(--pressed)}
+.lamp.on .seg{background:rgba(29,26,22,.08)}
+.seg button{min-height:40px;border:0;border-radius:999px;background:transparent;font-size:14px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--fill);color:#fff;font-weight:600}
+.rng{display:flex;align-items:center;gap:12px}
+.rng input{flex:1;height:44px;accent-color:#1c7f48}
+.rng output{width:52px;text-align:right;font-weight:600}
+.tones{display:flex;gap:6px;flex-wrap:wrap}
+.tone{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid rgba(29,26,22,.15);background:#fff;color:var(--ink);font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.tone i{width:12px;height:12px;border-radius:50%}
+.tone[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:600}
+.add{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.add select{min-height:44px;border-radius:999px;border:1px solid var(--hair);background:var(--surface);padding:0 14px;max-width:100%}
+.foot{position:fixed;left:0;right:0;bottom:0;padding:12px max(20px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));background:rgba(22,19,15,.94);border-top:1px solid var(--hair);display:flex;gap:10px;align-items:center;justify-content:flex-end}
+.foot .msg{margin-right:auto;color:var(--text2);font-size:14px}
+.msg.err{color:var(--crit)}.msg.ok{color:var(--accent)}
+.empty{padding:40px 0;color:var(--text2)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="/" aria-label="Zurück zum Dashboard"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <h1>Lichtstimmungen</h1>
+    <div class="live">Live mitschalten <button class="sw" id="live" role="switch" aria-checked="true" aria-label="Live mitschalten"></button></div>
+  </div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="bar"><button class="btn" id="try" type="button">Stimmung ausprobieren</button><span id="sum"></span></div>
+  <div id="list"><p class="empty">Lade die Stimmungen aus Home Assistant …</p></div>
+  <div class="add" id="addBox" hidden><select id="addSel" aria-label="Lampe hinzufügen"></select><button class="btn" id="addBtn" type="button">Lampe hinzufügen</button></div>
+</div>
+<div class="foot"><span class="msg" id="msg"></span><button class="btn" id="undo" type="button" disabled>Verwerfen</button><button class="btn primary" id="save" type="button" disabled>Speichern</button></div>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const BULB = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>';
+  const TONES = [['Gemütlich', 2200, '#ffb35c'], ['Warm', 2700, '#ffd08a'], ['Neutral', 4000, '#fff1d6'], ['Kalt', 5000, '#dfeaff']];
+  const AMBER = [32, 85];
+  let data = null, cur = 0, live = true, orig = {}, draft = {};
+  try { live = localStorage.getItem('stimmungenLive') !== '0'; } catch { /* egal */ }
+
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const norm = (v) => (v == null ? null : v === 'on' ? { state: 'on' } : v === 'off' || v.state === 'off' ? 'off' : v);
+  const pct = (b) => Math.max(1, Math.round((b || 255) / 2.55));
+  const dirty = (id) => JSON.stringify(draft[id]) !== JSON.stringify(orig[id]);
+  function msg(t, cls = '') { $('msg').textContent = t; $('msg').className = 'msg ' + cls; }
+  function describe(v) {
+    v = norm(v);
+    if (v == null) return 'nicht dabei';
+    if (v === 'off') return 'aus';
+    const p = [v.brightness != null ? pct(v.brightness) + ' %' : 'an'];
+    if (v.color_temp_kelvin) p.push(v.color_temp_kelvin + ' K');
+    else if (v.hs_color) p.push(Math.abs(v.hs_color[0] - AMBER[0]) < 6 ? 'Bernstein' : 'Farbe');
+    return p.join(' · ');
+  }
+
+  async function api(p, body) {
+    const r = await fetch(p, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'Fehler ' + r.status);
+    return j;
+  }
+  let pv = {};
+  function preview(eid, v) {
+    if (!live) return;
+    clearTimeout(pv[eid]);
+    pv[eid] = setTimeout(() => api('/api/moods/preview', { entity: eid, value: v == null ? null : v }).catch((e) => msg(e.message, 'err')), 220);
+  }
+
+  function render() {
+    const sc = data.scenes;
+    $('tabs').innerHTML = sc.map((s, i) => `<button class="tab" role="tab" type="button" data-i="${i}" aria-selected="${i === cur}">${esc(s.name)}${dirty(s.id) ? '<span class="dot" aria-label="geändert"></span>' : ''}</button>`).join('');
+    const s = sc[cur], d = draft[s.id];
+    const lamps = [...data.lamps].sort((a, b) => (a.room || 'zz').localeCompare(b.room || 'zz') || a.name.localeCompare(b.name));
+    const rooms = [...new Set(lamps.map((l) => l.room || 'Ohne Raum'))];
+    $('list').innerHTML = rooms.map((room) => `<div class="room">${esc(room)}</div><div class="grid">${lamps.filter((l) => (l.room || 'Ohne Raum') === room).map((l) => card(l, d[l.entity])).join('')}</div>`).join('');
+    const n = Object.keys(d).length, on = Object.values(d).filter((v) => norm(v) !== 'off').length;
+    $('sum').textContent = `${n} Lampen in „${s.name}“, davon ${on} an`;
+    const others = data.others.filter((o) => !data.lamps.some((l) => l.entity === o.entity));
+    $('addBox').hidden = !others.length;
+    $('addSel').innerHTML = others.sort((a, b) => (a.room + a.name).localeCompare(b.room + b.name)).map((o) => `<option value="${esc(o.entity)}">${esc(o.name)}${o.room ? ' – ' + esc(o.room) : ''}</option>`).join('');
+    const any = sc.some((x) => dirty(x.id));
+    $('save').disabled = !any; $('undo').disabled = !any;
+  }
+  function card(l, raw) {
+    const v = norm(raw), inn = v != null, on = inn && v !== 'off';
+    const seg = [['out', 'Nicht dabei', !inn], ['off', 'Aus', v === 'off'], ['on', 'An', on]];
+    let ctl = '';
+    if (on && l.dim) ctl += `<div class="rng"><input type="range" min="1" max="100" value="${pct(v.brightness)}" data-e="${esc(l.entity)}" data-k="bri" aria-label="Helligkeit ${esc(l.name)}"><output>${pct(v.brightness)} %</output></div>`;
+    if (on && (l.ct || l.color)) {
+      const t = TONES.filter(([, k]) => k >= l.minK - 50 && k <= l.maxK + 50 || l.color);
+      ctl += `<div class="tones">${t.map(([n, k, c]) => `<button class="tone" type="button" data-e="${esc(l.entity)}" data-k="ct" data-v="${k}" aria-pressed="${v.color_temp_kelvin === k}"><i style="background:${c}"></i>${n}</button>`).join('')}${l.color ? `<button class="tone" type="button" data-e="${esc(l.entity)}" data-k="amber" aria-pressed="${!!(v.hs_color && Math.abs(v.hs_color[0] - AMBER[0]) < 6)}"><i style="background:#ff9a2e"></i>Bernstein</button>` : ''}</div>`;
+    }
+    return `<div class="lamp${on ? ' on' : ''}${inn ? '' : ' out'}"><div class="head"><span class="ic">${BULB}</span><span class="nm"><b>${esc(l.name)}</b><span>${esc(describe(raw))}${l.unavailable ? ' · nicht erreichbar' : ''}</span></span></div>
+      <div class="seg" role="group" aria-label="${esc(l.name)}">${seg.map(([k, t, p]) => `<button type="button" data-e="${esc(l.entity)}" data-k="${k}" aria-pressed="${p}">${t}</button>`).join('')}</div>${ctl}</div>`;
+  }
+  function setVal(eid, v) {
+    const d = draft[data.scenes[cur].id];
+    if (v == null) delete d[eid]; else d[eid] = v;
+    preview(eid, v);
+    render();
+  }
+  document.addEventListener('click', (ev) => {
+    const t = ev.target.closest('button'); if (!t) return;
+    if (t.dataset.i != null) { cur = +t.dataset.i; render(); return; }
+    const eid = t.dataset.e, k = t.dataset.k; if (!eid) return;
+    const d = draft[data.scenes[cur].id], v = norm(d[eid]), l = data.lamps.find((x) => x.entity === eid);
+    if (k === 'out') setVal(eid, null);
+    else if (k === 'off') setVal(eid, 'off');
+    else if (k === 'on') setVal(eid, v && v !== 'off' ? v : l.dim ? { state: 'on', brightness: 128, ...(l.ct ? { color_temp_kelvin: Math.max(l.minK, Math.min(l.maxK, 2700)) } : {}) } : 'on');
+    else if (k === 'ct') { const n = { ...v, color_temp_kelvin: +t.dataset.v }; delete n.hs_color; setVal(eid, n); }
+    else if (k === 'amber') { const n = { ...v, hs_color: AMBER }; delete n.color_temp_kelvin; setVal(eid, n); }
+  });
+  document.addEventListener('input', (ev) => {
+    const t = ev.target; if (t.dataset.k !== 'bri') return;
+    t.nextElementSibling.textContent = t.value + ' %';
+    const d = draft[data.scenes[cur].id];
+    d[t.dataset.e] = { ...norm(d[t.dataset.e]), brightness: Math.round(+t.value * 2.55) };
+    preview(t.dataset.e, d[t.dataset.e]);
+  });
+  document.addEventListener('change', (ev) => { if (ev.target.dataset.k === 'bri') render(); });
+  $('live').addEventListener('click', () => { live = !live; $('live').setAttribute('aria-checked', live); try { localStorage.setItem('stimmungenLive', live ? '1' : '0'); } catch { /* egal */ } });
+  $('try').addEventListener('click', async () => {
+    const d = draft[data.scenes[cur].id];
+    msg('Stimmung wird eingestellt …');
+    try { await Promise.all(Object.entries(d).map(([e, v]) => api('/api/moods/preview', { entity: e, value: v }))); msg(`„${data.scenes[cur].name}“ ist eingestellt – noch nicht gespeichert, solange „Speichern“ aktiv ist.`); } catch (e) { msg(e.message, 'err'); }
+  });
+  $('addBtn').addEventListener('click', () => {
+    const eid = $('addSel').value, o = data.others.find((x) => x.entity === eid); if (!o) return;
+    data.lamps.push(o); render(); msg(`„${o.name}“ steht jetzt in der Liste – in jeder Stimmung festlegen, ob sie dabei ist.`);
+  });
+  $('undo').addEventListener('click', () => { draft = clone(orig); render(); msg('Änderungen verworfen.'); });
+  $('save').addEventListener('click', async () => {
+    const todo = data.scenes.filter((s) => dirty(s.id));
+    $('save').disabled = true; msg('Speichere in Home Assistant …');
+    try {
+      for (const s of todo) { await api('/api/moods/edit', { id: s.id, entities: draft[s.id] }); orig[s.id] = clone(draft[s.id]); }
+      render(); msg(`Gespeichert: ${todo.map((s) => s.name).join(', ')}.`, 'ok');
+    } catch (e) { render(); msg(e.message, 'err'); }
+  });
+  addEventListener('beforeunload', (e) => { if (data && data.scenes.some((s) => dirty(s.id))) { e.preventDefault(); e.returnValue = ''; } });
+  $('live').setAttribute('aria-checked', live);
+  api('/api/moods/edit').then((j) => {
+    data = j;
+    if (!j.scenes.length) { $('list').innerHTML = '<p class="empty">Keine bearbeitbaren Stimmungen gefunden (Szenen „Offen …“ in Home Assistant).</p>'; return; }
+    for (const s of j.scenes) orig[s.id] = s.entities;
+    draft = clone(orig); render();
+  }).catch((e) => { $('list').innerHTML = `<p class="empty">${esc(e.message)}</p>`; });
+}
+</script>
+</body>
+</html>

@@ -153,3 +153,7 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
 - **Geräte-Liste** (ab 1.23.0): in `settings.json` unter `devices` je Geräte-ID `hide`, `name`, `room` – ausblenden, umbenennen,
   in einen anderen Bereich legen. Gilt nur im Wanddisplay (Home Assistant bleibt unverändert). Gepflegt über die Tabelle „Geräte im Wanddisplay“;
   gesetzt per POST /api/settings mit `{ "devices": { … } }` (ersetzt die ganze Liste).
+- **Lichtstimmungen bearbeiten** (ab 1.24.0): Seite `/stimmungen` (Homera: Schnellzugriffe → „Lichtstimmungen“). Je Stimmung und Lampe
+  „Nicht dabei / Aus / An“, Helligkeit, Weißton (Gemütlich 2200 K, Warm 2700 K, Neutral 4000 K, Kalt 5000 K) oder Bernstein; weitere Lampen
+  hinzufügen. „Live mitschalten“ stellt die Lampe beim Ändern sofort ein, „Stimmung ausprobieren“ die ganze Stimmung. „Speichern“ schreibt
+  die Szenen `scene.offen_…` direkt in Home Assistant (wie der Szenen-Editor).

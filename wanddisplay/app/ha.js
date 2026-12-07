@@ -331,6 +331,69 @@ function createHA(cfg = {}) {
     return { switchedOff: lightsOn.length + switchesOn.length };
   }
 
+  // ---------------------------------------------------------------- Lichtstimmungen bearbeiten (ab 1.24.0)
+  // Liest und schreibt die Szenen-Konfiguration in Home Assistant (/api/config/scene/config/<id>), wie der Szenen-Editor.
+  function lampInfo(eid) {
+    const s = states.get(eid); if (!s) return null;
+    const a = s.attributes || {}, m = meta.get(eid) || {};
+    const modes = Array.isArray(a.supported_color_modes) ? a.supported_color_modes : [];
+    return {
+      entity: eid, name: cleanName(a.friendly_name || eid, m.area), room: m.area || '',
+      dim: modes.some((x) => x !== 'onoff') && eid.startsWith('light.'),
+      ct: modes.some((x) => ['color_temp', 'xy', 'hs', 'rgb', 'rgbw', 'rgbww'].includes(x)),
+      color: modes.some((x) => ['xy', 'hs', 'rgb', 'rgbw', 'rgbww'].includes(x)),
+      minK: a.min_color_temp_kelvin || 2000, maxK: a.max_color_temp_kelvin || 6500,
+      state: s.state, unavailable: s.state === 'unavailable',
+    };
+  }
+  async function moodEditor(ids) {
+    start();
+    const scenes = [];
+    for (const eid of moodIds(ids)) {
+      const a = (states.get(eid) || {}).attributes || {};
+      if (!a.id) continue; // nur Szenen aus dem Szenen-Editor lassen sich bearbeiten
+      const cfg = await rest('GET', `/api/config/scene/config/${encodeURIComponent(a.id)}`);
+      scenes.push({ entity: eid, id: String(a.id), name: String(cfg.name || a.friendly_name || eid).replace(/^Offen\s+/i, ''), icon: cfg.icon || '', entities: cfg.entities || {} });
+    }
+    const used = new Set(scenes.flatMap((x) => Object.keys(x.entities)));
+    const lamps = [...used].map(lampInfo).filter(Boolean);
+    const others = [...states.keys()].filter((e) => /^light\./.test(e) && !used.has(e) && !(meta.get(e) || {}).hidden).map(lampInfo).filter(Boolean);
+    return { scenes, lamps, others };
+  }
+  function cleanSceneValue(v) {
+    if (v === 'off' || v === 'on') return v;
+    if (!v || typeof v !== 'object') return null;
+    if (v.state === 'off') return 'off';
+    const o = { state: 'on' };
+    if (Number.isFinite(v.brightness)) o.brightness = Math.max(1, Math.min(255, Math.round(v.brightness)));
+    if (Number.isFinite(v.color_temp_kelvin)) o.color_temp_kelvin = Math.max(1500, Math.min(9000, Math.round(v.color_temp_kelvin)));
+    else if (Array.isArray(v.hs_color) && v.hs_color.length === 2 && v.hs_color.every(Number.isFinite)) o.hs_color = [Math.round(v.hs_color[0]), Math.round(v.hs_color[1])];
+    return Object.keys(o).length === 1 ? 'on' : o;
+  }
+  async function saveMood(id, entities) {
+    start();
+    const eid = moodIds().find((e) => String(((states.get(e) || {}).attributes || {}).id) === String(id));
+    if (!eid) throw new HAError('Diese Stimmung gibt es nicht (mehr).', 404);
+    const cfg = await rest('GET', `/api/config/scene/config/${encodeURIComponent(id)}`);
+    const next = {};
+    for (const [e, v] of Object.entries(entities || {})) {
+      if (!/^(light|switch)\.[a-z0-9_]+$/.test(e) || !states.has(e)) continue;
+      const c = cleanSceneValue(v); if (c) next[e] = c;
+    }
+    if (!Object.keys(next).length) throw new HAError('Eine Stimmung braucht mindestens eine Lampe.', 400);
+    await rest('POST', `/api/config/scene/config/${encodeURIComponent(id)}`, { ...cfg, id: String(id), entities: next });
+    return { saved: Object.keys(next).length };
+  }
+  async function previewLamp(eid, v) {
+    if (!/^(light|switch)\.[a-z0-9_]+$/.test(eid) || !states.has(eid)) throw new HAError('Unbekannte Lampe.', 400);
+    const dom = eid.split('.')[0], c = cleanSceneValue(v);
+    if (!c) return { ok: true };
+    if (c === 'off') return call(dom, 'turn_off', { entity_id: eid, ...(dom === 'light' ? { transition: 0.4 } : {}) });
+    if (dom === 'switch' || c === 'on') return call(dom, 'turn_on', { entity_id: eid });
+    const { state, ...attrs } = c;
+    return call('light', 'turn_on', { entity_id: eid, transition: 0.4, ...attrs });
+  }
+
   // ---------------------------------------------------------------- Schalten
   const call = (dom, service, data) => rest('POST', `/api/services/${dom}/${service}`, data);
   async function set(id, characteristic, value) {
@@ -407,7 +470,7 @@ function createHA(cfg = {}) {
     return { version: cfgInfo.version, location: cfgInfo.location_name, rooms: rooms() };
   }
 
-  return { rooms, moods, moodsOff, set, probe, browseMedia, playMedia, fetchImage, mediaPlayers, assist, status: () => ({ live: wsOk, error: lastError, changed }) };
+  return { rooms, moods, moodsOff, moodEditor, saveMood, previewLamp, set, probe, browseMedia, playMedia, fetchImage, mediaPlayers, assist, status: () => ({ live: wsOk, error: lastError, changed }) };
 }
 
 // Radiosender ermitteln: media_channel, sonst Stream-Adresse (z. B. „…orf-live…/oe3…“) mit der Senderliste des Lautsprechers abgleichen
