@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-08-leiste-unten">
+<meta name="dashboard-version" content="2026-12-08-ruhe-kompakt">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2521,6 +2521,20 @@ html.homera:not(.phone):not(.panel) .hm-pill { left: calc(76px + env(safe-area-i
 html.homera:not(.phone):not(.panel) .hm-pill .hm-pl { flex: 1; }
 html.homera:not(.phone):not(.panel) .hm-pill .hm-go { flex: none; }
 html.homera:not(.phone):not(.panel) .main { padding-bottom: 96px; scroll-padding-bottom: 96px; }
+
+/* Ruhebildschirm iPad (1.25.5): Musik als kompakte Karte (Cover klein links, Text rechts) statt großem Bild */
+html:not(.panel) #idle .am-r { width: min(440px, 38vw); }
+html:not(.panel) #idle .am-np { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 18px; align-items: center; padding: 14px 20px 14px 14px; border-radius: 28px;
+  background: rgba(255, 255, 255, .045); box-shadow: none; }
+html:not(.panel) #idle .am-np .am-art { grid-row: 1 / span 4; width: 104px; height: 104px; aspect-ratio: auto; border-radius: 18px; }
+html:not(.panel) #idle .am-np small { margin-top: 0; }
+html:not(.panel) #idle .am-np b { font-size: 21px; }
+html:not(.panel) #idle .am-np span { font-size: 15px; }
+html:not(.panel) #idle .am-np .am-devs { margin-top: 8px; }
+#idle .am-art img { filter: brightness(.78) saturate(.9); }
+/* Senderlogos nie hell: helle Logo-Flächen werden dunkel umgefärbt (Farben bleiben erkennbar) – überall, nicht nur im Ruhebildschirm */
+img[src*="/api/media/logo"] { filter: invert(1) hue-rotate(180deg) brightness(.88) !important; background: transparent !important; }
+#idle img[src*="/api/media/logo"] { filter: invert(1) hue-rotate(180deg) brightness(.7) !important; }
 </style>
 <script>try { var t = localStorage.getItem('theme') || 'nacht', au = localStorage.getItem('themeAuto') === '1', n = new Date(), h = n.getHours() + n.getMinutes() / 60; document.documentElement.dataset.theme = (au && t !== 'nacht' && (h >= 20.5 || h < 6.5)) ? 'nacht' : t; } catch (e) { document.documentElement.dataset.theme = 'nacht'; }</script>
 
@@ -7562,7 +7576,7 @@ html.homera:not(.phone):not(.panel) .main { padding-bottom: 96px; scroll-padding
     if (e && (e.pv != null || e.house != null)) {
       const pvOn = e.pv != null && e.pv >= 20;
       add(pvOn ? 30 : 80, { c: AM_C.pv, on: pvOn, icon: 'pv', label: pvOn ? 'Photovoltaik' : 'Energie', value: pvOn ? fmtW(e.pv) : `Haus ${fmtW(e.house)}`,
-        sub: pvOn && e.house != null ? `Haus ${fmtW(e.house)}` : e.today && e.today.production ? `heute ${fmtKWh(e.today.production)} kWh erzeugt` : '' });
+        sub: pvOn && e.house != null ? [`Verbrauch ${fmtW(e.house)}`, e.gridExport > 20 ? `Einspeisung ${fmtW(e.gridExport)}` : e.gridImport > 20 ? `Netz ${fmtW(e.gridImport)}` : ''].filter(Boolean).join(' · ') : e.today && e.today.production ? `heute ${fmtKWh(e.today.production)} kWh erzeugt` : '' });
     }
     let ct = null, ch = null;
     if (PANEL) ({ t: ct, h: ch } = panelClimate(P.z));
