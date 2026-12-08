@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-07-leiste">
+<meta name="dashboard-version" content="2026-12-08-klima">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -3446,7 +3446,7 @@ html.homera[data-hm-scheme="hell"] .hm-row.on, html.homera[data-hm-scheme="hell"
   function sensorText(d) {
     const v = (x) => (x == null ? '–' : nf.format(x));
     switch (d.kind) {
-      case 'temperature': return { text: `${v(d.value)} °C` };
+      case 'temperature': return withExtras(d, { text: `${v(d.value)} °C` });
       case 'humidity': return { text: `${v(d.value)} %`, cls: d.value >= 70 ? 'warn' : '' };
       case 'lightlevel': return { text: `${v(d.value)} lx` };
       case 'motion': return withExtras(d, d.active ? { text: 'Bewegung', cls: 'active' } : { text: 'Ruhig' });
@@ -6605,6 +6605,8 @@ html.homera[data-hm-scheme="hell"] .hm-row.on, html.homera[data-hm-scheme="hell"
     const rooms = next.rooms.map((r) => {
       const heads = new Map();
       for (const d of r.devices) if (d.dev && (d.kind === 'motion' || d.kind === 'occupancy') && !heads.has(d.dev)) heads.set(d.dev, d);
+      // Klimasensoren ohne Bewegungsmelder (z. B. SwitchBot): Temperatur ist das Gerät, Luftfeuchte steht dazu (ab 1.25.3)
+      for (const d of r.devices) if (d.dev && d.kind === 'temperature' && !heads.has(d.dev) && r.devices.some((x) => x.dev === d.dev && x.kind === 'humidity')) heads.set(d.dev, d);
       if (!heads.size) return r;
       const extras = new Map();
       const devices = r.devices.map((d) => {
@@ -6613,7 +6615,11 @@ html.homera[data-hm-scheme="hell"] .hm-row.on, html.homera[data-hm-scheme="hell"
         if (!extras.has(h.id)) extras.set(h.id, []);
         extras.get(h.id).push({ kind: d.kind, value: d.value });
         return { ...d, partOf: h.id };
-      }).map((d) => (heads.get(d.dev) === d ? { ...d, name: d.devName || d.name, extras: extras.get(d.id) || [] } : d));
+      }).map((d) => {
+        if (heads.get(d.dev) !== d) return d;
+        const nm = d.devName || d.name;
+        return { ...d, name: d.kind === 'temperature' && nm === r.name ? `Klima ${r.name}` : nm, extras: extras.get(d.id) || [] };
+      });
       return { ...r, devices };
     });
     return { ...next, rooms };
