@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-08-ruhe-kompakt">
+<meta name="dashboard-version" content="2026-12-08-ruhe-rechts">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2535,6 +2535,9 @@ html:not(.panel) #idle .am-np .am-devs { margin-top: 8px; }
 /* Senderlogos nie hell: helle Logo-Flächen werden dunkel umgefärbt (Farben bleiben erkennbar) – überall, nicht nur im Ruhebildschirm */
 img[src*="/api/media/logo"] { filter: invert(1) hue-rotate(180deg) brightness(.88) !important; background: transparent !important; }
 #idle img[src*="/api/media/logo"] { filter: invert(1) hue-rotate(180deg) brightness(.7) !important; }
+
+html:not(.panel) #idle .am-stack { display: flex; flex-direction: column; gap: 12px; }
+html:not(.panel) #idle .am-stack .am-t { min-height: 0; }
 </style>
 <script>try { var t = localStorage.getItem('theme') || 'nacht', au = localStorage.getItem('themeAuto') === '1', n = new Date(), h = n.getHours() + n.getMinutes() / 60; document.documentElement.dataset.theme = (au && t !== 'nacht' && (h >= 20.5 || h < 6.5)) ? 'nacht' : t; } catch (e) { document.documentElement.dataset.theme = 'nacht'; }</script>
 
@@ -6094,7 +6097,7 @@ img[src*="/api/media/logo"] { filter: invert(1) hue-rotate(180deg) brightness(.8
   const hmArt = (m) => {
     const a = m.art || '';
     // kein Cover, aber ein Radiosender erkannt (z. B. Ö3-Livestream): Senderlogo aus dem Radioverzeichnis
-    if (!a && m.channel && m.channel !== 'Radio' && !DEMO) return `/api/media/logo?n=${encodeURIComponent(m.channel)}&u=${encodeURIComponent(m.stream || '')}`;
+    if (m.channel && m.channel !== 'Radio' && !DEMO) return `/api/media/logo?n=${encodeURIComponent(m.channel)}&u=${encodeURIComponent(m.stream || '')}`;
     return !a ? '' : /^\/api\//.test(a) ? `/api/media/thumb?p=${encodeURIComponent(a)}` : /^(https?:|data:)/.test(a) ? a : '';
   };
   // Senderlogo nicht gefunden: Bild entfernen, dann bleibt das Musik-Symbol stehen
@@ -7542,7 +7545,7 @@ img[src*="/api/media/logo"] { filter: invert(1) hue-rotate(180deg) brightness(.8
       else if (d.op === 'delayed') { value = d.startsIn != null ? `Start in ${durShort(d.startsIn)}` : 'Start geplant'; }
       else if (fin) { value = 'Fertig'; sub = 'bitte ausräumen'; }
       const bar = fin ? 100 : (d.op === 'run' || d.op === 'pause') && d.progress != null ? clamp(d.progress, 0, 100) : null;
-      add(err ? 0 : 4, { c: err ? AM_C.crit : AM_C.music, on: true, cls: err ? 'crit' : '', icon: applIcon(d), label: d.name, value, sub, bar });
+      add(err ? 0 : 4, { key: 'dev', c: err ? AM_C.crit : AM_C.music, on: true, cls: err ? 'crit' : '', icon: applIcon(d), label: d.name, value, sub, bar });
     });
     // Musik und Fernseher
     (PANEL ? P.spk : medias().filter((m) => !m.tv)).filter((m) => m.playing).slice(0, PANEL ? 1 : 2).forEach((m) => {
@@ -7575,7 +7578,7 @@ img[src*="/api/media/logo"] { filter: invert(1) hue-rotate(180deg) brightness(.8
     const e = data.energy;
     if (e && (e.pv != null || e.house != null)) {
       const pvOn = e.pv != null && e.pv >= 20;
-      add(pvOn ? 30 : 80, { c: AM_C.pv, on: pvOn, icon: 'pv', label: pvOn ? 'Photovoltaik' : 'Energie', value: pvOn ? fmtW(e.pv) : `Haus ${fmtW(e.house)}`,
+      add(pvOn ? 30 : 80, { key: 'pv', c: AM_C.pv, on: pvOn, icon: 'pv', label: pvOn ? 'Photovoltaik' : 'Energie', value: pvOn ? fmtW(e.pv) : `Haus ${fmtW(e.house)}`,
         sub: pvOn && e.house != null ? [`Verbrauch ${fmtW(e.house)}`, e.gridExport > 20 ? `Einspeisung ${fmtW(e.gridExport)}` : e.gridImport > 20 ? `Netz ${fmtW(e.gridImport)}` : ''].filter(Boolean).join(' · ') : e.today && e.today.production ? `heute ${fmtKWh(e.today.production)} kWh erzeugt` : '' });
     }
     let ct = null, ch = null;
@@ -7629,18 +7632,24 @@ img[src*="/api/media/logo"] { filter: invert(1) hue-rotate(180deg) brightness(.8
     // Rechts Musik (sonst Saison-Motiv), links höchstens 3 Kacheln – nur was aktiv ist oder warnt, seitenweise.
     const np = data ? medias().find((m) => !m.tv && m.playing) : null;
     setHtml('idle-date', `<b>${esc(idleDate.format(now))}</b>`);
-    if (np) {
-      const meta = hmMeta(np), art = hmArt(np);
-      const src = npSource(np);
-      setHtml('idle-side', `<div class="am-np"><div class="am-art">${svg('media', 1.6)}${art ? `<img src="${esc(art)}" alt="">` : ''}</div>`
-        + `<small>${src ? esc(src.k ? `${src.k} · ${src.v}` : src.v) : 'Wiedergabe'}</small><b>${esc(meta.title)}</b>${meta.artist ? `<span>${esc(meta.artist)}</span>` : ''}`
-        + `<div class="am-devs">${npDevices(np).map(npDevHtml).join('')}</div></div>`);
+    // rechts (ab 1.25.6): Musik, Photovoltaik und laufende Geräte (Geschirrspüler, Backofen …) als kompakte Karten
+    const sideT = night ? [] : tiles.filter((t) => t.on && (t.key === 'pv' || t.key === 'dev'));
+    if (np || sideT.length) {
+      let musicHtml = '';
+      if (np) {
+        const meta = hmMeta(np), art = hmArt(np);
+        const src = npSource(np);
+        musicHtml = `<div class="am-np"><div class="am-art">${svg('media', 1.6)}${art ? `<img src="${esc(art)}" alt="">` : ''}</div>`
+          + `<small>${src ? esc(src.k ? `${src.k} · ${src.v}` : src.v) : 'Wiedergabe'}</small><b>${esc(meta.title)}</b>${meta.artist ? `<span>${esc(meta.artist)}</span>` : ''}`
+          + `<div class="am-devs">${npDevices(np).map(npDevHtml).join('')}</div></div>`;
+      }
+      setHtml('idle-side', `<div class="am-stack">${musicHtml}${sideT.slice(0, 3).map((t) => t.html).join('')}</div>`);
       setHtml('idle-season', `${se.art}<span>${esc(se.title)}</span>`);
     } else {
       setHtml('idle-side', `<div class="am-sea"><div class="am-art">${se.art}</div><b>${esc(se.title)}</b></div>`);
       setHtml('idle-season', '');
     }
-    let list = tiles.filter((t) => (t.on || t.crit) && !(np && t.key === 'music'));
+    let list = tiles.filter((t) => (t.on || t.crit) && !(np && t.key === 'music') && !sideT.includes(t));
     if (!list.length) list = tiles.filter((t) => t.key !== 'music').slice(0, 2); // nichts aktiv: ruhige Info (z. B. Innenklima, Licht aus)
     if (night) list = tiles.filter((t) => t.crit);
     const pages = Math.max(1, Math.ceil(list.length / 3)), pg = idleSaisonN % pages;
