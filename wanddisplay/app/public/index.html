@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-08-klima">
+<meta name="dashboard-version" content="2026-12-08-leiste-unten">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2512,6 +2512,15 @@ html.homera .hm-row.on.lamp, html.homera .hm-fl.on { background: linear-gradient
 html.homera .hm-row.on:not(.lamp), html.homera .hm-card.mint { background: linear-gradient(135deg, #1f3327, #1c2620); border-color: rgba(95, 201, 138, .20) !important; }
 html.homera .hm-card.mint .hm-foot, html.homera .hm-card.acc .hm-foot { background: rgba(255, 255, 255, .06); }
 html.homera[data-hm-scheme="hell"] .hm-row.on, html.homera[data-hm-scheme="hell"].phone .hm-tile.on, html.homera[data-hm-scheme="hell"] .hm-card.acc, html.homera[data-hm-scheme="hell"] .hm-card.mint, html.homera[data-hm-scheme="hell"] .hm-fl.on { background: #fff; border-color: transparent !important; }
+
+/* iPad (1.25.4): Raumleiste fest am unteren Rand statt schwebend über dem Inhalt; Fläche reicht bis ganz unten */
+html.homera:not(.phone):not(.panel) .app { height: 100vh; height: 100lvh; }
+html.homera:not(.phone):not(.panel) .hm-pill { left: calc(76px + env(safe-area-inset-left, 0px)); right: 0; bottom: 0; transform: none; max-width: none;
+  border-radius: 0; border: 0; border-top: 1px solid var(--ds-hairline); background: var(--ds-bg-raised); box-shadow: 0 -10px 24px rgba(0, 0, 0, .18);
+  -webkit-backdrop-filter: none; backdrop-filter: none; padding: 10px max(24px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) 24px; gap: 12px; }
+html.homera:not(.phone):not(.panel) .hm-pill .hm-pl { flex: 1; }
+html.homera:not(.phone):not(.panel) .hm-pill .hm-go { flex: none; }
+html.homera:not(.phone):not(.panel) .main { padding-bottom: 96px; scroll-padding-bottom: 96px; }
 </style>
 <script>try { var t = localStorage.getItem('theme') || 'nacht', au = localStorage.getItem('themeAuto') === '1', n = new Date(), h = n.getHours() + n.getMinutes() / 60; document.documentElement.dataset.theme = (au && t !== 'nacht' && (h >= 20.5 || h < 6.5)) ? 'nacht' : t; } catch (e) { document.documentElement.dataset.theme = 'nacht'; }</script>
 
