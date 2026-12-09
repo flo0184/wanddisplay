@@ -158,3 +158,5 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
   hinzufügen. „Live mitschalten“ stellt die Lampe beim Ändern sofort ein, „Stimmung ausprobieren“ die ganze Stimmung. „Speichern“ schreibt
   die Szenen `scene.offen_…` direkt in Home Assistant (wie der Szenen-Editor).
 - **iPad randlos** (ab 1.25.0): kein schwebendes Fenster mehr; Leiste links als feste Spalte, Inhalt über die ganze Fläche, einfarbiger Grund.
+- **Energie heute im Ruhebildschirm** (ab 1.25.8): rechts im 2×2-Raster steht immer eine Karte mit Erzeugung und Verbrauch des Tages (kWh),
+  Tageskurve (Sonne als Fläche, Haus als Linie), aktueller Leistung, Anteil selbst gedeckt und Netzbezug. Nachts im Schwarzmodus ausgeblendet.

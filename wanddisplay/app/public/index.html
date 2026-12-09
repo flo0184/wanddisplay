@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-08-ruhe-raster">
+<meta name="dashboard-version" content="2026-12-09-energie-heute">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2557,6 +2557,28 @@ html:not(.panel) #idle .am-r { width: min(470px, 40vw); }
 #idle .am-qm .am-qa svg { width: 40%; height: 40%; }
 #idle .am-qm .am-qa img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.78) saturate(.9); }
 #idle .am-qm .am-qt b { font-size: 20px; }
+/* Energie heute (1.25.8): immer im 2×2-Raster – Erzeugung und Verbrauch des Tages mit kleiner Tageskurve */
+#idle .am-qe { --pvc: #ffb547; --hc: rgba(243, 241, 236, .5); justify-content: flex-start; gap: 10px; padding: 16px 16px 12px;
+  background: linear-gradient(160deg, rgba(255, 181, 71, .075), rgba(255, 255, 255, .03) 55%); }
+#idle .am-qe-h { display: flex; align-items: center; gap: 8px; min-width: 0; }
+#idle .am-qe .am-qi { width: 34px; height: 34px; flex: none; }
+#idle .am-qe .am-qi svg { width: 18px; height: 18px; }
+#idle .am-qe-h small { font-size: 14px; font-weight: 500; color: rgba(243, 241, 236, .55); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#idle .am-qe-h em { font-style: normal; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+  background: rgba(255, 255, 255, .06); color: rgba(243, 241, 236, .62); }
+#idle .am-qe-h em.sun { background: rgba(255, 181, 71, .16); color: #e9a545; }
+#idle .am-qe-v { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#idle .am-qe-v div { display: grid; gap: 1px; min-width: 0; }
+#idle .am-qe-v span { display: flex; align-items: center; gap: 5px; font-size: 12px; color: rgba(243, 241, 236, .5); white-space: nowrap; }
+#idle .am-qe-v span i { width: 7px; height: 7px; border-radius: 50%; background: var(--pvc); flex: none; }
+#idle .am-qe-v div + div span i { background: var(--hc); }
+#idle .am-qe-v b { font-size: 26px; line-height: 1.1; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
+#idle .am-qe-v b small { font-size: 13px; font-weight: 500; color: rgba(243, 241, 236, .5); margin-left: 3px; }
+#idle .am-qe-v div:first-child b { color: #e9a545; }
+#idle .am-qe-c { flex: 1; min-height: 0; position: relative; }
+#idle .am-qe-c svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#idle .am-qe-f { display: flex; justify-content: space-between; font-size: 11px; color: rgba(243, 241, 236, .35); margin-top: -4px; }
+#idle .am-qe-f b { font-weight: 600; color: rgba(243, 241, 236, .6); }
 </style>
 <script>try { var t = localStorage.getItem('theme') || 'nacht', au = localStorage.getItem('themeAuto') === '1', n = new Date(), h = n.getHours() + n.getMinutes() / 60; document.documentElement.dataset.theme = (au && t !== 'nacht' && (h >= 20.5 || h < 6.5)) ? 'nacht' : t; } catch (e) { document.documentElement.dataset.theme = 'nacht'; }</script>
 
@@ -7538,6 +7560,38 @@ html:not(.panel) #idle .am-r { width: min(470px, 40vw); }
     return `<div class="am-q${cls ? ` ${cls}` : ''}" style="--tc:${c}"><span class="am-qi">${svg(icon, 2)}</span>`
       + `<div class="am-qt"><small>${esc(label)}</small><b>${esc(value)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>${bar != null ? `<span class="am-qbar"><i style="width:${bar}%"></i></span>` : ''}</div>`;
   }
+  // Ruhebildschirm rechts: Energie heute – Erzeugung, Verbrauch, Tageskurve (Sonne als Fläche, Haus als Linie)
+  function amEnergyCard(e, now = new Date()) {
+    const t = e.today || {};
+    const mid = new Date(now); mid.setHours(0, 0, 0, 0);
+    const day = 86400000, W = 200, H = 60;
+    const pts = (e.hist || []).filter((p) => p.t >= +mid && p.t <= +now + 60000);
+    const max = Math.max(500, ...pts.map((p) => Math.max(p.pv || 0, p.house || 0)));
+    const X = (p) => ((p.t - mid) / day * W).toFixed(1), Y = (v) => (H - (v || 0) / max * (H - 4)).toFixed(1);
+    let chart = '';
+    if (pts.length > 1) {
+      const pvL = pts.map((p) => `${X(p)},${Y(p.pv)}`).join(' L');
+      const hsL = pts.filter((p) => p.house != null).map((p) => `${X(p)},${Y(p.house)}`).join(' L');
+      const last = pts[pts.length - 1];
+      chart = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
+        + `<defs><linearGradient id="am-pvg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb547" stop-opacity=".45"/><stop offset="1" stop-color="#ffb547" stop-opacity=".04"/></linearGradient></defs>`
+        + `<line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="rgba(255,255,255,.08)" stroke-width="1" vector-effect="non-scaling-stroke"/>`
+        + [6, 12, 18].map((h) => `<line x1="${h / 24 * W}" y1="${H - 3}" x2="${h / 24 * W}" y2="${H}" stroke="rgba(255,255,255,.14)" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')
+        + `<path d="M${X(pts[0])},${H} L${pvL} L${X(last)},${H} Z" fill="url(#am-pvg)"/>`
+        + `<path d="M${pvL}" fill="none" stroke="#e9a545" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`
+        + (hsL ? `<path d="M${hsL}" fill="none" stroke="rgba(243,241,236,.42)" stroke-width="1.3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>` : '')
+        + `</svg>`;
+    }
+    const kwh = (wh) => (wh == null ? '–' : nf.format(Math.round(wh / (wh < 100000 ? 100 : 1000)) / (wh < 100000 ? 10 : 1)));
+    const pvOn = e.pv != null && e.pv >= 20;
+    const chip = pvOn ? `<em class="sun">${esc(fmtW(e.pv))}</em>` : e.house != null ? `<em>Haus ${esc(fmtW(e.house))}</em>` : '';
+    const share = t.autarky != null && t.consumption ? `<span><b>${Math.round(t.autarky * 100)} %</b> selbst gedeckt</span>`
+      : t.exported ? `<span><b>${kwh(t.exported)} kWh</b> eingespeist</span>` : `<span>${pvOn ? 'Sonne liefert' : 'kein Sonnenertrag'}</span>`;
+    const val = (label, wh) => `<div><span><i></i>${label}</span><b>${kwh(wh)}<small>kWh</small></b></div>`;
+    return `<div class="am-q am-qe"><div class="am-qe-h"><span class="am-qi" style="--tc:${AM_C.pv}">${svg('pv', 2)}</span><small>Heute</small>${chip}</div>`
+      + `<div class="am-qe-v">${val('Erzeugt', t.production)}${t.consumption != null ? val('Verbraucht', t.consumption) : ''}</div>`
+      + `<div class="am-qe-c">${chart}</div><div class="am-qe-f">${share}${t.imported != null ? `<span>Netz <b>${kwh(t.imported)} kWh</b></span>` : ''}</div></div>`;
+  }
   function ambientTiles(now = new Date()) {
     if (!data) return [];
     const out = [], add = (prio, o) => out.push({ prio, crit: o.cls === 'crit', on: Boolean(o.on), key: o.key || '', html: amTile(o), o });
@@ -7657,8 +7711,10 @@ html:not(.panel) #idle .am-r { width: min(470px, 40vw); }
     const np = data ? medias().find((m) => !m.tv && m.playing) : null;
     setHtml('idle-date', `<b>${esc(idleDate.format(now))}</b>`);
     // rechts (ab 1.25.6): Musik, Photovoltaik und laufende Geräte (Geschirrspüler, Backofen …) als kompakte Karten
-    const sideT = night ? [] : tiles.filter((t) => t.on && (t.key === 'pv' || t.key === 'dev'));
-    if (np || sideT.length) {
+    // ab 1.25.8: „Energie heute“ steht immer im Raster (außer nachts im Schwarzmodus), daneben laufende Geräte
+    const en = data && data.energy, enCard = !night && en && en.today ? amEnergyCard(en, now) : '';
+    const sideT = night ? [] : tiles.filter((t) => t.on && (t.key === 'dev' || (!enCard && t.key === 'pv')));
+    if (np || sideT.length || enCard) {
       let musicHtml = '';
       if (np) {
         const meta = hmMeta(np), art = hmArt(np);
@@ -7667,14 +7723,14 @@ html:not(.panel) #idle .am-r { width: min(470px, 40vw); }
         musicHtml = `<div class="am-q am-qm"><div class="am-qa">${svg('media', 1.6)}${art ? `<img src="${esc(art)}" alt="">` : ''}</div>`
           + `<div class="am-qt"><small>${esc(src ? src.v : devs || 'Wiedergabe')}</small><b>${esc(meta.title)}</b><span>${esc(meta.artist || devs)}</span></div></div>`;
       }
-      setHtml('idle-side', `<div class="am-grid4">${musicHtml}${sideT.slice(0, np ? 3 : 4).map((t) => amCard(t.o)).join('')}</div>`);
+      setHtml('idle-side', `<div class="am-grid4">${musicHtml}${enCard}${sideT.slice(0, 4 - (np ? 1 : 0) - (enCard ? 1 : 0)).map((t) => amCard(t.o)).join('')}</div>`);
       setHtml('idle-season', `${se.art}<span>${esc(se.title)}</span>`);
     } else {
       setHtml('idle-side', `<div class="am-sea"><div class="am-art">${se.art}</div><b>${esc(se.title)}</b></div>`);
       setHtml('idle-season', '');
     }
-    let list = tiles.filter((t) => (t.on || t.crit) && !(np && t.key === 'music') && !sideT.includes(t));
-    if (!list.length) list = tiles.filter((t) => t.key !== 'music').slice(0, 2); // nichts aktiv: ruhige Info (z. B. Innenklima, Licht aus)
+    let list = tiles.filter((t) => (t.on || t.crit) && !(np && t.key === 'music') && !sideT.includes(t) && !(enCard && t.key === 'pv'));
+    if (!list.length) list = tiles.filter((t) => t.key !== 'music' && !(enCard && t.key === 'pv')).slice(0, 2); // nichts aktiv: ruhige Info (z. B. Innenklima, Licht aus)
     if (night) list = tiles.filter((t) => t.crit);
     const pages = Math.max(1, Math.ceil(list.length / 3)), pg = idleSaisonN % pages;
     setHtml('idle-grid', list.slice(pg * 3, pg * 3 + 3).map((t) => t.html).join(''));
