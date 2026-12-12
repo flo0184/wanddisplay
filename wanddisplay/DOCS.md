@@ -160,3 +160,6 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
 - **iPad randlos** (ab 1.25.0): kein schwebendes Fenster mehr; Leiste links als feste Spalte, Inhalt über die ganze Fläche, einfarbiger Grund.
 - **Energie heute im Ruhebildschirm** (ab 1.25.8): rechts im 2×2-Raster steht immer eine Karte mit Erzeugung und Verbrauch des Tages (kWh),
   Tageskurve (Sonne als Fläche, Haus als Linie), aktueller Leistung, Anteil selbst gedeckt und Netzbezug. Nachts im Schwarzmodus ausgeblendet.
+- **Nuki → Home Assistant** (ab 1.25.9): wechselt das Schloss von „zugesperrt“ auf „aufgesperrt“, schickt das Wanddisplay das Ereignis
+  `wanddisplay_nuki` (Daten: `aktion: aufgesperrt`, `schloss`, `von`, `zu`, `tuer`) an Home Assistant – nur eine Meldung, keine Steuerung.
+  Verzögerung bis etwa 30 s (Nuki-Web-Abfrage).

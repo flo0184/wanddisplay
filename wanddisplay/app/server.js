@@ -1331,6 +1331,31 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+// Nuki → Home Assistant (ab 1.25.9): beim Wechsel von „zugesperrt“ auf „aufgesperrt“ ein Ereignis an HA schicken.
+// Nur eine Meldung – HA bekommt keine Möglichkeit, das Schloss zu steuern.
+const NUKI_OPEN = new Set(['unlocking', 'unlocked', 'unlatching', 'unlatched']);
+function startNukiWatch() {
+  if (!config.homeassistant || !config.homeassistant.url || !config.homeassistant.token) return;
+  const last = new Map();
+  const fire = (d, from) => fetch(`${config.homeassistant.url.replace(/\/+$/, '')}/api/events/wanddisplay_nuki`, {
+    method: 'POST', headers: { Authorization: `Bearer ${config.homeassistant.token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ aktion: 'aufgesperrt', schloss: d.name, von: from, zu: d.state, tuer: d.door }), signal: AbortSignal.timeout(6000),
+  }).then((r) => { if (!r.ok) console.warn(`Nuki → HA: Status ${r.status}`); else console.log(`Nuki → HA: ${d.name} aufgesperrt`); })
+    .catch((err) => console.warn(`Nuki → HA: ${err.message}`));
+  const check = () => {
+    let list = [];
+    try { list = nuki.devices(); } catch { return; }
+    for (const d of list) {
+      if (!d || d.stale || d.id === 'nuki:none') continue;
+      const prev = last.get(d.id);
+      if (prev === 'locked' && NUKI_OPEN.has(d.state)) fire(d, prev);
+      if (d.state && d.state !== 'unknown') last.set(d.id, d.state);
+    }
+  };
+  setInterval(check, 10000).unref();
+  check();
+}
+
 if (require.main === module) {
   server.listen(config.port, config.host, () => {
     console.log(`Wanddisplay läuft auf http://${config.host === '0.0.0.0' ? (process.env.SUPERVISOR_TOKEN ? '<Adresse-von-Home-Assistant>' : '<IP-des-Pi>') : config.host}:${config.port}`);
@@ -1340,6 +1365,7 @@ if (require.main === module) {
     if (pool && seasonActive('pool')) pool.devices();
     console.log(`Nuki: ${nuki ? 'Nuki Web (nur Status und Zusperren)' : 'nicht eingerichtet'}`);
     if (nuki) nuki.devices();
+    if (nuki) startNukiWatch();
     console.log(`Home Connect: ${homeconnect ? 'eingerichtet (nur Anzeige)' : 'nicht eingerichtet'}`);
     if (homeconnect) homeconnect.devices();
     console.log(`Bring!: ${bring ? `Liste „${config.bring.listName || 'Standard'}“ (${config.bring.email})` : 'nicht eingerichtet'}`);
