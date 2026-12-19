@@ -57,11 +57,12 @@ Hausbezogene Daten stehen **nicht** im Code, sondern im App-Ordner (`addon_confi
   Kommt bei „Kochen“ eine Lampe dazu, auch `automation.kochen_licht_nach_aussenhelligkeit` ergänzen.
 - Automationen dieser Zeit: `automation.aussenbeleuchtung_bei_dammerung` (Lux am Bewegungsmelder Haustüre < 30 lx, 23:30 aus),
   `automation.heimkommen_stimmung_kochen` (Nuki-Meldung + 30 min keine Bewegung im Haus + dämmrig → Stimmung Kochen).
-- Person „Florian“ nutzt nur noch das iPhone als Tracker (Wand-iPad und Panel entfernt).
+- Person „Florian“ nutzt nur noch das iPhone als Tracker (Wand-iPad „iPad von Anna“, iPad Flo und Panel nicht). Person „Anna“ mit eigenem Zugang und iPhone.
+- Poolschacht (Shelly 1 mit Shelly-HomeKit-Firmware, per HomeKit Device): `automation.poolschacht_wasseralarm` (kritische Push an iPhone Florian, iPhone Anna, Wand-iPad; alle 10 min; Sonos-Durchsage; Entwarnung) und `automation.poolschacht_pegelsensor_nicht_erreichbar`.
 
 ## Offen (Stand 19.12.2026)
 
-- Zuletzt ausgeliefert: **1.25.10** (iPad: Namen zweizeilig, Rollo-Karten doppelt breit).
+- Zuletzt ausgeliefert: **1.26.0** (Alarm-Anzeige an Wand-iPad/Panel aus `settings.alarms`).
 - Farbkonzept nochmals überarbeiten (Richtung „Aeros“, rund, navy) – Nutzer will iterieren.
 - Fußbodenheizung: Polysan-Verteiler, 7 Kreise, Ventile wohl M30 × 1,5, Abstand vermutlich 50 mm → TRVZB (59 mm) zu breit,
   TRV Gen2 (50 mm) knapp; Maße (Mitte–Mitte, Tiefe bis Tür) fehlen noch. Voraussetzung: ZHA mit Sonoff-Stick einrichten.

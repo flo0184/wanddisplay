@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-19-ipad-namen">
+<meta name="dashboard-version" content="2026-12-19-alarm">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2588,6 +2588,23 @@ html.homera:not(.phone):not(.panel) .hm-grid .hm-cvrow { grid-column: span 2; }
 html.homera:not(.phone):not(.panel) .hm-cvrow .cv-btns { gap: 8px; }
 html.homera:not(.phone):not(.panel) .hm-cvrow .cv-btns button { width: 46px; min-height: 42px; }
 html.homera:not(.phone):not(.panel) .hm-cvrow .cv-btns .cv-my { width: 42px; }
+
+/* Alarm (1.26.0): rote Vollbild-Meldung am Wand-iPad und Wandpanel, solange eine Alarm-Entität aus settings.json ausgelöst ist */
+.alarm { position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 32px; box-sizing: border-box; text-align: center;
+  background: radial-gradient(120% 90% at 50% 20%, #8f1d1d, #4a0b0b 70%); color: #fff; }
+.alarm[hidden] { display: none !important; }
+.alarm .al-ic { width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .14); font-size: 60px; line-height: 1; animation: alpulse 1.6s ease-in-out infinite; }
+.alarm h1 { margin: 0; font-size: clamp(28px, 4.6vw, 52px); line-height: 1.1; font-weight: 700; max-width: 900px; text-wrap: balance; }
+.alarm .al-since { font-size: clamp(16px, 2.2vw, 22px); opacity: .85; }
+.alarm .al-text { font-size: clamp(16px, 2.2vw, 22px); max-width: 720px; opacity: .92; text-wrap: balance; }
+.alarm .al-more { font-size: 15px; opacity: .75; }
+.alarm button { margin-top: 10px; font: inherit; font-size: 18px; font-weight: 600; color: #4a0b0b; background: #fff; border: 0; border-radius: 999px; padding: 14px 30px; min-height: 52px; }
+html.panel .alarm { padding: 18px; gap: 10px; }
+html.panel .alarm .al-ic { width: 76px; height: 76px; font-size: 42px; animation: none; }
+html.panel .alarm h1 { font-size: 30px; }
+html.panel .alarm .al-since, html.panel .alarm .al-text { font-size: 17px; }
+html.panel .alarm button { font-size: 17px; padding: 12px 24px; min-height: 48px; }
+@keyframes alpulse { 50% { transform: scale(1.08); background: rgba(255, 255, 255, .26); } }
 </style>
 <script>document.documentElement.lang = "de"; try { var t = localStorage.getItem('theme') || 'nacht', au = localStorage.getItem('themeAuto') === '1', n = new Date(), h = n.getHours() + n.getMinutes() / 60; document.documentElement.dataset.theme = (au && t !== 'nacht' && (h >= 20.5 || h < 6.5)) ? 'nacht' : t; } catch (e) { document.documentElement.dataset.theme = 'nacht'; }</script>
 
@@ -2732,6 +2749,8 @@ html.homera:not(.phone):not(.panel) .hm-cvrow .cv-btns .cv-my { width: 42px; }
   <div class="cf-status glass" id="cf-status" hidden></div>
   <div class="bell-panel glass" id="bell-panel" role="alertdialog" aria-label="Türklingel" hidden></div>
 </div>
+
+<div class="alarm" id="alarm" role="alertdialog" aria-live="assertive" hidden></div>
 
 <div class="idle" id="idle" hidden>
   <div class="am" id="idle-stage">
@@ -3188,6 +3207,7 @@ html.homera:not(.phone):not(.panel) .hm-cvrow .cv-btns .cv-my { width: 42px; }
     const S = (name, extra = {}) => ({ id: id(), kind: 'media', name, sonos: true, playing: false, play: { type: 'On', mode: 'on' }, volume: 20, volumeType: 'Volume', volumeRange: { min: 0, max: 100 }, muted: false, muteType: 'Mute', track: '', ...extra });
     return {
       title: 'Zuhause',
+      alarms: new URLSearchParams(location.search).has('alarm') ? [{ entity: 'switch.demo_pegel', title: 'Wasser im Pool-Drainageschacht', text: 'Der Pegelsensor hat ausgelöst. Bitte Schacht und Drainagepumpe prüfen.', since: new Date(Date.now() - 4 * 60000).toISOString() }] : [],
       moods: { anyOn: true, list: [['hell', 'Hell'], ['essen', 'Essen'], ['kochen', 'Kochen'], ['gemutlich', 'Gemütlich'], ['film', 'Film']].map(([k, name]) => ({ id: `demo-mood-${k}`, name, lamps: [], ...(k === 'gemutlich' ? { active: true } : {}) })) },
       rooms: [
         { name: 'Wohnzimmer', devices: [
@@ -6553,6 +6573,49 @@ html.homera:not(.phone):not(.panel) .hm-cvrow .cv-btns .cv-my { width: 42px; }
   const dragging = () => gaugeDrag || volDrag || (actDrag && actDrag.mode) || hmDrag;
   // Live-Verbindung: der Server schickt Änderungen sofort; Abfragen nur noch als Rückfall
   let live = null, liveAt = 0, deferred = null;
+  // ---------- Alarm (ab 1.26.0): z. B. Wasser im Poolschacht – nur Wand-iPad und Wandpanel (Handys bekommen die Push-Nachricht)
+  const alarmHide = new Map(); // Schlüssel (Entität + Beginn) -> ausgeblendet bis (ms)
+  let alarmBeep = 0, alarmAudio = null;
+  document.addEventListener('pointerdown', () => { // Töne erlaubt der Browser erst nach einer Berührung
+    try { if (!alarmAudio) alarmAudio = new (window.AudioContext || window.webkitAudioContext)(); if (alarmAudio.state === 'suspended') alarmAudio.resume(); } catch { /* ohne Ton */ }
+  }, { passive: true });
+  function alarmSound() {
+    try {
+      if (!alarmAudio || alarmAudio.state !== 'running') return;
+      const t0 = alarmAudio.currentTime;
+      for (let i = 0; i < 3; i++) {
+        const o = alarmAudio.createOscillator(), g = alarmAudio.createGain();
+        o.type = 'square'; o.frequency.value = i % 2 ? 660 : 880;
+        g.gain.setValueAtTime(0.0001, t0 + i * 0.32); g.gain.exponentialRampToValueAtTime(0.25, t0 + i * 0.32 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.32 + 0.26);
+        o.connect(g).connect(alarmAudio.destination); o.start(t0 + i * 0.32); o.stop(t0 + i * 0.32 + 0.28);
+      }
+    } catch { /* ohne Ton */ }
+  }
+  const alarmKey = (a) => `${a.entity}|${a.since || ''}`;
+  function checkAlarm(list) {
+    const el = $('alarm');
+    if (!el || (PHONE && !PANEL)) return;
+    const now = Date.now();
+    const show = list.filter((a) => !(alarmHide.get(alarmKey(a)) > now));
+    for (const k of [...alarmHide.keys()]) if (!list.some((a) => alarmKey(a) === k)) alarmHide.delete(k);
+    if (!show.length) { el.hidden = true; clearInterval(alarmBeep); alarmBeep = 0; return; }
+    const a = show[0], since = a.since ? new Date(a.since) : null;
+    const html = `<div class="al-ic" aria-hidden="true">💧</div><h1>${esc(a.title)}</h1>`
+      + (since ? `<div class="al-since">seit ${esc(new Intl.DateTimeFormat('de-AT', { hour: '2-digit', minute: '2-digit' }).format(since))} Uhr</div>` : '')
+      + (a.text ? `<div class="al-text">${esc(a.text)}</div>` : '')
+      + (show.length > 1 ? `<div class="al-more">+ ${show.length - 1} weiterer Alarm</div>` : '')
+      + `<button type="button" data-alarm-hide="${esc(alarmKey(a))}">Für 10 Minuten ausblenden</button>`;
+    if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; }
+    if (el.hidden) { el.hidden = false; alarmSound(); }
+    if (!alarmBeep) alarmBeep = setInterval(() => { if (!$('alarm').hidden) alarmSound(); }, 15000);
+  }
+  $('alarm').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-alarm-hide]');
+    if (!b) return;
+    alarmHide.set(b.dataset.alarmHide, Date.now() + 10 * 60 * 1000);
+    checkAlarm((data && data.alarms) || []);
+  });
+  setInterval(() => { if (data && (data.alarms || []).length) checkAlarm(data.alarms); }, 30000);
   function applyDevices(next) {
     if (dragging()) { deferred = next; return; } // beim Ziehen nicht dazwischenfunken
     deferred = null;
@@ -6566,6 +6629,7 @@ html.homera:not(.phone):not(.panel) .hm-cvrow .cv-btns .cv-my { width: 42px; }
     const changed = json !== lastJson || pending.size;
     data = next;
     if (changed) { lastJson = json; if ($('idle').hidden) render(); else idleDirty = true; }
+    checkAlarm(next.alarms || []);
     checkBell();
     if (!$('bell-panel').hidden) renderBell();
     checkWake();

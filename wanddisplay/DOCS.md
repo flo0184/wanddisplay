@@ -165,3 +165,7 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
   Verzögerung bis etwa 30 s (Nuki-Web-Abfrage).
 - **iPad: lesbare Kartennamen** (ab 1.25.10): Namen in den Kachel-Rastern zweizeilig mit Silbentrennung statt abgeschnitten;
   Rollos/Markisen belegen zwei Spalten (Name links, Tasten rechts). iPhone und Panel unverändert.
+- **Alarm-Anzeige** (ab 1.26.0): `settings.json` → `alarms` = Liste von `{ entity, state (Standard "on"), title, text }`.
+  Ist eine dieser HA-Entitäten im Alarmzustand, zeigen Wand-iPad und Wandpanel eine rote Vollbild-Meldung (über dem Ruhebildschirm),
+  mit Warnton nach der ersten Berührung; „Für 10 Minuten ausblenden“. Handys bekommen stattdessen die Push-Nachricht aus HA.
+  Setzen über `POST /api/settings` mit `{ "alarms": [...] }`.

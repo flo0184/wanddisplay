@@ -109,11 +109,13 @@ try {
   settings.lightGroups = cleanGroups(f.lightGroups);
   settings.favorites = cleanFavs(f.favorites);
   settings.devices = cleanDevices(f.devices);
+  settings.alarms = cleanAlarms(f.alarms);
   settings.quick = Array.isArray(f.quick) ? cleanFavs(f.quick) : null;
   settings.quickMerged = Boolean(f.quickMerged);
 } catch { /* noch keine Einstellungen */ }
 if (!settings.lightGroups) settings.lightGroups = [];
 if (!settings.favorites) settings.favorites = [];
+if (!settings.alarms) settings.alarms = [];
 if (!Array.isArray(settings.quick)) settings.quick = null;
 // Ab 1.8.0 gibt es nur noch die Favoriten (erste Seite in Homera). Die Geräte des früheren Schnellzugriffs
 // (Fernseher, Terrasse, Außenbeleuchtung, Haustürlampe) werden einmalig hinten an die Favoriten angehängt.
@@ -145,6 +147,25 @@ function mergeQuickIntoFavorites() {
 }
 // Geräte-Liste (ab 1.23.0, gepflegt in der Tabelle „Geräte im Wanddisplay“): je Geräte-ID ausblenden, umbenennen, in einen anderen Bereich legen.
 // { "<id>": { hide: true, name: "…", room: "…" } } – gilt nur im Wanddisplay, Home Assistant bleibt unverändert.
+// Alarme (ab 1.26.0): HA-Entitäten, deren Zustand am Wand-iPad und Wandpanel als rote Vollbild-Meldung erscheint,
+// z. B. der Pegelsensor im Poolschacht. Stehen in settings.json (hausbezogen), nicht im Code.
+function cleanAlarms(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (const a of list.slice(0, 20)) {
+    if (!a || typeof a !== 'object' || !/^[a-z_]+\.[a-z0-9_]+$/.test(String(a.entity || ''))) continue;
+    out.push({ entity: a.entity, state: typeof a.state === 'string' && a.state ? a.state.slice(0, 40) : 'on',
+      title: String(a.title || 'Alarm').trim().slice(0, 80), text: String(a.text || '').trim().slice(0, 200) });
+  }
+  return out;
+}
+function activeAlarms() {
+  if (!ha || !settings.alarms || !settings.alarms.length) return [];
+  return settings.alarms.map((a) => {
+    const s = ha.stateOf(a.entity);
+    return s && s.state === a.state ? { entity: a.entity, title: a.title, text: a.text, since: s.last_changed || null } : null;
+  }).filter(Boolean);
+}
 function cleanDevices(map) {
   const out = {};
   if (!map || typeof map !== 'object' || Array.isArray(map)) return out;
@@ -215,7 +236,7 @@ function settingsView() {
   for (const k of Object.keys(SEASON_DEFAULTS)) {
     out[k] = { ...settings.seasonal[k], active: seasonActive(k), available: k === 'pool' ? Boolean(pool) : mowerSeen };
   }
-  return { seasonal: out, lightGroups: settings.lightGroups, favorites: settings.favorites, devices: settings.devices || {} };
+  return { seasonal: out, lightGroups: settings.lightGroups, favorites: settings.favorites, devices: settings.devices || {}, alarms: settings.alarms || [] };
 }
 function saveSettings(body) {
   const sea = (body && body.seasonal) || {};
@@ -223,6 +244,7 @@ function saveSettings(body) {
   if (body && Array.isArray(body.lightGroups)) settings.lightGroups = cleanGroups(body.lightGroups);
   if (body && Array.isArray(body.favorites)) settings.favorites = cleanFavs(body.favorites);
   if (body && body.devices && typeof body.devices === 'object') settings.devices = cleanDevices(body.devices);
+  if (body && Array.isArray(body.alarms)) settings.alarms = cleanAlarms(body.alarms);
   fs.writeFileSync(SETTINGS_PATH, JSON.stringify(settings, null, 2) + '\n');
   cache.at = 0;
   return settingsView();
@@ -861,7 +883,7 @@ async function loadDevices(force = false) {
   if (bellIds.size) for (const r of rooms) r.devices = r.devices.filter((d) => !bellIds.has(d.id));
   applyDeviceList(rooms);
   for (let i = rooms.length - 1; i >= 0; i--) if (!rooms[i].devices.length) rooms.splice(i, 1);
-  const data = { title: config.title, updatedAt: new Date().toISOString(), rooms, lightGroups: settings.lightGroups, favorites: settings.favorites, panelZones: panelZones(),
+  const data = { title: config.title, updatedAt: new Date().toISOString(), rooms, lightGroups: settings.lightGroups, favorites: settings.favorites, panelZones: panelZones(), alarms: activeAlarms(),
     moods: ha ? ha.moods() : { list: [], anyOn: false }, energy: solar ? solar.snapshot() : null, weather: weather ? weather.snapshot() : null, shopping: bring ? bring.snapshot() : null,
     sources: { homebridge: useHb ? (hbProblem ? 'error' : 'ok') : 'off', homeassistant: ha ? (ha.status().error ? 'error' : ha.status().live ? 'live' : 'ok') : 'off' },
     problems: [hbProblem && `Homebridge: ${hbProblem}`, ha && ha.status().error && `Home Assistant: ${ha.status().error}`].filter(Boolean) };

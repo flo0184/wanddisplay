@@ -470,7 +470,7 @@ function createHA(cfg = {}) {
     return { version: cfgInfo.version, location: cfgInfo.location_name, rooms: rooms() };
   }
 
-  return { rooms, moods, moodsOff, moodEditor, saveMood, previewLamp, set, probe, browseMedia, playMedia, fetchImage, mediaPlayers, assist, status: () => ({ live: wsOk, error: lastError, changed }) };
+  return { stateOf: (eid) => states.get(eid) || null, rooms, moods, moodsOff, moodEditor, saveMood, previewLamp, set, probe, browseMedia, playMedia, fetchImage, mediaPlayers, assist, status: () => ({ live: wsOk, error: lastError, changed }) };
 }
 
 // Radiosender ermitteln: media_channel, sonst Stream-Adresse (z. B. „…orf-live…/oe3…“) mit der Senderliste des Lautsprechers abgleichen
