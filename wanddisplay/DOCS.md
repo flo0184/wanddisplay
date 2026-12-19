@@ -163,3 +163,5 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
 - **Nuki → Home Assistant** (ab 1.25.9): wechselt das Schloss von „zugesperrt“ auf „aufgesperrt“, schickt das Wanddisplay das Ereignis
   `wanddisplay_nuki` (Daten: `aktion: aufgesperrt`, `schloss`, `von`, `zu`, `tuer`) an Home Assistant – nur eine Meldung, keine Steuerung.
   Verzögerung bis etwa 30 s (Nuki-Web-Abfrage).
+- **iPad: lesbare Kartennamen** (ab 1.25.10): Namen in den Kachel-Rastern zweizeilig mit Silbentrennung statt abgeschnitten;
+  Rollos/Markisen belegen zwei Spalten (Name links, Tasten rechts). iPhone und Panel unverändert.

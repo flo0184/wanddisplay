@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-09-energie-heute">
+<meta name="dashboard-version" content="2026-12-19-ipad-namen">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2579,8 +2579,17 @@ html:not(.panel) #idle .am-r { width: min(470px, 40vw); }
 #idle .am-qe-c svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 #idle .am-qe-f { display: flex; justify-content: space-between; font-size: 11px; color: rgba(243, 241, 236, .35); margin-top: -4px; }
 #idle .am-qe-f b { font-weight: 600; color: rgba(243, 241, 236, .6); }
+
+/* iPad-Raster (1.25.10): Namen lesbar – zweizeilig statt abgeschnitten; Rollos doppelt breit, damit Name und Tasten Platz haben */
+html.homera:not(.phone):not(.panel) .hm-row b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.18; font-size: 14.5px; hyphens: auto; overflow-wrap: break-word; }
+html.homera:not(.phone):not(.panel) .hm-row { gap: 10px; padding-left: 12px; padding-right: 10px; }
+html.homera:not(.phone):not(.panel) .hm-row .pill { transform: scale(.74); margin-left: -10px; }
+html.homera:not(.phone):not(.panel) .hm-grid .hm-cvrow { grid-column: span 2; }
+html.homera:not(.phone):not(.panel) .hm-cvrow .cv-btns { gap: 8px; }
+html.homera:not(.phone):not(.panel) .hm-cvrow .cv-btns button { width: 46px; min-height: 42px; }
+html.homera:not(.phone):not(.panel) .hm-cvrow .cv-btns .cv-my { width: 42px; }
 </style>
-<script>try { var t = localStorage.getItem('theme') || 'nacht', au = localStorage.getItem('themeAuto') === '1', n = new Date(), h = n.getHours() + n.getMinutes() / 60; document.documentElement.dataset.theme = (au && t !== 'nacht' && (h >= 20.5 || h < 6.5)) ? 'nacht' : t; } catch (e) { document.documentElement.dataset.theme = 'nacht'; }</script>
+<script>document.documentElement.lang = "de"; try { var t = localStorage.getItem('theme') || 'nacht', au = localStorage.getItem('themeAuto') === '1', n = new Date(), h = n.getHours() + n.getMinutes() / 60; document.documentElement.dataset.theme = (au && t !== 'nacht' && (h >= 20.5 || h < 6.5)) ? 'nacht' : t; } catch (e) { document.documentElement.dataset.theme = 'nacht'; }</script>
 
 <div class="scene" id="scene" aria-hidden="true"></div>
 
