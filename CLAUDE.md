@@ -42,8 +42,10 @@ Hausbezogene Daten stehen **nicht** im Code, sondern im App-Ordner (`addon_confi
 
 - Jede Änderung (Code, HA-Konfiguration) **vorher zeigen**; Löschen nur nach ausdrücklichem OK.
 - **Keine Portfreigaben.** Fernzugriff nur über Nabu Casa.
-- **Nuki: Aufsperren nur über die Nuki-App.** Einzige Ausnahme: „Tür öffnen“ nach dem Klingeln mit PIN am Wand-iPad – nicht am Handy,
-  nicht am Panel. Home Assistant bekommt kein Schloss, nur die Meldung `wanddisplay_nuki` (ab 1.25.9). „Frag Homera“ blockiert Aufsperr-Sätze.
+- **Nuki (geändert 20.12.2026):** Der Nuki Smart Lock Pro (5. Gen.) ist per Matter als vollwertiges Schloss in HA (`lock.eingangstur_nuki_pro`,
+  zusätzlich zu Apple Home). Nicht für Alexa/Google/Assist freigeben, keine Automation, die automatisch aufsperrt.
+  Wanddisplay: nur Zusperren; „Tür öffnen“ nur nach dem Klingeln mit PIN am Wand-iPad (läuft weiter über Nuki Web) – nicht am Handy,
+  nicht am Panel. „Frag Homera“ blockiert Aufsperr-Sätze. Das Nuki-Web-Gerät ist im Wanddisplay ausgeblendet (`settings.devices`).
 - Nie in den Chat oder ins Repository (es ist öffentlich): Tokens, API-Schlüssel, Kennwörter, HomeKit-/Matter-Codes,
   Somfy/Velux/SwitchBot-Zugangsdaten, Webhook-/Cloudhook-Adressen, die Nabu-Casa-Adresse, die ha-mcp-Verbindungsadresse,
   das Frigate-Admin-Kennwort, den Einrichtungscode des Wanddisplays und E-Mail-Adressen aus Protokollen.
@@ -56,7 +58,8 @@ Hausbezogene Daten stehen **nicht** im Code, sondern im App-Ordner (`addon_confi
   „Lichtstimmungen offener Bereich“ oder auf `/stimmungen`; danach die Szenen in HA nachziehen.
   Kommt bei „Kochen“ eine Lampe dazu, auch `automation.kochen_licht_nach_aussenhelligkeit` ergänzen.
 - Automationen dieser Zeit: `automation.aussenbeleuchtung_bei_dammerung` (Lux am Bewegungsmelder Haustüre < 30 lx, 23:30 aus),
-  `automation.heimkommen_stimmung_kochen` (Nuki-Meldung + 30 min keine Bewegung im Haus + dämmrig → Stimmung Kochen).
+  `automation.heimkommen_stimmung_kochen` (Nuki wird aufgesperrt + `binary_sensor.haus_ruhig` + dämmrig + offener Bereich dunkel → Stimmung Kochen).
+  `binary_sensor.haus_ruhig`: Template-Helfer, an nach 30 min ohne Bewegung in Flur/Bad/WC, aus erst 3 min nach Bewegung.
 - Person „Florian“ nutzt nur noch das iPhone als Tracker (Wand-iPad „iPad von Anna“, iPad Flo und Panel nicht). Person „Anna“ mit eigenem Zugang und iPhone.
 - Poolschacht (Shelly 1 mit Shelly-HomeKit-Firmware, per HomeKit Device): `automation.poolschacht_wasseralarm` (kritische Push an iPhone Florian, iPhone Anna, Wand-iPad; alle 10 min; Sonos-Durchsage; Entwarnung) und `automation.poolschacht_pegelsensor_nicht_erreichbar`.
 
