@@ -68,6 +68,6 @@ Hausbezogene Daten stehen **nicht** im Code, sondern im App-Ordner (`addon_confi
 - Zuletzt ausgeliefert: **1.26.0** (Alarm-Anzeige an Wand-iPad/Panel aus `settings.alarms`).
 - Farbkonzept nochmals überarbeiten (Richtung „Aeros“, rund, navy) – Nutzer will iterieren.
 - Fußbodenheizung: Polysan-Verteiler, 7 Kreise, Ventile wohl M30 × 1,5, Abstand vermutlich 50 mm → TRVZB (59 mm) zu breit,
-  TRV Gen2 (50 mm) knapp; Maße (Mitte–Mitte, Tiefe bis Tür) fehlen noch. Voraussetzung: ZHA mit Sonoff-Stick einrichten.
+  TRV Gen2 (50 mm) knapp; Maße (Mitte–Mitte, Tiefe bis Tür) fehlen noch. ZHA mit Sonoff-Stick läuft seit 20.12.2026 (noch keine Geräte).
 - Terrasse: ob Wandleuchten/Terrassenspots zur Dämmerungs-Automation dazu sollen.
 - Ältere Punkte: siehe `claude/entscheidungen.md` im Claude-Projekt.
