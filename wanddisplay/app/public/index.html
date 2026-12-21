@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-21-panel-reiter2">
+<meta name="dashboard-version" content="2026-12-21-ruhe-dezent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2732,6 +2732,44 @@ html.panel .pn-music .pn-ctl .pn-play { width: 18vmin; height: 18vmin; }
 html.panel .pn-music .pn-vol { padding: 1.4vmin; }
 html.panel .pn-music .pn-vol button { height: 11vmin; }
 html.panel .pn-light { gap: 2.4vmin; }
+
+/* Ruhebildschirm iPad dezenter (1.28.2): wie 1.27, aber leichtere Schrift und etwas kleiner (mind. 17–18 px) */
+html:not(.panel) #idle .am-wx > svg { width: 46px; height: 46px; }
+html:not(.panel) #idle .am-wx b { font-size: 38px; font-weight: 300; }
+html:not(.panel) #idle .am-wx small { font-size: 19px; color: rgba(243, 241, 236, .6); }
+html:not(.panel) #idle .am-date { font-size: 26px; font-weight: 300; color: rgba(243, 241, 236, .72); }
+html:not(.panel) #idle .am-season { font-size: 20px; }
+html:not(.panel) #idle .am-grid { grid-template-rows: repeat(3, 84px); }
+html:not(.panel) #idle .am-i { width: 56px; height: 56px; }
+html:not(.panel) #idle .am-i svg { width: 26px; height: 26px; }
+html:not(.panel) #idle .am-h small { font-size: 22px; font-weight: 500; }
+html:not(.panel) #idle .am-v b, html:not(.panel) #idle .am-v span { font-size: 18px; line-height: 24px; }
+html:not(.panel) #idle .am-v b { color: rgba(243, 241, 236, .7); }
+html:not(.panel) #idle .am-v span { color: rgba(243, 241, 236, .5); }
+html:not(.panel) #idle .am-btn { font-size: 18px; padding: 10px 16px; }
+html:not(.panel) #idle .am-t.am-trash { padding-right: 150px; }
+html:not(.panel) #idle .am-bar { left: 86px; height: 4px; }
+html:not(.panel) #idle .am-r { width: min(500px, 42vw); }
+html:not(.panel) #idle .am-qi { width: 48px; height: 48px; }
+html:not(.panel) #idle .am-qi svg { width: 22px; height: 22px; }
+html:not(.panel) #idle .am-qt small { font-size: 18px; font-weight: 400; color: rgba(243, 241, 236, .6); }
+html:not(.panel) #idle .am-qt b { font-size: 28px; font-weight: 500; }
+html:not(.panel) #idle .am-q:not(.am-qe):not(.am-qm) .am-qt b { font-size: 26px; }
+html:not(.panel) #idle .am-qt span { font-size: 17px; color: rgba(243, 241, 236, .55); }
+html:not(.panel) #idle .am-qbar { height: 5px; bottom: 18px; }
+html:not(.panel) #idle .am-q:has(.am-qbar) { padding-bottom: 32px; }
+html:not(.panel) #idle .am-qm .am-qa { width: 96px; height: 96px; border-radius: 20px; }
+html:not(.panel) #idle .am-qm .am-qt b { font-size: 22px; }
+html:not(.panel) #idle .am-qm .am-qt span { font-size: 17px; }
+html:not(.panel) #idle .am-qe .am-qi { width: 38px; height: 38px; }
+html:not(.panel) #idle .am-qe .am-qi svg { width: 19px; height: 19px; }
+html:not(.panel) #idle .am-qe-h small { font-size: 18px; font-weight: 400; color: rgba(243, 241, 236, .6); }
+html:not(.panel) #idle .am-qe-h em { font-size: 16px; font-weight: 500; padding: 3px 10px; }
+html:not(.panel) #idle .am-qe-v span { font-size: 17px; color: rgba(243, 241, 236, .6); }
+html:not(.panel) #idle .am-qe-v span i { width: 8px; height: 8px; }
+html:not(.panel) #idle .am-qe-v b { font-size: 28px; font-weight: 500; }
+html:not(.panel) #idle .am-qe-v b small { font-size: 16px; }
+html:not(.panel) #idle .am-qe-h small:has(+ em) { visibility: hidden; }
 </style>
 <script>document.documentElement.lang = "de"; try { var t = localStorage.getItem('theme') || 'nacht', au = localStorage.getItem('themeAuto') === '1', n = new Date(), h = n.getHours() + n.getMinutes() / 60; document.documentElement.dataset.theme = (au && t !== 'nacht' && (h >= 20.5 || h < 6.5)) ? 'nacht' : t; } catch (e) { document.documentElement.dataset.theme = 'nacht'; }</script>
 

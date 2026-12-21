@@ -176,3 +176,4 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
   keine Heizung), antippen oder seitlich wischen zum Wechseln; Bereich wechseln über den Namen darunter. Rollos einzeln mit großer Anzeige
   und ‹ › zum Blättern. Ruhebildschirm am Panel: Datum, Uhr, Raum- und Außentemperatur, laufende Musik.
 - 1.28.1: Reiter am Wandpanel in der Reihenfolge Licht, Musik, Beschattung, Geräte („Rollos“ heißt jetzt „Beschattung“).
+- 1.28.2: Ruhebildschirm am Wand-iPad dezenter – leichtere Schrift, etwas kleiner (Nebentexte 17–22 px), schmalere Balken.
