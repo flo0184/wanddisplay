@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-21-panel-reiter">
+<meta name="dashboard-version" content="2026-12-21-panel-reiter2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -5762,8 +5762,8 @@ html.panel .pn-light { gap: 2.4vmin; }
   function panelTabs(P) {
     const t = [];
     if (P.lightList.length || P.moods.length) t.push(['licht', 'light', 'Licht']);
-    if (P.covers.length) t.push(['beschattung', 'cover', 'Rollos']);
     if (P.spk.length) t.push(['musik', 'media', 'Musik']);
+    if (P.covers.length) t.push(['beschattung', 'cover', 'Beschattung']);
     if (P.tvs.length + P.outlets.length + P.appl.length + P.alerts.length) t.push(['geraete', P.tvs.length ? 'tv' : 'outlet', 'Geräte']);
     return t;
   }

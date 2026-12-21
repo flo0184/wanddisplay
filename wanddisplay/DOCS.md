@@ -175,3 +175,4 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
 - **Wandpanel nach Vorbild Loxone Touch Pure Display** (ab 1.28.0): oben Reiter für die Kategorien (Licht mit Stimmungen, Rollos, Musik, Geräte;
   keine Heizung), antippen oder seitlich wischen zum Wechseln; Bereich wechseln über den Namen darunter. Rollos einzeln mit großer Anzeige
   und ‹ › zum Blättern. Ruhebildschirm am Panel: Datum, Uhr, Raum- und Außentemperatur, laufende Musik.
+- 1.28.1: Reiter am Wandpanel in der Reihenfolge Licht, Musik, Beschattung, Geräte („Rollos“ heißt jetzt „Beschattung“).
