@@ -172,3 +172,6 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
 - **Ruhebildschirm groß & klar** (ab 1.27.0): gleiche Aufteilung wie bisher, aber keine Schrift unter 22 px (Panel ≈ 4,6vmin).
   Wetter, Datum, Hinweis-Pillen, Musik, Energie („Sonne“/„Haus“ untereinander) und Geräte-Kacheln deutlich größer,
   kleine Nebentexte (Sender-Etikett, Energie-Fußzeile) entfallen, kräftigere Fortschrittsbalken. Backofen/Geschirrspüler nur am Wand-iPad.
+- **Wandpanel nach Vorbild Loxone Touch Pure Display** (ab 1.28.0): oben Reiter für die Kategorien (Licht mit Stimmungen, Rollos, Musik, Geräte;
+  keine Heizung), antippen oder seitlich wischen zum Wechseln; Bereich wechseln über den Namen darunter. Rollos einzeln mit großer Anzeige
+  und ‹ › zum Blättern. Ruhebildschirm am Panel: Datum, Uhr, Raum- und Außentemperatur, laufende Musik.

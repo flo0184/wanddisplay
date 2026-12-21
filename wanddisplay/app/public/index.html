@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-21-ruhe-gross">
+<meta name="dashboard-version" content="2026-12-21-panel-reiter">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2667,6 +2667,71 @@ html:not(.panel) #idle .am-qe-v div { display: flex; align-items: baseline; just
 html:not(.panel) #idle .am-qe-v b { font-size: 34px; }
 html:not(.panel) #idle .am-qe-v b small { font-size: 22px; }
 html:not(.panel) #idle .am-q:not(.am-qe):not(.am-qm) .am-qt b { font-size: 32px; }
+
+/* Wandpanel ab 1.28.0, Vorbild Loxone Touch Pure Display: Reiter oben, große Bedienflächen, Bernstein als Akzent */
+html.panel { --pn-acc: #f0b45a; --pn-acc-ink: #1b1307; }
+html.homera.panel .hm-head { padding: 3vmin 3vmin 2.4vmin; margin-bottom: 1.6vmin; border-radius: 0; background: var(--hm-bg, rgb(30, 28, 26)); }
+html.homera.panel:not([data-hm-scheme="hell"]) .hm-head { background: rgb(22, 20, 18); }
+html.panel .pn-tabs { display: flex; gap: 2vmin; width: 100%; }
+html.panel .pn-tab { position: relative; flex: none; width: 14vmin; height: 14vmin; border-radius: 7vmin; border: 0; display: flex; align-items: center; justify-content: center; gap: 2vmin; padding: 0; background: var(--hm-card-hi); color: var(--hm-muted); font: inherit; }
+html.panel .pn-tab svg { width: 6.4vmin; height: 6.4vmin; flex: none; }
+html.panel .pn-tab.on { flex: 1; width: auto; padding: 0 4vmin; background: var(--pn-acc); color: var(--pn-acc-ink); font-size: 5.2vmin; font-weight: 650; }
+html.panel .pn-tab .pn-dot { top: 1.6vmin; left: auto; right: 1.6vmin; width: 2.6vmin; height: 2.6vmin; }
+html.panel .pn-ph { display: flex; align-items: center; justify-content: space-between; gap: 3vmin; min-height: 11vmin; margin-bottom: 2.4vmin; }
+html.panel .pn-ph .pn-zone { flex: 1; }
+html.panel .pn-ph .pn-zone b { font-size: 6.4vmin; }
+html.panel .pn-ph-r { flex: none; display: flex; align-items: center; gap: 2vmin; font-size: 4.6vmin; color: var(--hm-muted); white-space: nowrap; }
+html.panel .pn-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2vmin; margin-bottom: 2.6vmin; }
+html.panel .pn-chip { min-height: 13vmin; border-radius: 4.2vmin; border: 0; padding: 0 4vmin; display: flex; align-items: center; gap: 2vmin; background: var(--hm-card-hi); color: inherit; font: inherit; font-size: 5vmin; font-weight: 550; text-align: left; }
+html.panel .pn-chip.on { background: rgba(240, 180, 90, .22); box-shadow: inset 0 0 0 2px var(--pn-acc); color: #ffe3b8; }
+html.panel .pn-chip-off svg { width: 5.4vmin; height: 5.4vmin; }
+html.panel .pn-chip:disabled { opacity: .4; }
+html.panel .pn-backrow { display: flex; align-items: center; gap: 2vmin; min-height: 11vmin; border: 0; background: none; color: inherit; font: inherit; font-size: 5vmin; font-weight: 650; padding: 0; }
+html.panel .pn-backrow svg { width: 6vmin; height: 6vmin; }
+html.panel .pn-cvnav { width: 11vmin; height: 11vmin; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--hm-card-hi); color: inherit; }
+html.panel .pn-cvnav svg { width: 5.6vmin; height: 5.6vmin; }
+html.panel .pn-cvnav:disabled { opacity: .3; }
+html.panel .pn-cvtab { display: flex; flex-direction: column; gap: 3vmin; height: calc(100vh - 41vmin); min-height: 52vmin; }
+html.panel .pn-cvname { margin: 0; font-size: 6vmin; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.panel .pn-cvmain { flex: 1; min-height: 0; display: flex; align-items: center; gap: 5vmin; }
+html.panel .pn-cvvis { position: relative; flex: none; width: 28vmin; height: 100%; max-height: 40vmin; border-radius: 4vmin; overflow: hidden; background: var(--hm-card-hi); }
+html.panel .pn-cvvis i { position: absolute; left: 0; right: 0; top: 0; background: repeating-linear-gradient(rgba(240, 180, 90, .6) 0 2.4vmin, rgba(240, 180, 90, .22) 2.4vmin 3.6vmin); transition: height .4s; }
+html.panel .pn-cvval b { display: block; font-size: 17vmin; font-weight: 300; letter-spacing: -.03em; line-height: 1; }
+html.panel .pn-cvval small { display: block; margin-top: 1.4vmin; font-size: 4.6vmin; color: var(--hm-muted); }
+html.panel .pn-cvtab .pn-cover { padding: 0; border: 0; background: none; }
+html.panel .pn-cvtab .pn-cover .cv-btns button { min-height: 16vmin; }
+html.panel .pn-rt small, html.panel .pn-dim-top small { font-size: 4.2vmin; }
+html.panel .pn-rt b, html.panel .pn-dim-top b { font-size: 5vmin; }
+html.panel .pn-ctl .pn-play { background: var(--pn-acc); color: var(--pn-acc-ink); }
+/* Panel-Ruhebildschirm: Datum über der Uhr, dann Temperaturen, Musik ganz unten */
+html.panel #idle .am-wx { display: none; }
+html.panel #idle .am-l { height: 100%; }
+html.panel #idle .am-time { display: flex; flex-direction: column; }
+html.panel #idle .am-date { order: -1; margin: 0 0 1vmin; font-size: 6.2vmin; }
+html.panel #idle .am-time time { font-size: 30vmin; }
+html.panel #idle .am-list { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 3vmin; }
+html.panel #idle .am-grid { flex: 1; display: flex; flex-direction: column; gap: 3vmin; }
+html.panel #idle .pc-temps { display: flex; align-items: center; gap: 6vmin; }
+html.panel #idle .pc-temps span { display: flex; align-items: center; gap: 2vmin; }
+html.panel #idle .pc-temps b { font-size: 9.6vmin; font-weight: 500; line-height: 1; }
+html.panel #idle .pc-in { color: var(--pn-acc); }
+html.panel #idle .pc-in b { color: rgba(243, 241, 236, .92); }
+html.panel #idle .pc-in svg { width: 7vmin; height: 7vmin; }
+html.panel #idle .pc-out { color: rgba(243, 241, 236, .7); }
+html.panel #idle .pc-out svg { width: 6.6vmin; height: 6.6vmin; }
+html.panel #idle .pc-out b { font-weight: 300; }
+html.panel #idle .pc-out small { font-size: 5vmin; }
+html.panel #idle .pc-music { margin-top: auto; }
+html.panel #idle .pc-music .pc-art { width: 16vmin; height: 16vmin; }
+html.panel #idle .pc-music .pc-tx b { font-size: 5.8vmin; -webkit-line-clamp: 1; }
+html.panel #idle .pc-music .pc-tx small { font-size: 5vmin; }
+html.panel .pn-music { gap: 2.4vmin; }
+html.panel .pn-music .pn-art { width: 22vmin; height: 22vmin; }
+html.panel .pn-music .pn-ctl button { width: 14vmin; height: 14vmin; }
+html.panel .pn-music .pn-ctl .pn-play { width: 18vmin; height: 18vmin; }
+html.panel .pn-music .pn-vol { padding: 1.4vmin; }
+html.panel .pn-music .pn-vol button { height: 11vmin; }
+html.panel .pn-light { gap: 2.4vmin; }
 </style>
 <script>document.documentElement.lang = "de"; try { var t = localStorage.getItem('theme') || 'nacht', au = localStorage.getItem('themeAuto') === '1', n = new Date(), h = n.getHours() + n.getMinutes() / 60; document.documentElement.dataset.theme = (au && t !== 'nacht' && (h >= 20.5 || h < 6.5)) ? 'nacht' : t; } catch (e) { document.documentElement.dataset.theme = 'nacht'; }</script>
 
@@ -5693,27 +5758,28 @@ html:not(.panel) #idle .am-q:not(.am-qe):not(.am-qm) .am-qt b { font-size: 32px;
     return { t, h };
   }
   const PN_TITLES = { licht: 'Licht', stimmung: 'Stimmung', musik: 'Musik', beschattung: 'Beschattung', geraete: 'Geräte' };
+  // ab 1.28.0 (Vorbild Loxone Touch Pure Display): oben Reiter für die Kategorien, darunter die Seite der Kategorie
+  function panelTabs(P) {
+    const t = [];
+    if (P.lightList.length || P.moods.length) t.push(['licht', 'light', 'Licht']);
+    if (P.covers.length) t.push(['beschattung', 'cover', 'Rollos']);
+    if (P.spk.length) t.push(['musik', 'media', 'Musik']);
+    if (P.tvs.length + P.outlets.length + P.appl.length + P.alerts.length) t.push(['geraete', P.tvs.length ? 'tv' : 'outlet', 'Geräte']);
+    return t;
+  }
+  const pnCat = () => (pnPage.startsWith('licht:') ? 'licht' : pnPage);
+  function pnNorm(P) {
+    const tabs = panelTabs(P);
+    if (!tabs.some((t) => t[0] === pnCat())) pnPage = tabs.length ? tabs[0][0] : 'home';
+    return tabs;
+  }
   function renderPanelFrame() {
     hmApplyScheme();
     $('tabbar').hidden = true; $('hm-pill').hidden = true; $('rail').innerHTML = '';
-    document.documentElement.classList.toggle('pn-subpage', pnPage !== 'home');
-    if (pnPage !== 'home') {
-      const sub = pnPage.startsWith('licht:'), dev = sub ? byId(pnPage.slice(6)) : null;
-      const title = sub ? (dev ? (panelZone().rename || ((x) => x.name))(dev) : 'Licht') : PN_TITLES[pnPage] || '';
-      const P = pnPage === 'licht' ? panelParts() : null, litN = P ? P.lightList.filter((d) => d.on).length : 0;
-      const act = pnPage === 'licht' ? `<button class="pn-off" type="button" data-pn-off aria-label="Alle Lichter aus" ${litN ? '' : 'disabled'}>${svg('power', 2.2)}</button>` : '';
-      $('hm-head').innerHTML = `<button class="pn-back" type="button" data-pn-back="${sub ? 'licht' : 'home'}" aria-label="Zurück">${svg('left', 2.6)}</button>
-        <h2 class="pn-title">${esc(title)}</h2>${act}<div class="pn-clock sm"><b id="hm-clock">${clockFmt.format(new Date())}</b><small id="hm-date" hidden></small></div>`;
-      return;
-    }
-    const z = panelZone(), c = panelClimate(z);
-    const wn = data.weather && data.weather.now;
-    const lit = litOf(z.devices).length;
-    const bits = [c.t != null ? `${svg('temperature', 2)}${nf.format(c.t)}°` : '', c.h != null ? `${Math.round(c.h)} %` : '',
-      wn && wn.temp != null ? `${wxIcon(wxOf(wn.code, wn.day)[1])}${Math.round(wn.temp)}° außen` : ''].filter(Boolean);
-    $('hm-head').innerHTML = `<button class="pn-zone" type="button" data-pn-zone aria-label="${esc(z.name)} – antippen zum Wechseln"><b>${esc(z.name)}${svg('chevdown', 2.4)}</b><small>${bits.map((x) => `<span>${x}</span>`).join('')}</small></button>
-      <button class="pn-off" type="button" data-pn-off aria-label="Alles im Bereich ausschalten" ${lit ? '' : 'disabled'}>${svg('power', 2.2)}</button>
-      <div class="pn-clock"><b id="hm-clock">${clockFmt.format(new Date())}</b><small id="hm-date">${esc(hmDate.format(new Date()))}</small></div>`;
+    document.documentElement.classList.remove('pn-subpage');
+    if (!data.rooms.length) { $('hm-head').innerHTML = ''; return; }
+    const P = panelParts(), tabs = pnNorm(P), cur = pnCat();
+    $('hm-head').innerHTML = `<nav class="pn-tabs" aria-label="Kategorien">${tabs.map(([k, ic, l]) => `<button type="button" class="pn-tab${k === cur ? ' on' : ''}" data-pn-page="${k}" aria-pressed="${k === cur}" aria-label="${l}">${svg(ic, 2)}${k === cur ? `<span>${l}</span>` : ''}${k === 'geraete' && P.alerts.length ? '<i class="pn-dot"></i>' : ''}</button>`).join('')}</nav>`;
   }
   function panelApplRow(a) {
     const i = applInfo(a);
@@ -5742,42 +5808,33 @@ html:not(.panel) #idle .am-q:not(.am-qe):not(.am-qm) .am-qt b { font-size: 32px;
   function pnTile(page, icon, title, status, on, extra = '') {
     return `<button type="button" class="pn-cat${on ? ' on' : ''}" data-pn-page="${page}"><span class="pn-cat-i">${icon}</span><span class="pn-cat-t"><b>${esc(title)}</b><small>${esc(status)}</small></span>${extra}${svg('right', 2.4)}</button>`;
   }
+  let pnCv = 0; // Rollos: welcher Behang gerade gezeigt wird
+  function pnHead(P, right = '') {
+    return `<div class="pn-ph"><button class="pn-zone" type="button" data-pn-zone aria-label="${esc(P.z.name)} – antippen zum Wechseln"><b>${esc(P.z.name)}${svg('chevdown', 2.4)}</b></button><span class="pn-ph-r">${right}</span></div>`;
+  }
   function renderPanel() {
     if (!data.rooms.length) return '<p class="empty">Keine Räume gefunden.</p>';
-    const P = panelParts();
+    const P = panelParts(), tabs = pnNorm(P);
+    if (!tabs.length) return `${pnHead(P)}<p class="empty">In „${esc(P.z.name)}“ gibt es nichts zu schalten.</p>`;
     if (pnPage.startsWith('licht:')) return panelLightPage(P, pnPage.slice(6));
-    if (pnPage === 'licht') return panelLightsPage(P);
-    if (pnPage === 'stimmung' && P.moods.length) return panelMoodPage(P);
-    if (pnPage === 'musik' && P.spk.length) return panelMusicPage(P);
-    if (pnPage === 'beschattung' && P.covers.length) return panelCoverPage(P);
-    if (pnPage === 'geraete') return panelDevicePage(P);
-    pnPage = 'home';
-    const tiles = [];
-    if (P.moods.length) {
-      const act = P.moods.find((m) => m.id === moodActiveId());
-      tiles.push(pnTile('stimmung', svg(act ? MOOD_ICON(act.name) : 'sparkle', 1.8), 'Stimmung', act ? act.name : data.moods && data.moods.anyOn ? 'Eigene' : 'Aus', Boolean(act)));
-    }
-    if (P.lightList.length) {
-      const n = P.lightList.filter((d) => d.on).length;
-      tiles.push(pnTile('licht', svg('light', 1.8), 'Licht', n ? `${n} von ${P.lightList.length} an` : 'Alles aus', n > 0));
-    }
-    if (P.np) {
-      const meta = hmMeta(P.np), art = hmArt(P.np);
-      const icon = art ? `<img src="${esc(art)}" alt="" onerror="this.remove()">${svg('media', 1.8)}` : svg('media', 1.8);
-      tiles.push(pnTile('musik', icon, 'Musik', P.np.playing ? meta.title || P.np.name : 'Pausiert', P.np.playing));
-    }
-    if (P.covers.length) {
-      const open = P.covers.filter((c) => (c.position || 0) > 0).length;
-      tiles.push(pnTile('beschattung', svg('cover', 1.8), 'Beschattung', open ? `${open} offen` : 'Alle zu', open > 0));
-    }
-    const devCount = P.tvs.length + P.outlets.length + P.appl.length + P.alerts.length;
-    if (devCount) {
-      const onTv = P.tvs.filter((t) => t.on || t.playing).length, onOut = P.outlets.filter((o) => o.on).length;
-      const st = P.alerts.length ? `${P.alerts.length} Hinweis${P.alerts.length > 1 ? 'e' : ''}` : P.appl.length ? `${P.appl.length} läuft` : onTv ? 'TV an' : onOut ? `${onOut} an` : 'Alles aus';
-      tiles.push(pnTile('geraete', svg(P.tvs.length ? 'tv' : 'outlet', 1.8), 'Geräte', st, Boolean(onTv || onOut || P.appl.length), P.alerts.length ? '<i class="pn-dot"></i>' : ''));
-    }
-    if (!tiles.length) return `<p class="empty">In „${esc(P.z.name)}“ gibt es nichts zu schalten.</p>`;
-    return `<div class="pn-home n${Math.min(tiles.length, 6)}">${tiles.join('')}</div>`;
+    if (pnPage === 'beschattung') return panelCoverTab(P);
+    if (pnPage === 'musik') return pnHead(P) + panelMusicPage(P);
+    if (pnPage === 'geraete') return pnHead(P) + panelDevicePage(P);
+    const n = P.lightList.filter((d) => d.on).length, act = moodActiveId();
+    const chips = P.moods.length ? `<div class="pn-chips">${P.moods.map((m) => `<button type="button" class="pn-chip${m.id === act ? ' on' : ''}" data-mood="${esc(m.id)}" aria-pressed="${m.id === act}"${m.fault ? ' disabled' : ''}>${esc(m.name)}</button>`).join('')}<button type="button" class="pn-chip pn-chip-off" data-pn-off ${n ? '' : 'disabled'}>${svg('power', 2.2)}Alles aus</button></div>` : '';
+    return pnHead(P, P.lightList.length ? (n ? `${n} von ${P.lightList.length} an` : 'alles aus') : '') + chips + panelLightsPage(P);
+  }
+  function panelCoverTab(P) {
+    const cs = P.covers, n = cs.length;
+    pnCv = Math.max(0, Math.min(pnCv, n - 1));
+    const d = cs[pnCv], p = d.position, shut = p == null ? 0 : Math.max(0, Math.min(100, 100 - p));
+    const big = p == null ? '–' : p >= 99 ? 'Offen' : p <= 1 ? 'Zu' : `${p} %`;
+    const small = d.fault || d.moving ? coverText(d) : p != null && p > 1 && p < 99 ? 'offen' : '';
+    const nav = n > 1 ? `<button type="button" class="pn-cvnav" data-pn-cv="-1" aria-label="Vorheriger" ${pnCv ? '' : 'disabled'}>${svg('left', 2.6)}</button><span>${pnCv + 1} / ${n}</span><button type="button" class="pn-cvnav" data-pn-cv="1" aria-label="Nächster" ${pnCv < n - 1 ? '' : 'disabled'}>${svg('right', 2.6)}</button>` : '';
+    return `${pnHead(P, nav)}<div class="pn-cvtab${d.moving ? ' moving' : ''}">
+      <h3 class="pn-cvname">${esc(d.name)}</h3>
+      <div class="pn-cvmain"><div class="pn-cvvis"><i style="height:${shut}%"></i></div><div class="pn-cvval"><b>${esc(big)}</b>${small ? `<small>${esc(small)}</small>` : ''}</div></div>
+      <div class="pn-cover">${coverBtns(d)}</div></div>`;
   }
   function pnLightRow(d) {
     const id = esc(d.id), dim = dimmable(d), lvl = d.on && dim ? Math.round(d.brightness) : 0;
@@ -5798,7 +5855,7 @@ html:not(.panel) #idle .am-q:not(.am-qe):not(.am-qm) .am-qt b { font-size: 32px;
     const ct = d.colorTemperature != null || (d.members || []).some((m) => m.colorTemperature != null);
     const cur = d.on && d.colorTemperature ? d.colorTemperature : null;
     const near = cur == null ? -1 : HM_TONES.reduce((bi, x, i) => (Math.abs(x[1] - cur) < Math.abs(HM_TONES[bi][1] - cur) ? i : bi), 0);
-    return `<div class="pn-light">
+    return `<div class="pn-light"><button type="button" class="pn-backrow" data-pn-back="licht">${svg('left', 2.6)}<span>${esc(d.name)}</span></button>
       <button type="button" class="pn-power${d.on ? ' on' : ''}" data-toggle="${eid}" role="switch" aria-checked="${Boolean(d.on)}" style="--lc:${hmLightColor([d])}">${svg('power', 2.2)}<span>${d.on ? 'Ausschalten' : 'Einschalten'}</span></button>
       <div class="hm-hbar pn-bigbar${lvl ? '' : ' off'}${lvl < 22 ? ' lo' : ''}" data-hm-hbar="${eid}" role="slider" aria-label="Helligkeit ${esc(d.name)}" aria-valuenow="${lvl}" style="--lvl:${lvl}%"><i></i><b>${lvl ? `${lvl} %` : 'Aus'}</b></div>
       <div class="pn-presets">${[10, 40, 70, 100].map((v) => `<button type="button" data-pn-level="${v}" data-id="${eid}">${v} %</button>`).join('')}</div>
@@ -5898,16 +5955,32 @@ html:not(.panel) #idle .am-q:not(.am-qe):not(.am-qm) .am-qt b { font-size: 32px;
       pnTimer = setTimeout(() => { pnLong = true; openPanelZone(); }, 900);
     });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => document.addEventListener(ev, () => clearTimeout(pnTimer)));
+    // Wischen nach links/rechts wechselt den Reiter (nicht auf Schiebereglern)
+    let pnSw = null;
+    document.addEventListener('pointerdown', (e) => {
+      pnSw = $('idle').hidden && !e.target.closest('[data-hm-hbar], [data-hm-cbar], .pn-spks, input, .dialog, #pn-switch') ? { x: e.clientX, y: e.clientY } : null;
+    }, true);
+    document.addEventListener('pointerup', (e) => {
+      if (!pnSw) return;
+      const dx = e.clientX - pnSw.x, dy = e.clientY - pnSw.y; pnSw = null;
+      if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      const tabs = panelTabs(panelParts()).map((t) => t[0]), i = tabs.indexOf(pnCat());
+      const j = i + (dx < 0 ? 1 : -1);
+      if (i < 0 || j < 0 || j >= tabs.length) return;
+      pnPage = tabs[j]; render(); $('main').scrollTop = 0;
+    }, true);
     // Bedienung merkt sich die letzte Berührung; nach 90 s ohne Berührung zurück zur Startseite
     document.addEventListener('pointerdown', () => { pnTouch = Date.now(); }, true);
     setInterval(() => { if (pnPage !== 'home' && Date.now() - pnTouch > 90000) { pnPage = 'home'; render(); } }, 5000);
     document.addEventListener('click', (e) => {
       const go = e.target.closest('[data-pn-page]');
-      if (go) { pnPage = go.dataset.pnPage; render(); $('main').scrollTop = 0; return; }
+      if (go) { if (go.dataset.pnPage === 'beschattung' && pnCat() === 'beschattung') pnCv = 0; pnPage = go.dataset.pnPage; render(); $('main').scrollTop = 0; return; }
       const bk = e.target.closest('[data-pn-back]');
       if (bk) { pnPage = bk.dataset.pnBack || 'home'; render(); $('main').scrollTop = 0; return; }
       const lv = e.target.closest('[data-pn-level]');
       if (lv) { hmSetLevel(`dev:${lv.dataset.id}`, Number(lv.dataset.pnLevel)); return; }
+      const cvn = e.target.closest('[data-pn-cv]');
+      if (cvn) { pnCv += Number(cvn.dataset.pnCv); render(); return; }
       const sp = e.target.closest('[data-pn-spk]');
       if (sp) { hmPick = { id: sp.dataset.pnSpk, until: Date.now() + 10 * 60000 }; render(); return; }
       if (e.target.closest('[data-pn-off]')) { panelAllOff(); return; }
@@ -7811,17 +7884,17 @@ html:not(.panel) #idle .am-q:not(.am-qe):not(.am-qm) .am-qt b { font-size: 32px;
     return out.sort((a, b) => a.prio - b.prio);
   }
   // Panel-Ruhebildschirm, ganz reduziert: was läuft (Cover/Senderlogo, Titel, Sender), sonst das Saison-Motiv; dazu das Raumklima
-  function panelCalmRows(P, m, se) {
+  // Panel-Ruhebildschirm (ab 1.28.0): Datum, Uhr, Raum- und Außentemperatur, darunter die laufende Musik
+  function panelCalmRows(P, m) {
     if (!P) return [];
-    const rows = [];
+    const rows = [], c = panelClimate(P.z), wn = data.weather && data.weather.now;
+    const tin = c.t != null ? `<span class="pc-in">${svg('temperature', 2)}<b>${nf.format(c.t)}°</b></span>` : '';
+    const tout = wn && wn.temp != null ? `<span class="pc-out">${wxIcon(wxOf(wn.code, wn.day)[1])}<b>${degTxt(wn.temp)}°</b><small>außen</small></span>` : '';
+    if (tin || tout) rows.push(`<div class="pc-temps">${tin}${tout}</div>`);
     if (m) {
-      const meta = hmMeta(m), art = hmArt(m), src = npSource(m);
-      rows.push(`<div class="pc-row"><span class="pc-art">${svg('media', 1.8)}${art ? `<img src="${esc(art)}" alt="">` : ''}</span><span class="pc-tx"><b>${esc(meta.title)}</b><small>${esc([meta.artist, src && src.v].filter(Boolean).join(' · '))}</small></span></div>`);
-    } else {
-      rows.push(`<div class="pc-row"><span class="pc-sea">${se.art}</span><span class="pc-tx"><b>${esc(se.title)}</b></span></div>`);
+      const meta = hmMeta(m), art = hmArt(m);
+      rows.push(`<div class="pc-row pc-music"><span class="pc-art">${svg('media', 1.8)}${art ? `<img src="${esc(art)}" alt="">` : ''}</span><span class="pc-tx"><b>${esc(meta.title)}</b><small>${esc(meta.artist || m.name)}</small></span></div>`);
     }
-    const c = panelClimate(P.z);
-    if (c.t != null) rows.push(`<div class="pc-row"><span class="pc-ic">${svg('temperature', 2)}</span><span class="pc-tx"><b>${nf.format(c.t)} °C</b><small>${esc([P.z.name, c.h != null ? `${c.h} % Luftfeuchte` : ''].filter(Boolean).join(' · '))}</small></span></div>`);
     return rows;
   }
   function updateIdle() {
@@ -7834,11 +7907,10 @@ html:not(.panel) #idle .am-q:not(.am-qe):not(.am-qm) .am-qt b { font-size: 32px;
     setHtml('idle-wx', wn && wn.temp != null ? `${wxIcon(wxOf(wn.code, wn.day)[1])}<span><b>${degTxt(wn.temp)}°</b><small>${esc(wxOf(wn.code, wn.day)[0])}${td && td.max != null ? ` · ${degRange(td.min, td.max)}` : ''}</small></span>` : '');
     if (PANEL) { // Panel: ganz reduziert – keine Gerätekacheln
       const P = data ? panelParts() : null, m = P ? P.spk.find((x) => x.playing) : null;
-      setHtml('idle-date', `<b>${esc(hmDate.format(now))}</b>`);
-      setHtml('idle-side', ''); setHtml('idle-dots', '');
-      setHtml('idle-season', m ? `${se.art}<span>${esc(se.short || se.title)}</span>` : ''); // läuft Musik, wandert das Saison-Motiv neben das Datum
+      setHtml('idle-date', `<b>${esc(idleDate.format(now))}</b>`);
+      setHtml('idle-side', ''); setHtml('idle-dots', ''); setHtml('idle-season', '');
       const crit = data ? ambientTiles(now).filter((t) => t.crit).map((t) => t.html) : [];
-      setHtml('idle-grid', night ? crit.join('') : [...crit, ...panelCalmRows(P, m, se)].join(''));
+      setHtml('idle-grid', night ? crit.join('') : [...crit, ...panelCalmRows(P, m)].join(''));
       return;
     }
     const tiles = ambientTiles(now);
