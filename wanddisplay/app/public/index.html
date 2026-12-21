@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-19-alarm">
+<meta name="dashboard-version" content="2026-12-21-ruhe-gross">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2605,6 +2605,68 @@ html.panel .alarm h1 { font-size: 30px; }
 html.panel .alarm .al-since, html.panel .alarm .al-text { font-size: 17px; }
 html.panel .alarm button { font-size: 17px; padding: 12px 24px; min-height: 48px; }
 @keyframes alpulse { 50% { transform: scale(1.08); background: rgba(255, 255, 255, .26); } }
+
+/* Ruhebildschirm groß & klar (1.27.0): gleiche Aufteilung, aber keine Schrift unter 22 px, weniger Nebentext, kräftigere Balken */
+html:not(.panel) #idle .am { gap: 48px; }
+html:not(.panel) #idle .am-wx { gap: 14px; margin-bottom: 18px; }
+html:not(.panel) #idle .am-wx > svg { width: 54px; height: 54px; }
+html:not(.panel) #idle .am-wx b { font-size: 46px; font-weight: 500; }
+html:not(.panel) #idle .am-wx small { margin-top: 4px; font-size: 24px; color: rgba(243, 241, 236, .72); }
+html:not(.panel) #idle .am-date { font-size: 30px; color: rgba(243, 241, 236, .8); }
+html:not(.panel) #idle .am-season { font-size: 26px; }
+html:not(.panel) #idle .am-list { margin-top: 34px; }
+html:not(.panel) #idle .am-grid { grid-template-rows: repeat(3, 96px); gap: 12px; }
+html:not(.panel) #idle .am-t { column-gap: 20px; padding: 14px 28px 14px 14px; }
+html:not(.panel) #idle .am-i { width: 66px; height: 66px; }
+html:not(.panel) #idle .am-i svg { width: 30px; height: 30px; }
+html:not(.panel) #idle .am-h small { font-size: 28px; }
+html:not(.panel) #idle .am-v b, html:not(.panel) #idle .am-v span { font-size: 24px; line-height: 30px; }
+html:not(.panel) #idle .am-v b { color: rgba(243, 241, 236, .82); }
+html:not(.panel) #idle .am-v span { color: rgba(243, 241, 236, .6); }
+html:not(.panel) #idle .am-t.am-trash { padding-right: 168px; }
+html:not(.panel) #idle .am-t.am-trash .am-i svg { width: 44px; height: 52px; }
+html:not(.panel) #idle .am-btn { font-size: 22px; padding: 12px 20px; }
+html:not(.panel) #idle .am-bar { left: 98px; height: 5px; bottom: 10px; }
+html:not(.panel) #idle .am-r { width: min(540px, 45vw); }
+html:not(.panel) #idle .am-grid4 { gap: 16px; }
+html:not(.panel) #idle .am-q { padding: 22px; border-radius: 32px; }
+html:not(.panel) #idle .am-qi { width: 56px; height: 56px; }
+html:not(.panel) #idle .am-qi svg { width: 28px; height: 28px; }
+html:not(.panel) #idle .am-qt { gap: 4px; }
+html:not(.panel) #idle .am-qt small { font-size: 24px; color: rgba(243, 241, 236, .75); }
+html:not(.panel) #idle .am-qt b { font-size: 38px; line-height: 1.1; }
+html:not(.panel) #idle .am-qt span { font-size: 22px; color: rgba(243, 241, 236, .7); -webkit-line-clamp: 1; }
+html:not(.panel) #idle .am-qbar { left: 22px; right: 22px; bottom: 16px; height: 8px; }
+html:not(.panel) #idle .am-q:has(.am-qbar) { padding-bottom: 36px; }
+html:not(.panel) #idle .am-qm .am-qa { width: 116px; height: 116px; border-radius: 22px; }
+html:not(.panel) #idle .am-qm .am-qt small { display: none; }
+html:not(.panel) #idle .am-qm .am-qt b { font-size: 28px; }
+html:not(.panel) #idle .am-qm .am-qt span { font-size: 22px; }
+html:not(.panel) #idle .am-qe { gap: 12px; padding: 20px 20px 18px; }
+html:not(.panel) #idle .am-qe .am-qi { width: 44px; height: 44px; }
+html:not(.panel) #idle .am-qe .am-qi svg { width: 22px; height: 22px; }
+html:not(.panel) #idle .am-qe-h small { font-size: 24px; color: rgba(243, 241, 236, .75); }
+html:not(.panel) #idle .am-qe-h em { font-size: 22px; padding: 4px 12px; }
+html:not(.panel) #idle .am-qe-v span { font-size: 22px; gap: 8px; color: rgba(243, 241, 236, .7); }
+html:not(.panel) #idle .am-qe-v span i { width: 10px; height: 10px; }
+html:not(.panel) #idle .am-qe-v b { font-size: 40px; }
+html:not(.panel) #idle .am-qe-v b small { font-size: 22px; }
+html:not(.panel) #idle .am-qe-f { display: none; }
+/* Wandpanel: dieselben Regeln, auf 480 px umgerechnet (22 px ≈ 4,6vmin) */
+html.panel #idle .am-wx small { font-size: 4.6vmin; }
+html.panel #idle .am-date { font-size: 5vmin; }
+html.panel #idle .am-h small { font-size: 5.4vmin; }
+html.panel #idle .am-v b, html.panel #idle .am-v span { font-size: 4.6vmin; line-height: 1.25; }
+html.panel #idle .am-btn { font-size: 4.6vmin; }
+html.panel #idle .pc-tx small { font-size: 4.6vmin; }
+html.panel #idle .am-season { font-size: 4.6vmin; }
+html.panel #idle .am-wx b { font-size: 7vmin; }
+/* Energie-Kachel: Werte untereinander statt nebeneinander, damit nichts überläuft */
+html:not(.panel) #idle .am-qe-v { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+html:not(.panel) #idle .am-qe-v div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+html:not(.panel) #idle .am-qe-v b { font-size: 34px; }
+html:not(.panel) #idle .am-qe-v b small { font-size: 22px; }
+html:not(.panel) #idle .am-q:not(.am-qe):not(.am-qm) .am-qt b { font-size: 32px; }
 </style>
 <script>document.documentElement.lang = "de"; try { var t = localStorage.getItem('theme') || 'nacht', au = localStorage.getItem('themeAuto') === '1', n = new Date(), h = n.getHours() + n.getMinutes() / 60; document.documentElement.dataset.theme = (au && t !== 'nacht' && (h >= 20.5 || h < 6.5)) ? 'nacht' : t; } catch (e) { document.documentElement.dataset.theme = 'nacht'; }</script>
 
@@ -7662,7 +7724,7 @@ html.panel .alarm button { font-size: 17px; padding: 12px 24px; min-height: 48px
       : t.exported ? `<span><b>${kwh(t.exported)} kWh</b> eingespeist</span>` : `<span>${pvOn ? 'Sonne liefert' : 'kein Sonnenertrag'}</span>`;
     const val = (label, wh) => `<div><span><i></i>${label}</span><b>${kwh(wh)}<small>kWh</small></b></div>`;
     return `<div class="am-q am-qe"><div class="am-qe-h"><span class="am-qi" style="--tc:${AM_C.pv}">${svg('pv', 2)}</span><small>Heute</small>${chip}</div>`
-      + `<div class="am-qe-v">${val('Erzeugt', t.production)}${t.consumption != null ? val('Verbraucht', t.consumption) : ''}</div>`
+      + `<div class="am-qe-v">${val('Sonne', t.production)}${t.consumption != null ? val('Haus', t.consumption) : ''}</div>`
       + `<div class="am-qe-c">${chart}</div><div class="am-qe-f">${share}${t.imported != null ? `<span>Netz <b>${kwh(t.imported)} kWh</b></span>` : ''}</div></div>`;
   }
   function ambientTiles(now = new Date()) {

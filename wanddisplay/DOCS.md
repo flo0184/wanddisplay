@@ -169,3 +169,6 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
   Ist eine dieser HA-Entitäten im Alarmzustand, zeigen Wand-iPad und Wandpanel eine rote Vollbild-Meldung (über dem Ruhebildschirm),
   mit Warnton nach der ersten Berührung; „Für 10 Minuten ausblenden“. Handys bekommen stattdessen die Push-Nachricht aus HA.
   Setzen über `POST /api/settings` mit `{ "alarms": [...] }`.
+- **Ruhebildschirm groß & klar** (ab 1.27.0): gleiche Aufteilung wie bisher, aber keine Schrift unter 22 px (Panel ≈ 4,6vmin).
+  Wetter, Datum, Hinweis-Pillen, Musik, Energie („Sonne“/„Haus“ untereinander) und Geräte-Kacheln deutlich größer,
+  kleine Nebentexte (Sender-Etikett, Energie-Fußzeile) entfallen, kräftigere Fortschrittsbalken. Backofen/Geschirrspüler nur am Wand-iPad.
