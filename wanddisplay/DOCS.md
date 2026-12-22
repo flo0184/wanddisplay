@@ -177,3 +177,4 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
   und ‹ › zum Blättern. Ruhebildschirm am Panel: Datum, Uhr, Raum- und Außentemperatur, laufende Musik.
 - 1.28.1: Reiter am Wandpanel in der Reihenfolge Licht, Musik, Beschattung, Geräte („Rollos“ heißt jetzt „Beschattung“).
 - 1.28.2: Ruhebildschirm am Wand-iPad dezenter – leichtere Schrift, etwas kleiner (Nebentexte 17–22 px), schmalere Balken.
+- 1.28.3: **Wichtelstreich** – ab `settings.wichtel.ab` erscheint im Ruhebildschirm von Wand-iPad und Panel ein kleiner Wichtel (wechselt alle 10 min Versteck und Zettel) und leiser Schneefall; nachts im Schwarzmodus aus. Ein/aus über `POST /api/settings` mit `{ "wichtel": { "ab": "<Zeitpunkt>" } }` bzw. `{ "wichtel": null }`. Vorschau: `?demo&ruhe&wichtel`.

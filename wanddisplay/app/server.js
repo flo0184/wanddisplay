@@ -110,6 +110,7 @@ try {
   settings.favorites = cleanFavs(f.favorites);
   settings.devices = cleanDevices(f.devices);
   settings.alarms = cleanAlarms(f.alarms);
+  settings.wichtel = cleanWichtel(f.wichtel);
   settings.quick = Array.isArray(f.quick) ? cleanFavs(f.quick) : null;
   settings.quickMerged = Boolean(f.quickMerged);
 } catch { /* noch keine Einstellungen */ }
@@ -158,6 +159,13 @@ function cleanAlarms(list) {
       title: String(a.title || 'Alarm').trim().slice(0, 80), text: String(a.text || '').trim().slice(0, 200) });
   }
   return out;
+}
+// Wichtelstreich (ab 1.28.3): { ab: Zeitpunkt } – ab dann zeigen Wand-iPad und Panel im Ruhebildschirm einen Wichtel
+// und Schneefall. Ein- und ausschalten über POST /api/settings { wichtel: { ab } } bzw. { wichtel: null }.
+function cleanWichtel(v) {
+  if (!v || typeof v !== 'object') return null;
+  const t = Date.parse(v.ab);
+  return Number.isFinite(t) ? { ab: new Date(t).toISOString() } : null;
 }
 function activeAlarms() {
   if (!ha || !settings.alarms || !settings.alarms.length) return [];
@@ -236,7 +244,7 @@ function settingsView() {
   for (const k of Object.keys(SEASON_DEFAULTS)) {
     out[k] = { ...settings.seasonal[k], active: seasonActive(k), available: k === 'pool' ? Boolean(pool) : mowerSeen };
   }
-  return { seasonal: out, lightGroups: settings.lightGroups, favorites: settings.favorites, devices: settings.devices || {}, alarms: settings.alarms || [] };
+  return { seasonal: out, lightGroups: settings.lightGroups, favorites: settings.favorites, devices: settings.devices || {}, alarms: settings.alarms || [], wichtel: settings.wichtel || null };
 }
 function saveSettings(body) {
   const sea = (body && body.seasonal) || {};
@@ -245,6 +253,7 @@ function saveSettings(body) {
   if (body && Array.isArray(body.favorites)) settings.favorites = cleanFavs(body.favorites);
   if (body && body.devices && typeof body.devices === 'object') settings.devices = cleanDevices(body.devices);
   if (body && Array.isArray(body.alarms)) settings.alarms = cleanAlarms(body.alarms);
+  if (body && 'wichtel' in body) settings.wichtel = cleanWichtel(body.wichtel);
   fs.writeFileSync(SETTINGS_PATH, JSON.stringify(settings, null, 2) + '\n');
   cache.at = 0;
   return settingsView();
@@ -883,7 +892,7 @@ async function loadDevices(force = false) {
   if (bellIds.size) for (const r of rooms) r.devices = r.devices.filter((d) => !bellIds.has(d.id));
   applyDeviceList(rooms);
   for (let i = rooms.length - 1; i >= 0; i--) if (!rooms[i].devices.length) rooms.splice(i, 1);
-  const data = { title: config.title, updatedAt: new Date().toISOString(), rooms, lightGroups: settings.lightGroups, favorites: settings.favorites, panelZones: panelZones(), alarms: activeAlarms(),
+  const data = { title: config.title, updatedAt: new Date().toISOString(), rooms, lightGroups: settings.lightGroups, favorites: settings.favorites, panelZones: panelZones(), alarms: activeAlarms(), wichtel: settings.wichtel || null,
     moods: ha ? ha.moods() : { list: [], anyOn: false }, energy: solar ? solar.snapshot() : null, weather: weather ? weather.snapshot() : null, shopping: bring ? bring.snapshot() : null,
     sources: { homebridge: useHb ? (hbProblem ? 'error' : 'ok') : 'off', homeassistant: ha ? (ha.status().error ? 'error' : ha.status().live ? 'live' : 'ok') : 'off' },
     problems: [hbProblem && `Homebridge: ${hbProblem}`, ha && ha.status().error && `Home Assistant: ${ha.status().error}`].filter(Boolean) };
