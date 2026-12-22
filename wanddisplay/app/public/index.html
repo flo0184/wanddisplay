@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-22-wichtel">
+<meta name="dashboard-version" content="2026-12-22-panel-ruhe">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2809,6 +2809,8 @@ html.panel #idle .wi-note { max-width: 68vmin; padding: 1.8vmin 3vmin 1.4vmin; f
 html.panel #idle .wi-r .wi-note { left: 4vmin; right: auto; top: 58%; bottom: auto; }
 html.panel #idle .wi-b2 .wi-note { left: 4vmin; right: auto; top: 58%; bottom: auto; transform: rotate(-2deg); }
 html.panel #idle .wi-steps { display: none; }
+html.panel .pn-sleep { flex: none; width: 11vmin; height: 11vmin; border-radius: 50%; border: 0; padding: 0; display: grid; place-items: center; background: var(--hm-card-hi); color: var(--hm-muted); }
+html.panel .pn-sleep svg { width: 5.6vmin; height: 5.6vmin; }
 </style>
 <script>document.documentElement.lang = "de"; try { var t = localStorage.getItem('theme') || 'nacht', au = localStorage.getItem('themeAuto') === '1', n = new Date(), h = n.getHours() + n.getMinutes() / 60; document.documentElement.dataset.theme = (au && t !== 'nacht' && (h >= 20.5 || h < 6.5)) ? 'nacht' : t; } catch (e) { document.documentElement.dataset.theme = 'nacht'; }</script>
 
@@ -5890,7 +5892,7 @@ html.panel #idle .wi-steps { display: none; }
   }
   let pnCv = 0; // Rollos: welcher Behang gerade gezeigt wird
   function pnHead(P, right = '') {
-    return `<div class="pn-ph"><button class="pn-zone" type="button" data-pn-zone aria-label="${esc(P.z.name)} – antippen zum Wechseln"><b>${esc(P.z.name)}${svg('chevdown', 2.4)}</b></button><span class="pn-ph-r">${right}</span></div>`;
+    return `<div class="pn-ph"><button class="pn-zone" type="button" data-pn-zone aria-label="${esc(P.z.name)} – antippen zum Wechseln"><b>${esc(P.z.name)}${svg('chevdown', 2.4)}</b></button><span class="pn-ph-r">${right}<button type="button" id="rail-sleep" class="pn-sleep" aria-label="Ruhebildschirm" title="Ruhebildschirm">${svg('moon', 2.2)}</button></span></div>`;
   }
   function renderPanel() {
     if (!data.rooms.length) return '<p class="empty">Keine Räume gefunden.</p>';
