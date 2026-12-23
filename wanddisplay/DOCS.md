@@ -179,3 +179,4 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
 - 1.28.2: Ruhebildschirm am Wand-iPad dezenter – leichtere Schrift, etwas kleiner (Nebentexte 17–22 px), schmalere Balken.
 - 1.28.3: **Wichtelstreich** – ab `settings.wichtel.ab` erscheint im Ruhebildschirm von Wand-iPad und Panel ein kleiner Wichtel (wechselt alle 10 min Versteck und Zettel) und leiser Schneefall; nachts im Schwarzmodus aus. Ein/aus über `POST /api/settings` mit `{ "wichtel": { "ab": "<Zeitpunkt>" } }` bzw. `{ "wichtel": null }`. Vorschau: `?demo&ruhe&wichtel`.
 - 1.28.4: Wandpanel – Mond-Knopf rechts neben dem Bereichsnamen schaltet sofort auf den Ruhebildschirm.
+- 1.28.5: Wandpanel-Bedienung zurück auf die Kachel-Startseite von 1.27 (Reiter-Version von 1.28.0 entfernt); Mond-Knopf für den Ruhebildschirm im Kopf, Luftfeuchte dafür aus der Kopfzeile. Panel-Ruhebildschirm (Datum, Uhr, Temperaturen, Musik) bleibt.
