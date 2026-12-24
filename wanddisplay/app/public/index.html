@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-23-panel-zurueck">
+<meta name="dashboard-version" content="2026-12-24-panel-ruhe-a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2767,6 +2767,83 @@ html.panel #idle .wi-note { max-width: 68vmin; padding: 1.8vmin 3vmin 1.4vmin; f
 html.panel #idle .wi-r .wi-note { left: 4vmin; right: auto; top: 58%; bottom: auto; }
 html.panel #idle .wi-b2 .wi-note { left: 4vmin; right: auto; top: 58%; bottom: auto; transform: rotate(-2deg); }
 html.panel #idle .wi-steps { display: none; }
+
+/* Panel-Ruhebildschirm – Entwurf A „Ruhig & zentriert“ */
+html.panel.pidle-a #idle .am { padding: 7vmin 6vmin 6vmin; }
+html.panel.pidle-a #idle .am-l { align-items: center; text-align: center; }
+html.panel.pidle-a #idle .am-time { align-items: center; }
+html.panel.pidle-a #idle .am-date { margin: 0 0 1.4vmin; font-size: 4.2vmin; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: rgba(243, 241, 236, .55); }
+html.panel.pidle-a #idle .am-time time { font-size: 21vmin; font-weight: 200; letter-spacing: -.02em; color: rgba(243, 241, 236, .92); }
+html.panel.pidle-a #idle .am-list { margin-top: 1vmin; align-items: center; width: 100%; }
+html.panel.pidle-a #idle .am-grid { align-items: center; width: 100%; }
+html.panel.pidle-a #idle .pc-temps { justify-content: center; gap: 0; color: rgba(243, 241, 236, .65); }
+html.panel.pidle-a #idle .pc-temps span { gap: 1.4vmin; }
+html.panel.pidle-a #idle .pc-temps b { font-size: 5.6vmin; font-weight: 300; color: rgba(243, 241, 236, .8); }
+html.panel.pidle-a #idle .pc-in svg, html.panel.pidle-a #idle .pc-out svg { width: 4.6vmin; height: 4.6vmin; }
+html.panel.pidle-a #idle .pc-in { color: rgba(243, 241, 236, .55); }
+html.panel.pidle-a #idle .pc-out::before { content: ""; width: 1px; height: 5vmin; margin: 0 4vmin; background: rgba(243, 241, 236, .25); }
+html.panel.pidle-a #idle .pc-out small { font-size: 4vmin; color: rgba(243, 241, 236, .5); }
+html.panel.pidle-a #idle .pc-music { margin-top: auto; justify-content: center; background: none; border: 0; padding: 0; gap: 2.6vmin; max-width: 86%; }
+html.panel.pidle-a #idle .pc-music .pc-art { width: 11vmin; height: 11vmin; border-radius: 2.4vmin; }
+html.panel.pidle-a #idle .pc-music .pc-tx { text-align: left; }
+html.panel.pidle-a #idle .pc-music .pc-tx b { font-size: 4.4vmin; font-weight: 500; }
+html.panel.pidle-a #idle .pc-music .pc-tx small { font-size: 3.8vmin; color: rgba(243, 241, 236, .5); }
+/* Panel-Ruhebildschirm – Entwurf B „Editorial mit Musik-Karte“ */
+html.panel.pidle-b #idle .am { padding: 6vmin 6vmin 5vmin; }
+html.panel.pidle-b #idle .am-date { margin: 0 0 .6vmin; font-size: 4.6vmin; font-weight: 400; color: rgba(243, 241, 236, .62); }
+html.panel.pidle-b #idle .am-time time { font-size: 23vmin; font-weight: 300; letter-spacing: -.03em; color: rgba(243, 241, 236, .94); line-height: 1; }
+html.panel.pidle-b #idle .am-list { margin-top: 2.4vmin; }
+html.panel.pidle-b #idle .pc-temps { gap: 0; }
+html.panel.pidle-b #idle .pc-in { color: rgba(243, 241, 236, .6); gap: 1.4vmin; }
+html.panel.pidle-b #idle .pc-in b { font-size: 5.4vmin; font-weight: 400; color: rgba(243, 241, 236, .82); }
+html.panel.pidle-b #idle .pc-in svg { width: 4.6vmin; height: 4.6vmin; }
+html.panel.pidle-b #idle .pc-in::after { content: "innen"; font-size: 4vmin; color: rgba(243, 241, 236, .45); margin-left: .4vmin; }
+html.panel.pidle-b #idle .am-l, html.panel.pidle-b #idle .am-list, html.panel.pidle-b #idle .am-grid, html.panel.pidle-b #idle .pc-temps { position: static; }
+html.panel.pidle-b #idle .am { position: absolute; inset: 0; }
+html.panel.pidle-b #idle .pc-out { position: absolute; top: 5.6vmin; right: 6vmin; gap: 1.4vmin; color: rgba(243, 241, 236, .7); }
+html.panel.pidle-b #idle .pc-out svg { width: 5.4vmin; height: 5.4vmin; }
+html.panel.pidle-b #idle .pc-out b { font-size: 5vmin; font-weight: 400; color: rgba(243, 241, 236, .82); }
+html.panel.pidle-b #idle .pc-out small { font-size: 4vmin; color: rgba(243, 241, 236, .45); }
+html.panel.pidle-b #idle .pc-music { margin-top: auto; padding: 2.6vmin; gap: 3.4vmin; border-radius: 4.4vmin; background: rgba(255, 255, 255, .055); border: 1px solid rgba(255, 255, 255, .07); }
+html.panel.pidle-b #idle .pc-music .pc-art { width: 15vmin; height: 15vmin; border-radius: 3vmin; }
+html.panel.pidle-b #idle .pc-music .pc-tx b { font-size: 4.8vmin; font-weight: 600; }
+html.panel.pidle-b #idle .pc-music .pc-tx small { font-size: 4vmin; color: rgba(243, 241, 236, .55); }
+
+/* Panel: Senderwahl (1.28.6) */
+html.panel .pn-sender { display: flex; align-items: center; gap: 3vmin; width: 100%; min-height: 12vmin; padding: 0 4vmin; border: 0; border-radius: 4vmin; background: var(--hm-card-hi); color: inherit; font: inherit; font-size: 4.6vmin; font-weight: 550; text-align: left; }
+html.panel .pn-sender span { flex: 1; }
+html.panel .pn-sender svg { width: 5.4vmin; height: 5.4vmin; flex: none; }
+html.panel .pn-radio-on { margin: 0 0 2.4vmin; font-size: 4.2vmin; color: var(--hm-muted); }
+html.panel .pn-radio-on b { color: var(--hm-text, inherit); }
+html.panel .pn-logo { position: relative; overflow: hidden; }
+html.panel .pn-logo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: rgba(250, 248, 244, .92); padding: 12%; box-sizing: border-box; border-radius: inherit; }
+html.panel.pidle-b #idle .am-date { font-size: 4.2vmin; }
+html.panel .pn-music { gap: 2.2vmin; }
+html.panel .pn-music .pn-art { width: 24vmin; height: 24vmin; }
+html.panel .pn-music .pn-ctl button { width: 15vmin; height: 15vmin; }
+html.panel .pn-music .pn-ctl .pn-play { width: 19vmin; height: 19vmin; }
+html.panel .pn-music .pn-vol { padding: 1.2vmin; }
+html.panel .pn-music .pn-vol button { height: 11vmin; }
+html.panel .pn-sender { min-height: 11vmin; }
+
+/* Panel-Ruhebildschirm final (1.28.6): Entwurf A, Schrift Manrope, Farbe der Wandfarbe „Poesie der Stille“ (#CAC6C3), Uhr kräftig und etwas tiefer, Musik als Karte */
+@font-face { font-family: "Manrope"; src: url("/fonts/manrope-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Manrope"; src: url("/fonts/manrope-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Manrope"; src: url("/fonts/manrope-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Manrope"; src: url("/fonts/manrope-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+html.panel.pidle-a #idle { --pds: #cac6c3; --pds-2: rgba(202, 198, 195, .62); }
+html.panel.pidle-a #idle, html.panel.pidle-a #idle * { font-family: "Manrope", system-ui, sans-serif; }
+html.panel.pidle-a #idle .am { padding: 12vmin 6vmin 5vmin; }
+html.panel.pidle-a #idle .am-date { font-weight: 600; color: var(--pds); }
+html.panel.pidle-a #idle .am-time time { font-weight: 500; color: var(--pds); }
+html.panel.pidle-a #idle .pc-temps b { font-weight: 600; color: var(--pds); }
+html.panel.pidle-a #idle .pc-temps, html.panel.pidle-a #idle .pc-in, html.panel.pidle-a #idle .pc-out small { color: var(--pds-2); font-weight: 500; }
+html.panel.pidle-a #idle .pc-out::before { background: rgba(202, 198, 195, .3); }
+html.panel.pidle-a #idle .pc-music { margin-top: auto; justify-content: flex-start; width: 100%; max-width: none; box-sizing: border-box; padding: 2.6vmin; gap: 3.4vmin; border-radius: 4.4vmin; background: rgba(255, 255, 255, .055); border: 1px solid rgba(255, 255, 255, .07); }
+html.panel.pidle-a #idle .pc-music .pc-art { width: 15vmin; height: 15vmin; border-radius: 3vmin; }
+html.panel.pidle-a #idle .pc-music .pc-tx b { font-size: 4.8vmin; font-weight: 700; color: var(--pds); }
+html.panel.pidle-a #idle .pc-music .pc-tx small { font-size: 4vmin; font-weight: 500; color: var(--pds-2); }
+html.panel.pidle-a #idle .wi-note { font-family: "Noteworthy", "Chalkboard SE", "Comic Neue", "Comic Sans MS", cursive; }
 </style>
 <script>document.documentElement.lang = "de"; try { var t = localStorage.getItem('theme') || 'nacht', au = localStorage.getItem('themeAuto') === '1', n = new Date(), h = n.getHours() + n.getMinutes() / 60; document.documentElement.dataset.theme = (au && t !== 'nacht' && (h >= 20.5 || h < 6.5)) ? 'nacht' : t; } catch (e) { document.documentElement.dataset.theme = 'nacht'; }</script>
 
@@ -2939,6 +3016,7 @@ html.panel #idle .wi-steps { display: none; }
   })();
   // Wandpanel (z. B. Sonoff NSPanel Pro Gen2, 480 × 480): ?ansicht=panel&raum=Wohnzimmer,Esszimmer&titel=Wohnbereich – nur dieser Bereich, ohne Leisten
   const PANEL = ANSICHT === 'panel';
+  { const v = new URLSearchParams(location.search).get('pidle') || 'a'; if (PANEL) document.documentElement.classList.add(`pidle-${v}`); } // Panel-Ruhebildschirm: Entwurf A (ab 1.28.6)
   (() => {
     const sp = new URLSearchParams(location.search);
     try {
@@ -5795,7 +5873,7 @@ html.panel #idle .wi-steps { display: none; }
     const h = hs.length ? Math.round(hs.reduce((a, x) => a + x.value, 0) / hs.length) : null;
     return { t, h };
   }
-  const PN_TITLES = { licht: 'Licht', stimmung: 'Stimmung', musik: 'Musik', beschattung: 'Beschattung', geraete: 'Geräte' };
+  const PN_TITLES = { licht: 'Licht', stimmung: 'Stimmung', musik: 'Musik', 'musik:sender': 'Sender', beschattung: 'Beschattung', geraete: 'Geräte' };
   function renderPanelFrame() {
     hmApplyScheme();
     $('tabbar').hidden = true; $('hm-pill').hidden = true; $('rail').innerHTML = '';
@@ -5805,7 +5883,7 @@ html.panel #idle .wi-steps { display: none; }
       const title = sub ? (dev ? (panelZone().rename || ((x) => x.name))(dev) : 'Licht') : PN_TITLES[pnPage] || '';
       const P = pnPage === 'licht' ? panelParts() : null, litN = P ? P.lightList.filter((d) => d.on).length : 0;
       const act = pnPage === 'licht' ? `<button class="pn-off" type="button" data-pn-off aria-label="Alle Lichter aus" ${litN ? '' : 'disabled'}>${svg('power', 2.2)}</button>` : '';
-      $('hm-head').innerHTML = `<button class="pn-back" type="button" data-pn-back="${sub ? 'licht' : 'home'}" aria-label="Zurück">${svg('left', 2.6)}</button>
+      $('hm-head').innerHTML = `<button class="pn-back" type="button" data-pn-back="${sub ? 'licht' : pnPage.startsWith('musik:') ? 'musik' : 'home'}" aria-label="Zurück">${svg('left', 2.6)}</button>
         <h2 class="pn-title">${esc(title)}</h2>${act}<button class="pn-off pn-moon" type="button" id="rail-sleep" aria-label="Ruhebildschirm" title="Ruhebildschirm">${svg('moon', 2.2)}</button><div class="pn-clock sm"><b id="hm-clock">${clockFmt.format(new Date())}</b><small id="hm-date" hidden></small></div>`;
       return;
     }
@@ -5852,6 +5930,7 @@ html.panel #idle .wi-steps { display: none; }
     if (pnPage.startsWith('licht:')) return panelLightPage(P, pnPage.slice(6));
     if (pnPage === 'licht') return panelLightsPage(P);
     if (pnPage === 'stimmung' && P.moods.length) return panelMoodPage(P);
+    if (pnPage === 'musik:sender' && P.spk.length) return panelRadioPage(P);
     if (pnPage === 'musik' && P.spk.length) return panelMusicPage(P);
     if (pnPage === 'beschattung' && P.covers.length) return panelCoverPage(P);
     if (pnPage === 'geraete') return panelDevicePage(P);
@@ -5925,7 +6004,38 @@ html.panel #idle .wi-steps { display: none; }
         <button type="button" class="pn-play" data-play="${id}" aria-label="${m.playing ? 'Pause' : 'Abspielen'}" ${m.play ? '' : 'disabled'}>${svg(m.playing ? 'pausefill' : 'play')}</button>
         <button type="button" data-hm-mc="next" data-id="${id}" aria-label="Weiter" ${can.next ? '' : 'disabled'}>${svg('next', 2)}</button></div>
       ${m.volumeType ? `<div class="pn-vol"><button type="button" data-vol="${id}" data-step="-5" aria-label="Leiser">${svg('minus', 2.4)}</button><span>${svg(m.muted ? 'mute' : 'vol', 2)}${m.volume != null ? `${Math.round(m.volume)} %` : ''}</span><button type="button" data-vol="${id}" data-step="5" aria-label="Lauter">${svg('plus', 2.4)}</button></div>` : ''}
+      <button type="button" class="pn-sender" data-pn-page="musik:sender">${svg('media', 2)}<span>Anderen Sender wählen</span>${svg('right', 2.4)}</button>
     </div>`;
+  }
+  // Senderwahl am Panel (ab 1.28.6): beliebte Sender aus dem Radioverzeichnis (wie am Wand-iPad), spielt auf dem gewählten Lautsprecher
+  let pnRadio = null, pnRadioAt = 0, pnRadioBusy = false;
+  function panelRadioPage(P) {
+    if ((!pnRadio || Date.now() - pnRadioAt > 3600000) && !pnRadioBusy) {
+      pnRadioBusy = true;
+      mediaGet('/api/media/radio?q=').then((r) => { pnRadio = r.stations || []; pnRadioAt = Date.now(); })
+        .catch(() => { if (!pnRadio) pnRadio = []; })
+        .finally(() => { pnRadioBusy = false; if (pnPage === 'musik:sender') render(); });
+    }
+    if (!pnRadio) return '<p class="empty">Sender werden geladen …</p>';
+    if (!pnRadio.length) return '<p class="empty">Das Radioverzeichnis ist gerade nicht erreichbar.</p>';
+    const m = P.np;
+    return `<p class="pn-radio-on">Spielt auf <b>${esc(m.name)}</b></p><div class="pn-stack">${pnRadio.slice(0, 24).map((r, i) => `<div class="pn-row"><button type="button" class="pn-row-main" data-pn-radio="${i}">
+      <span class="pn-ri pn-logo">${svg('media', 2)}${r.favicon ? `<img src="${esc(r.favicon)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>
+      <span class="pn-rt"><b>${esc(r.name)}</b></span></button></div>`).join('')}</div>`;
+  }
+  async function pnPlayRadio(i) {
+    const r = pnRadio && pnRadio[i], m = panelParts().np;
+    if (!r || !m) return;
+    try {
+      if (!DEMO) {
+        const res = await fetch('/api/media/play', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ entity: String(m.id).replace(/^ha:/, ''), radio: { id: r.id, url: r.url, name: r.name } }) });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.error || `Status ${res.status}`);
+      }
+      toast(`${r.name} – spielt auf ${m.name}`);
+      pnPage = 'musik'; render(); $('main').scrollTop = 0;
+      setTimeout(() => refresh(true), 1500);
+    } catch (err) { toast(`Abspielen nicht möglich: ${err.message}`); }
   }
   function panelCoverPage(P) {
     return `<div class="pn-stack">${P.covers.map((d) => `<div class="pn-cover${d.moving ? ' moving' : ''}"><span class="pn-rt"><b>${esc(d.name)}</b><small>${esc(coverText(d))}</small></span>${coverBtns(d)}</div>`).join('')}</div>`;
@@ -6012,6 +6122,8 @@ html.panel #idle .wi-steps { display: none; }
       if (bk) { pnPage = bk.dataset.pnBack || 'home'; render(); $('main').scrollTop = 0; return; }
       const lv = e.target.closest('[data-pn-level]');
       if (lv) { hmSetLevel(`dev:${lv.dataset.id}`, Number(lv.dataset.pnLevel)); return; }
+      const rd = e.target.closest('[data-pn-radio]');
+      if (rd) { pnPlayRadio(Number(rd.dataset.pnRadio)); return; }
       const sp = e.target.closest('[data-pn-spk]');
       if (sp) { hmPick = { id: sp.dataset.pnSpk, until: Date.now() + 10 * 60000 }; render(); return; }
       if (e.target.closest('[data-pn-off]')) { panelAllOff(); return; }

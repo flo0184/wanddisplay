@@ -1013,6 +1013,8 @@ const STATIC = {
   '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png'],
   // Produktbilder für Homera (Herd, Geschirrspüler, Lautsprecher)
   ...Object.fromEntries(['oven', 'dishwasher', 'symfonisk', 'sonos-beam'].map((n) => [`/img/${n}.webp`, [`img/${n}.webp`, 'image/webp']])),
+  // Schrift Manrope (SIL Open Font License) für den Ruhebildschirm am Wandpanel
+  ...Object.fromEntries([400, 500, 600, 700].map((w) => [`/fonts/manrope-${w}.woff2`, [`fonts/manrope-${w}.woff2`, 'font/woff2']])),
 };
 
 let pageCache = { mtime: 0, html: null, gz: null, etag: '' };
