@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-24-logo-rund">
+<meta name="dashboard-version" content="2026-12-24-stimmung-normal">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2463,6 +2463,9 @@ html.homera:not(.phone) .hm-ov-l { display: grid; gap: 12px; align-content: star
 html.homera:not(.phone) .hm-ov-hero .hm-card { grid-column: auto; grid-row: auto; }
 html.homera:not(.phone) .hm-ov-l .hm-mood { padding: 8px; gap: 8px; }
 html.homera:not(.phone) .hm-ov-l .hm-moods { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 8px; }
+html.homera:not(.phone) .hm-ov-l .hm-moods.many { gap: 6px; } /* 6 Stimmungen (ab 1.28.11): Symbol über dem Namen, damit „Gemütlich“ ganz lesbar bleibt */
+html.homera:not(.phone) .hm-ov-l .hm-moods.many .hm-mood-b { flex-direction: column; gap: 2px; padding: 3px 2px; font-size: 13px; line-height: 1.1; }
+html.homera:not(.phone) .hm-ov-l .hm-moods.many .hm-mood-b svg { width: 15px; height: 15px; }
 html.homera:not(.phone) .hm-ov-l .hm-mood-b { min-height: 52px; border-radius: 999px; font-size: 13.5px; padding: 0 4px; gap: 5px; }
 html.homera:not(.phone) .hm-ov-l .hm-moff { width: 52px; border-radius: 999px; }
 html.homera:not(.phone) .hm-ov-l .hm-np { height: 200px; }
@@ -3493,7 +3496,7 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
       title: 'Zuhause',
       wichtel: new URLSearchParams(location.search).has('wichtel') ? { ab: '2026-01-01T00:00:00Z' } : null,
       alarms: new URLSearchParams(location.search).has('alarm') ? [{ entity: 'switch.demo_pegel', title: 'Wasser im Pool-Drainageschacht', text: 'Der Pegelsensor hat ausgelöst. Bitte Schacht und Drainagepumpe prüfen.', since: new Date(Date.now() - 4 * 60000).toISOString() }] : [],
-      moods: { anyOn: true, list: [['hell', 'Hell'], ['essen', 'Essen'], ['kochen', 'Kochen'], ['gemutlich', 'Gemütlich'], ['film', 'Film']].map(([k, name]) => ({ id: `demo-mood-${k}`, name, lamps: [], ...(k === 'gemutlich' ? { active: true } : {}) })) },
+      moods: { anyOn: true, list: [['hell', 'Hell'], ['normal', 'Normal'], ['essen', 'Essen'], ['kochen', 'Kochen'], ['gemutlich', 'Gemütlich'], ['film', 'Film']].map(([k, name]) => ({ id: `demo-mood-${k}`, name, lamps: [], ...(k === 'gemutlich' ? { active: true } : {}) })) },
       rooms: [
         { name: 'Wohnzimmer', devices: [
           L('Deckenlicht', { on: true, brightness: 70, colorTemperature: 370, ...CT }),
@@ -4877,7 +4880,7 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
   // Lichtstimmungen (Szenen aus Home Assistant) statt der großen Helligkeitskachel
   const moodList = () => (data && data.moods && data.moods.list) || [];
   let moodPick = null; // { id, until } – gerade angetippt, bis Home Assistant es bestätigt
-  const MOOD_ICON = (n) => (/hell|alltag/i.test(n) ? 'sun' : /koch/i.test(n) ? 'pot' : /essen|dinner/i.test(n) ? 'dine' : /gem(ü|u)tlich|abend|couch/i.test(n) ? 'sofa' : /film|kino|tv/i.test(n) ? 'film' : /nacht/i.test(n) ? 'moon' : 'sparkle');
+  const MOOD_ICON = (n) => (/hell|alltag/i.test(n) ? 'sun' : /normal/i.test(n) ? 'light' : /koch/i.test(n) ? 'pot' : /essen|dinner/i.test(n) ? 'dine' : /gem(ü|u)tlich|abend|couch/i.test(n) ? 'sofa' : /film|kino|tv/i.test(n) ? 'film' : /nacht/i.test(n) ? 'moon' : 'sparkle');
   function moodActiveId() {
     const picked = moodPick && Date.now() < moodPick.until ? moodPick.id : null;
     return picked || (moodList().find((m) => m.active) || {}).id;
@@ -4903,7 +4906,7 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
     const anyOn = Boolean(data.moods.anyOn), activeId = moodActiveId();
     // flache Leiste (eine Kartenreihe hoch) direkt neben der Lichtkarte
     return `<div class="hm-card hm-mood w2" role="group" aria-label="Stimmung">
-      <div class="hm-moods" style="--n:${list.length};--cols:${list.length > 4 ? 3 : 4}">${list.map((m) => `<button class="hm-mood-b" type="button" data-mood="${esc(m.id)}" aria-pressed="${m.id === activeId}"${m.fault ? ' disabled' : ''}>${svg(MOOD_ICON(m.name), 1.9)}<span>${esc(m.name)}</span></button>`).join('')}</div>
+      <div class="hm-moods${list.length > 5 ? ' many' : ''}" style="--n:${list.length};--cols:${list.length > 4 ? 3 : 4}">${list.map((m) => `<button class="hm-mood-b" type="button" data-mood="${esc(m.id)}" aria-pressed="${m.id === activeId}"${m.fault ? ' disabled' : ''}>${svg(MOOD_ICON(m.name), 1.9)}<span>${esc(m.name)}</span></button>`).join('')}</div>
       <button class="hm-moff" type="button" data-mood-off aria-label="Alles aus" ${anyOn ? '' : 'disabled'}>${svg('power', 2)}</button>
     </div>`;
   }

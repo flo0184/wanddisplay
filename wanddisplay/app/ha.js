@@ -298,7 +298,7 @@ function createHA(cfg = {}) {
   // ---------------------------------------------------------------- Lichtstimmungen
   // Szenen aus Home Assistant für die Stimmungskachel. Ohne eigene Auswahl: alle Szenen „scene.offen_…“
   // (offener Bereich Wohnzimmer/Esszimmer), in der Reihenfolge Hell, Essen, Kochen, Gemütlich, Film.
-  const MOOD_ORDER = ['hell', 'essen', 'kochen', 'gemutlich', 'film'];
+  const MOOD_ORDER = ['hell', 'normal', 'essen', 'kochen', 'gemutlich', 'film'];
   function moodIds(ids) {
     if (Array.isArray(ids) && ids.length) return ids.filter((e) => /^scene\./.test(e) && states.has(e));
     const rank = (e) => { const i = MOOD_ORDER.findIndex((k) => e.includes(k)); return i < 0 ? 99 : i; };
