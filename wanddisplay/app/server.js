@@ -892,7 +892,7 @@ async function loadDevices(force = false) {
   if (bellIds.size) for (const r of rooms) r.devices = r.devices.filter((d) => !bellIds.has(d.id));
   applyDeviceList(rooms);
   for (let i = rooms.length - 1; i >= 0; i--) if (!rooms[i].devices.length) rooms.splice(i, 1);
-  const data = { title: config.title, updatedAt: new Date().toISOString(), rooms, lightGroups: settings.lightGroups, favorites: settings.favorites, panelZones: panelZones(), alarms: activeAlarms(), wichtel: settings.wichtel || null,
+  const data = { title: config.title, updatedAt: new Date().toISOString(), pageVersion: pageVersion(), rooms, lightGroups: settings.lightGroups, favorites: settings.favorites, panelZones: panelZones(), alarms: activeAlarms(), wichtel: settings.wichtel || null,
     moods: ha ? ha.moods() : { list: [], anyOn: false }, energy: solar ? solar.snapshot() : null, weather: weather ? weather.snapshot() : null, shopping: bring ? bring.snapshot() : null,
     sources: { homebridge: useHb ? (hbProblem ? 'error' : 'ok') : 'off', homeassistant: ha ? (ha.status().error ? 'error' : ha.status().live ? 'live' : 'ok') : 'off' },
     problems: [hbProblem && `Homebridge: ${hbProblem}`, ha && ha.status().error && `Home Assistant: ${ha.status().error}`].filter(Boolean) };
@@ -1018,6 +1018,15 @@ const STATIC = {
 };
 
 let pageCache = { mtime: 0, html: null, gz: null, etag: '' };
+// Version der Seite (meta dashboard-version): geht mit jedem Geräte-Update raus, damit offene Seiten nach einem Update selbst neu laden (1.28.10)
+let pv = { mtime: 0, v: '' };
+function pageVersion() {
+  try {
+    const file = path.join(PUBLIC_DIR, 'index.html'), mtime = fs.statSync(file).mtimeMs;
+    if (pv.mtime !== mtime) { const m = fs.readFileSync(file, 'utf8').slice(0, 2000).match(/name="dashboard-version" content="([^"]+)"/); pv = { mtime, v: m ? m[1] : '' }; }
+  } catch { /* egal */ }
+  return pv.v;
+}
 function servePage(res) {
   const file = path.join(PUBLIC_DIR, 'index.html');
   const mtime = fs.statSync(file).mtimeMs;
