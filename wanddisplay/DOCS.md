@@ -181,3 +181,4 @@ Das Dashboard für das Wand-iPad, direkt auf Home Assistant.
 - 1.28.4: Wandpanel – Mond-Knopf rechts neben dem Bereichsnamen schaltet sofort auf den Ruhebildschirm.
 - 1.28.5: Wandpanel-Bedienung zurück auf die Kachel-Startseite von 1.27 (Reiter-Version von 1.28.0 entfernt); Mond-Knopf für den Ruhebildschirm im Kopf, Luftfeuchte dafür aus der Kopfzeile. Panel-Ruhebildschirm (Datum, Uhr, Temperaturen, Musik) bleibt.
 - 1.28.6: Wandpanel – neuer Ruhebildschirm (zentriert, Schrift Manrope mitgeliefert unter `/fonts`, Farbe der Wandfarbe „Poesie der Stille“ #CAC6C3, Uhr kräftig, Musik als Karte; Vorschau anderer Entwürfe mit `&pidle=b`). Unter Musik „Anderen Sender wählen“: beliebte Sender aus dem Radioverzeichnis, spielt auf dem gewählten Lautsprecher.
+- 1.28.7: Wandpanel – Ruhebildschirm nach Figma-Entwurf: Datum fett und gesperrt, Uhr groß und fett (Ziffern optisch mittig), Innen-/Außentemperatur als zwei Kacheln, Musik-Karte direkt darunter mit Signalbalken.

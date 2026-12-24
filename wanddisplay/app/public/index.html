@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-24-panel-ruhe-a">
+<meta name="dashboard-version" content="2026-12-24-panel-figma">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2844,6 +2844,36 @@ html.panel.pidle-a #idle .pc-music .pc-art { width: 15vmin; height: 15vmin; bord
 html.panel.pidle-a #idle .pc-music .pc-tx b { font-size: 4.8vmin; font-weight: 700; color: var(--pds); }
 html.panel.pidle-a #idle .pc-music .pc-tx small { font-size: 4vmin; font-weight: 500; color: var(--pds-2); }
 html.panel.pidle-a #idle .wi-note { font-family: "Noteworthy", "Chalkboard SE", "Comic Neue", "Comic Sans MS", cursive; }
+/* Panel-Ruhebildschirm nach Figma (1.28.7): Uhr groß und fett, Temperaturen als zwei Kacheln, Musik-Karte direkt darunter mit Signalbalken (480 px = 100vmin) */
+.pc-eq { display: none; }
+html.panel.pidle-a #idle .am { padding: 5.8vmin 5.8vmin 5vmin; }
+html.panel.pidle-a #idle .am-date { margin: 1.5vmin 0 0; font-size: 3.33vmin; line-height: 4.6vmin; font-weight: 700; letter-spacing: .125em; }
+html.panel.pidle-a #idle .am-time time { font-size: 29.2vmin; line-height: 1.086; font-weight: 700; letter-spacing: -.064em; }
+html.panel.pidle-a #idle .am-date b { font-weight: inherit; }
+html.panel.pidle-a #idle .am-l, html.panel.pidle-a #idle .am-time { width: 100%; }
+html.panel.pidle-a #idle .am-time time { display: block; width: 100%; text-align: center; text-indent: -.064em; font-variant-numeric: proportional-nums; }
+html.panel.pidle-a #idle .am-date span { text-indent: .125em; }
+html.panel.pidle-a #idle .am-list { margin-top: 11.9vmin; }
+html.panel.pidle-a #idle .am-grid { gap: 1.7vmin; }
+html.panel.pidle-a #idle .pc-temps { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5vmin; width: 100%; }
+html.panel.pidle-a #idle .pc-temps > span { height: 11.7vmin; box-sizing: border-box; padding: 0 3.33vmin; gap: 2.1vmin; justify-content: flex-start; border-radius: 2.5vmin; background: rgba(255, 255, 255, .055); border: 1px solid rgba(255, 255, 255, .07); }
+html.panel.pidle-a #idle .pc-temps > span:only-child { grid-column: 1 / -1; }
+html.panel.pidle-a #idle .pc-out::before { content: none; }
+html.panel.pidle-a #idle .pc-in svg, html.panel.pidle-a #idle .pc-out svg { width: 4.6vmin; height: 4.6vmin; }
+html.panel.pidle-a #idle .pc-in { color: #ffa86e; }
+html.panel.pidle-a #idle .pc-temps b { font-size: 5.83vmin; line-height: 1; font-weight: 700; letter-spacing: -.03em; }
+html.panel.pidle-a #idle .pc-out small { font-size: 3.33vmin; }
+html.panel.pidle-a #idle .pc-music { margin-top: 0; padding: 3.1vmin; gap: 3.33vmin; border-radius: 3.33vmin; }
+html.panel.pidle-a #idle .pc-music .pc-art { width: 15vmin; height: 15vmin; border-radius: 1.9vmin; }
+html.panel.pidle-a #idle .pc-music .pc-tx { flex: 1; min-width: 0; }
+html.panel.pidle-a #idle .pc-music .pc-tx b { font-size: 5.6vmin; line-height: 1.2; letter-spacing: -.022em; }
+html.panel.pidle-a #idle .pc-music .pc-tx small { font-size: 3.33vmin; line-height: 1.4; }
+html.panel.pidle-a #idle .pc-eq { display: flex; align-items: center; gap: .62vmin; flex: none; height: 5vmin; margin: 0 2.7vmin 0 1vmin; }
+html.panel.pidle-a #idle .pc-eq i { display: block; width: .83vmin; border-radius: .42vmin; background: #ffa86e; }
+html.panel.pidle-a #idle .pc-eq i:nth-child(1) { height: 1.9vmin; }
+html.panel.pidle-a #idle .pc-eq i:nth-child(2) { height: 3.5vmin; }
+html.panel.pidle-a #idle .pc-eq i:nth-child(3) { height: 5vmin; }
+html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
 </style>
 <script>document.documentElement.lang = "de"; try { var t = localStorage.getItem('theme') || 'nacht', au = localStorage.getItem('themeAuto') === '1', n = new Date(), h = n.getHours() + n.getMinutes() / 60; document.documentElement.dataset.theme = (au && t !== 'nacht' && (h >= 20.5 || h < 6.5)) ? 'nacht' : t; } catch (e) { document.documentElement.dataset.theme = 'nacht'; }</script>
 
@@ -7812,6 +7842,7 @@ html.panel.pidle-a #idle .wi-note { font-family: "Noteworthy", "Chalkboard SE", 
   function tick() {
     const now = new Date();
     setText($('idle-clock'), clockFmt.format(now));
+    if (PANEL) centerInk($('idle-clock'));
     if (document.documentElement.classList.contains('is-idle')) return; // Ruhebildschirm: nur die Uhr dort
     $('clock').textContent = clockFmt.format(now);
     $('date').textContent = shortDate.format(now);
@@ -8028,6 +8059,20 @@ html.panel.pidle-a #idle .wi-note { font-family: "Noteworthy", "Chalkboard SE", 
   }
   // Panel-Ruhebildschirm, ganz reduziert: was läuft (Cover/Senderlogo, Titel, Sender), sonst das Saison-Motiv; dazu das Raumklima
   // Panel-Ruhebildschirm (ab 1.28.0): Datum, Uhr, Raum- und Außentemperatur, darunter die laufende Musik
+  // Panel (1.28.7): Ziffern optisch mittig – die Seitenränder der ersten/letzten Glyphe (v. a. „1“) verschieben die Uhr sonst um einige Pixel
+  let inkCtx = null;
+  function centerInk(el) {
+    try {
+      const t = el.textContent || '';
+      if (!t || !window.CanvasRenderingContext2D) return;
+      inkCtx = inkCtx || document.createElement('canvas').getContext('2d');
+      const cs = getComputedStyle(el); inkCtx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const a = inkCtx.measureText(t[0]), z = inkCtx.measureText(t[t.length - 1]);
+      if (a.actualBoundingBoxLeft == null) return;
+      const lb = -a.actualBoundingBoxLeft, rb = z.width - z.actualBoundingBoxRight;
+      el.style.transform = `translateX(${((rb - lb) / 2).toFixed(1)}px)`;
+    } catch (e) {}
+  }
   function panelCalmRows(P, m) {
     if (!P) return [];
     const rows = [], c = panelClimate(P.z), wn = data.weather && data.weather.now;
@@ -8036,7 +8081,7 @@ html.panel.pidle-a #idle .wi-note { font-family: "Noteworthy", "Chalkboard SE", 
     if (tin || tout) rows.push(`<div class="pc-temps">${tin}${tout}</div>`);
     if (m) {
       const meta = hmMeta(m), art = hmArt(m);
-      rows.push(`<div class="pc-row pc-music"><span class="pc-art">${svg('media', 1.8)}${art ? `<img src="${esc(art)}" alt="">` : ''}</span><span class="pc-tx"><b>${esc(meta.title)}</b><small>${esc(meta.artist || m.name)}</small></span></div>`);
+      rows.push(`<div class="pc-row pc-music"><span class="pc-art">${svg('media', 1.8)}${art ? `<img src="${esc(art)}" alt="">` : ''}</span><span class="pc-tx"><b>${esc(meta.title)}</b><small>${esc(meta.artist || m.name)}</small></span><i class="pc-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></i></div>`);
     }
     return rows;
   }
