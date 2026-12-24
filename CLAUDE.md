@@ -24,7 +24,7 @@ Hausbezogene Daten stehen **nicht** im Code, sondern im App-Ordner (`addon_confi
 
 1. Änderung machen, **vorher dem Nutzer zeigen** (bei Oberflächen: Screenshot-Vorschau, siehe unten).
 2. Version in `wanddisplay/config.yaml` erhöhen; bei Änderungen an `index.html` auch `<meta name="dashboard-version">` setzen
-   (die Seiten laden dann selbst neu). Eintrag unten in `wanddisplay/DOCS.md`.
+   (die Seiten laden dann selbst neu – über `pageVersion` im Geräte-Update, ab 1.28.10). Eintrag unten in `wanddisplay/DOCS.md`.
 3. Commit (Nachricht beginnt mit der Version, z. B. `1.25.10: …`), `git -c push.negotiate=true push` auf `main`.
 4. Über ha-mcp: `ha_manage_app(action="check_updates")`, dann `ha_manage_app(action="update", slug="dbf97577_wanddisplay")`.
 5. Prüfen: `ha_manage_app(slug="dbf97577_wanddisplay", path="/", port=8090, python_transform=…)` (z. B. ob die neue Meta-Version ausgeliefert wird),
@@ -63,9 +63,9 @@ Hausbezogene Daten stehen **nicht** im Code, sondern im App-Ordner (`addon_confi
 - Person „Florian“ nutzt nur noch das iPhone als Tracker (Wand-iPad „iPad von Anna“, iPad Flo und Panel nicht). Person „Anna“ mit eigenem Zugang und iPhone.
 - Poolschacht (Shelly 1 mit Shelly-HomeKit-Firmware, per HomeKit Device): `automation.poolschacht_wasseralarm` (kritische Push an iPhone Florian, iPhone Anna, Wand-iPad; alle 10 min; Sonos-Durchsage; Entwarnung) und `automation.poolschacht_pegelsensor_nicht_erreichbar`.
 
-## Offen (Stand 19.12.2026)
+## Offen (Stand 24.12.2026)
 
-- Zuletzt ausgeliefert: **1.26.0** (Alarm-Anzeige an Wand-iPad/Panel aus `settings.alarms`).
+- Zuletzt ausgeliefert: **1.28.10** (Panel-Ruhebildschirm nach Figma, Pool/Mäher und Terrassen-Beschattung am Panel, schnelleres Neuzeichnen, Selbst-Aktualisierung).
 - Farbkonzept nochmals überarbeiten (Richtung „Aeros“, rund, navy) – Nutzer will iterieren.
 - Fußbodenheizung: Polysan-Verteiler, 7 Kreise, Ventile wohl M30 × 1,5, Abstand vermutlich 50 mm → TRVZB (59 mm) zu breit,
   TRV Gen2 (50 mm) knapp; Maße (Mitte–Mitte, Tiefe bis Tür) fehlen noch. ZHA mit Sonoff-Stick läuft seit 20.12.2026 (noch keine Geräte).
