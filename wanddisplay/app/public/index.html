@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-24-panel-garten">
+<meta name="dashboard-version" content="2026-12-24-tempo-beschattung">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -1832,7 +1832,7 @@ html.homera[data-hm-scheme="hell"] .hm-ctl .hm-play { background: #1d1c19; color
 .hm-spk .hm-disc { justify-self: center; align-self: stretch; position: relative; height: 100%; max-height: 150px; width: auto; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 35% 30%, #4a4a48, #1b1b1a 70%); display: grid; place-items: center; color: rgba(255, 255, 255, .7); box-shadow: 0 14px 28px rgba(0, 0, 0, .3); }
 .hm-spk .hm-disc img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hm-spk .hm-disc svg { width: 34%; height: 34%; }
-.hm-spk.mint .hm-disc { animation: spin 18s linear infinite; }
+.hm-spk.mint .hm-disc { animation: none; } /* 1.28.9: steht still – das Drehen unter Milchglas bremste das Wand-iPad */
 .hm-spk.mint .hm-disc::after { content: ""; position: absolute; inset: 42%; border-radius: 50%; background: var(--hm-mint); box-shadow: 0 0 0 3px rgba(0, 0, 0, .25); }
 .hm-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 0 6px 0 14px; border-radius: 999px; background: rgba(var(--fg), .07); font-size: 14px; font-variant-numeric: tabular-nums; }
 .hm-card.mint .hm-foot, .hm-card.coral .hm-foot, .hm-card.acc .hm-foot { background: rgba(255, 255, 255, .3); }
@@ -1875,7 +1875,7 @@ html.homera[data-hm-scheme="hell"] .hm-ctl .hm-play { background: #1d1c19; color
 .hm-prod .hm-pbar { position: absolute; left: 8%; right: 8%; bottom: 4px; height: 6px; border-radius: 3px; background: rgba(0, 0, 0, .25); overflow: hidden; }
 .hm-prod .hm-pbar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: currentColor; }
 .hm-pct { font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; flex: none; }
-.hm-pcover { position: absolute; right: 4%; bottom: 2%; width: 62px; height: 62px; border-radius: 50%; overflow: hidden; box-shadow: 0 8px 18px rgba(0, 0, 0, .35), 0 0 0 3px rgba(255, 255, 255, .5); animation: spin 18s linear infinite; }
+.hm-pcover { position: absolute; right: 4%; bottom: 2%; width: 62px; height: 62px; border-radius: 50%; overflow: hidden; box-shadow: 0 8px 18px rgba(0, 0, 0, .35), 0 0 0 3px rgba(255, 255, 255, .5); }
 .hm-pcover img { width: 100%; height: 100%; object-fit: cover; }
 .hm-ri.img, .hm-row.on .hm-ri.img { background: transparent; box-shadow: none; }
 .hm-ri.img img { width: 100%; height: 100%; object-fit: contain; }
@@ -2265,6 +2265,8 @@ html.panel .pn-cover { display: flex; flex-direction: column; gap: 2.4vmin; padd
 html.panel .pn-cover .cv-btns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2vmin; }
 html.panel .pn-cover .cv-btns button { min-height: 14vmin; border-radius: 3.6vmin; border: 1px solid var(--hm-card-border); background: var(--hm-card-hi); color: inherit; font: inherit; font-size: 4.2vmin; font-weight: 700; display: grid; place-items: center; }
 html.panel .pn-cover .cv-btns button svg { width: 6.4vmin; height: 6.4vmin; }
+html.panel .pn-sec { margin: 1.4vmin 1vmin 0; font-size: 3.4vmin; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--hm-muted); }
+html.panel .pn-cover-all { background: var(--hm-card-hi); }
 /* Bereich wechseln (Name oben antippen) */
 html.panel .pn-switch { align-items: flex-start; justify-content: center; padding-top: 3vmin; }
 html.panel .pn-switch-box { width: calc(100vw - 6vmin); box-sizing: border-box; padding: 2.4vmin; border-radius: 5vmin; background: var(--hm-panel, rgba(30,34,36,.96)); color: var(--hm-text, #fff); box-shadow: 0 2vmin 8vmin rgba(0,0,0,.4); }
@@ -5954,7 +5956,9 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
     const ms = kinds('media'), spk = ms.filter((m) => !m.tv).map(nm);
     const np = spk.find((m) => m.playing) || (hmPick && hmPick.until > Date.now() && spk.find((m) => m.id === hmPick.id)) || spk[0];
     const moods = z.rooms.some((r) => moodRooms().includes(r.name)) ? moodList() : [];
-    const covers = kinds('cover').map(nm);
+    // Beschattung (ab 1.28.9): Rollos des Bereichs und dazu die des ganzen Hauses (z. B. Markisetten und Zip-Rollos der Terrasse)
+    const zc = kinds('cover').map(nm), zIds = new Set(zc.map((d) => d.id));
+    const covers = [...zc, ...all().filter((d) => d.kind === 'cover' && !zIds.has(d.id))];
     const tvs = ms.filter((m) => m.tv).map(nm);
     const outlets = kinds('outlet').map(nm);
     const appl = kinds('appliance').filter(applActive);
@@ -6081,8 +6085,39 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
       setTimeout(() => refresh(true), 1500);
     } catch (err) { toast(`Abspielen nicht möglich: ${err.message}`); }
   }
+  // Gruppen für „alle auf/zu“: Markisetten und Zip-Rollos getrennt, sonst alle Rollos eines Raums
+  const COVER_TYPES = [['markise', 'Alle Markisetten', /markis/i], ['zip', 'Alle Zip-Rollos', /zip/i]];
   function panelCoverPage(P) {
-    return `<div class="pn-stack">${P.covers.map((d) => `<div class="pn-cover${d.moving ? ' moving' : ''}"><span class="pn-rt"><b>${esc(d.name)}</b><small>${esc(coverText(d))}</small></span>${coverBtns(d)}</div>`).join('')}</div>`;
+    const one = (d) => `<div class="pn-cover${d.moving ? ' moving' : ''}"><span class="pn-rt"><b>${esc(d.name)}</b><small>${esc(coverText(d))}</small></span>${coverBtns(d)}</div>`;
+    const grp = (key, title, list) => {
+      const open = list.filter((d) => (d.position || 0) > 1).length, mv = list.some((d) => d.moving);
+      const b = (cv, icon, lbl) => `<button type="button" data-cover-grp="${esc(key)}" data-cv="${cv}" aria-label="${esc(title)} ${lbl}">${svg(icon, 2.2)}</button>`;
+      return `<div class="pn-cover pn-cover-all${mv ? ' moving' : ''}"><span class="pn-rt"><b>${esc(title)}</b><small>${mv ? 'fahren …' : open ? `${open} von ${list.length} offen` : 'alle geschlossen'}</small></span><div class="cv-btns">${b('open', 'up', 'öffnen')}${b('stop', 'stopsq', 'anhalten')}${b('close', 'down', 'schließen')}</div></div>`;
+    };
+    const rooms = [];
+    for (const d of P.covers) { const r = (roomOf(d) || {}).name || ''; let g = rooms.find((x) => x.r === r); if (!g) rooms.push((g = { r, list: [] })); g.list.push(d); }
+    const out = [];
+    for (const g of rooms) {
+      if (rooms.length > 1 || !P.z.rooms.some((r) => r.name === g.r)) out.push(`<p class="pn-sec">${esc(g.r || 'Weitere')}</p>`);
+      const rest = [...g.list];
+      for (const [key, title, re] of COVER_TYPES) {
+        const list = g.list.filter((d) => re.test(d.name));
+        if (!list.length) continue;
+        if (list.length > 1) out.push(grp(`${key}|${g.r}`, title, list));
+        list.forEach((d) => { out.push(one(d)); rest.splice(rest.indexOf(d), 1); });
+      }
+      if (rest.length > 1 && rest.length === g.list.length) out.push(grp(`alle|${g.r}`, `Alle in ${g.r || 'diesem Bereich'}`, rest));
+      rest.forEach((d) => out.push(one(d)));
+    }
+    return `<div class="pn-stack">${out.join('')}</div>`;
+  }
+  function panelCoverGroup(key, cv) {
+    const [type, room] = key.split('|'), t = COVER_TYPES.find(([k]) => k === type);
+    const list = panelParts().covers.filter((d) => ((roomOf(d) || {}).name || '') === room && (!t || t[2].test(d.name)) && !d.fault);
+    if (!list.length) return;
+    const patch = cv === 'open' ? { moving: 'up' } : cv === 'close' ? { moving: 'down' } : { moving: null };
+    list.forEach((d) => send(d.id, [[cv, true]], patch));
+    hmToast(`${t ? t[1].replace('Alle ', '') : room} ${{ open: 'fahren auf', close: 'fahren zu', stop: 'gestoppt' }[cv]}`, null, 'cover');
   }
   function panelDevicePage(P) {
     const rows = [];
@@ -6859,10 +6894,14 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
       shop: ['Einkaufsliste', sh ? `${sh} ${sh === 1 ? 'Artikel' : 'Artikel'} auf der Liste` : 'Alles erledigt'], calendar: ['Kalender', 'Termine dieser Woche und des Monats'] }[view];
     return T ? `<div class="hm-title"><div><h1>${esc(T[0])}</h1>${T[1] ? `<p>${esc(T[1])}</p>` : ''}</div></div>` : '';
   }
-  let renderLater = false;
+  let renderLater = false, touchAt = 0;
+  document.addEventListener('pointerdown', () => { touchAt = Date.now(); }, true);
+  ['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, () => setTimeout(() => { touchAt = 0; if (renderLater && !(actDrag && actDrag.mode)) render(); }, 0), true));
   function render() {
     if (!data) return;
     if (actDrag && actDrag.mode) { renderLater = true; return; } // beim Wischen-Dimmen die Zeile nicht austauschen
+    // Finger liegt auf: nicht neu zeichnen, sonst landet das Loslassen auf einem ausgetauschten Knopf und der Tipp geht verloren (1.28.9)
+    if (touchAt && Date.now() - touchAt < 1500) { renderLater = true; return; }
     renderLater = false;
     applyPending();
     if (!TABS().some(([k]) => k === view) && !(view === 'shop' && data.shopping) && !(HOMERA && view === 'fav')) view = 'home';
@@ -6878,7 +6917,9 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
     const html = view === 'panel' ? renderPanel() : (HOMERA && view !== 'home' && view !== 'media' && view !== 'fav' ? hmTitleHtml() : '') + (view === 'home' ? (HOMERA ? renderHmRoom() : renderHome()) : view === 'fav' ? renderHmFav() : view === 'rooms' ? renderRooms() : view === 'media' ? renderMedia() : view === 'cameras' ? renderCameras() : view === 'devices' ? renderDevices() : view === 'energy' ? renderEnergy() : view === 'shop' ? renderShop() : renderCalendar());
     // Kamerabild nicht bei jedem Neuzeichnen neu laden
     const heroOld = $('hero-img') ? { cam: $('hero-img').dataset.cam, src: $('hero-img').getAttribute('src') } : null;
-    $('view').innerHTML = html;
+    // Nur austauschen, wenn sich die Ansicht wirklich geändert hat – spart Neuaufbau, Layout und Neuzeichnen bei jedem Live-Update (1.28.9)
+    const vw = $('view');
+    if (vw._h !== html || vw._first !== vw.firstElementChild) { vw.innerHTML = html; vw._h = html; vw._first = vw.firstElementChild; }
     if (heroOld && $('hero-img') && $('hero-img').dataset.cam === heroOld.cam) $('hero-img').setAttribute('src', heroOld.src);
     document.querySelectorAll('[data-cam-img]').forEach((i) => {
       if (camBlob.has(i.dataset.camImg)) return;
@@ -7320,6 +7361,7 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
       render(); return;
     }
     if ((el = q('[data-cover]'))) { if (!el.disabled) coverCmd(byId(el.dataset.cover), el.dataset.cv); return; }
+    if ((el = q('[data-cover-grp]'))) { panelCoverGroup(el.dataset.coverGrp, el.dataset.cv); return; }
     if ((el = q('[data-mood]'))) { if (!el.disabled) moodActivate(el.dataset.mood); return; }
     if ((el = q('[data-mood-off]'))) { if (!el.disabled) moodsOff(); return; }
     if ((el = q('[data-all-lights]'))) { allLightsSwitch(); return; }
