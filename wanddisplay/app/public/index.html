@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-24-panel-figma">
+<meta name="dashboard-version" content="2026-12-24-panel-garten">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2206,6 +2206,16 @@ html.panel .pn-rt b { font-size: 4.6vmin; font-weight: 650; white-space: nowrap;
 html.panel .pn-rt small { font-size: 3.4vmin; color: var(--hm-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html.panel .pn-row-more { flex: none; width: 17vmin; border: 0; border-left: 1px solid var(--hm-card-border); background: none; color: inherit; display: grid; place-items: center; }
 html.panel .pn-row-more svg { width: 6vmin; height: 6vmin; opacity: .7; }
+html.panel .pn-act { flex: none; width: 17vmin; border: 0; border-left: 1px solid var(--hm-card-border); background: none; color: inherit; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8vmin; }
+html.panel .pn-act svg { width: 6vmin; height: 6vmin; }
+html.panel .pn-act small { font-size: 3vmin; font-weight: 600; color: var(--hm-muted); }
+html.panel .pn-act.go { color: #8fd19a; }
+html.panel .pn-act.go small { color: inherit; }
+html.panel .pn-pool .pn-ri { background: rgba(120, 205, 255, .18); color: #8fd8ff; }
+html.panel .pn-pool-v.warn { color: #f0c36a; }
+html.panel .pn-pool-v.bad { color: var(--hm-coral); }
+html.panel #confirm { background: rgba(0, 0, 0, .6); }
+html.panel #confirm .dialog { background: #2a2622; border: 1px solid rgba(255, 255, 255, .1); }
 html.panel .pn-light { display: flex; flex-direction: column; gap: 3vmin; }
 html.panel .pn-power { display: flex; align-items: center; justify-content: center; gap: 2.4vmin; min-height: 15vmin; border-radius: 4.4vmin; border: 1px solid var(--hm-card-border); background: var(--hm-card); color: inherit; font: inherit; font-size: 4.6vmin; font-weight: 650; }
 html.panel .pn-power svg { width: 6vmin; height: 6vmin; }
@@ -5949,7 +5959,9 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
     const outlets = kinds('outlet').map(nm);
     const appl = kinds('appliance').filter(applActive);
     const alerts = kinds('contact', 'leak', 'smoke').filter((d) => d.active || sensorText(d).cls === 'crit');
-    return { z, lightList, spk, np, moods, covers, tvs, outlets, appl, alerts };
+    // Pool und Mähroboter (ab 1.28.8): fürs ganze Haus, unabhängig vom Bereich des Panels; außerhalb der Saison liefert der Server sie nicht
+    const mws = mowers(), pls = pools();
+    return { z, lightList, spk, np, moods, covers, tvs, outlets, appl, alerts, mws, pls };
   }
   function pnTile(page, icon, title, status, on, extra = '') {
     return `<button type="button" class="pn-cat${on ? ' on' : ''}" data-pn-page="${page}"><span class="pn-cat-i">${icon}</span><span class="pn-cat-t"><b>${esc(title)}</b><small>${esc(status)}</small></span>${extra}${svg('right', 2.4)}</button>`;
@@ -5983,11 +5995,13 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
       const open = P.covers.filter((c) => (c.position || 0) > 0).length;
       tiles.push(pnTile('beschattung', svg('cover', 1.8), 'Beschattung', open ? `${open} offen` : 'Alle zu', open > 0));
     }
-    const devCount = P.tvs.length + P.outlets.length + P.appl.length + P.alerts.length;
+    const devCount = P.tvs.length + P.outlets.length + P.appl.length + P.alerts.length + P.mws.length + P.pls.length;
     if (devCount) {
       const onTv = P.tvs.filter((t) => t.on || t.playing).length, onOut = P.outlets.filter((o) => o.on).length;
-      const st = P.alerts.length ? `${P.alerts.length} Hinweis${P.alerts.length > 1 ? 'e' : ''}` : P.appl.length ? `${P.appl.length} läuft` : onTv ? 'TV an' : onOut ? `${onOut} an` : 'Alles aus';
-      tiles.push(pnTile('geraete', svg(P.tvs.length ? 'tv' : 'outlet', 1.8), 'Geräte', st, Boolean(onTv || onOut || P.appl.length), P.alerts.length ? '<i class="pn-dot"></i>' : ''));
+      const mow = P.mws.find((m) => mowerActive(m)), mErr = P.mws.find((m) => mowerIcoCls(m) === 'crit');
+      const st = P.alerts.length ? `${P.alerts.length} Hinweis${P.alerts.length > 1 ? 'e' : ''}` : mErr ? `${mErr.name}: Störung` : P.appl.length ? `${P.appl.length} läuft` : mow ? mowerText(mow) : onTv ? 'TV an' : onOut ? `${onOut} an` : P.pls[0] && P.pls[0].temp != null ? `Pool ${nf.format(P.pls[0].temp)} °C` : 'Alles aus';
+      const ico = P.tvs.length ? 'tv' : P.outlets.length || P.appl.length ? 'outlet' : P.mws.length ? 'mower' : 'pool';
+      tiles.push(pnTile('geraete', svg(ico, 1.8), 'Geräte', st, Boolean(onTv || onOut || P.appl.length || mow), P.alerts.length || mErr ? '<i class="pn-dot"></i>' : ''));
     }
     if (!tiles.length) return `<p class="empty">In „${esc(P.z.name)}“ gibt es nichts zu schalten.</p>`;
     return `<div class="pn-home n${Math.min(tiles.length, 6)}">${tiles.join('')}</div>`;
@@ -6075,8 +6089,32 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
     P.alerts.forEach((d) => rows.push(`<div class="pn-row pn-alert"><span class="pn-row-main"><span class="pn-ri">${svg('bell', 2)}</span><span class="pn-rt"><b>${esc(d.name)}</b><small>${esc(sensorText(d).text || 'Achtung')}</small></span></span></div>`));
     P.tvs.forEach((t) => { const on = Boolean(t.on || t.playing); rows.push(`<div class="pn-row${on ? ' on' : ''}"><button type="button" class="pn-row-main" data-hm-power="${esc(t.id)}" aria-pressed="${on}"${t.power ? '' : ' disabled'}><span class="pn-ri">${svg('tv', 2)}</span><span class="pn-rt"><b>${esc(t.name)}</b><small>${on ? 'An' : 'Aus'}</small></span></button></div>`); });
     P.outlets.forEach((o) => rows.push(pnLightRow(o)));
+    P.mws.forEach((m) => rows.push(pnMowerRow(m)));
+    P.pls.forEach((pl) => rows.push(...pnPoolRows(pl)));
     P.appl.forEach((a) => { const i = applInfo(a); rows.push(`<div class="pn-row on"><span class="pn-row-main"><span class="pn-ri">${riHtml(a, applIcon(a))}</span><span class="pn-rt"><b>${esc(a.name)}</b><small>${esc(a.op === 'run' && a.remaining != null ? `noch ${durShort(a.remaining)}` : i.line || i.big || '')}</small></span></span></div>`); });
     return `<div class="pn-stack">${rows.join('') || '<p class="empty">Keine Geräte.</p>'}</div>`;
+  }
+  // Mähroboter am Panel: Zustand und Akku, rechts Pause/Fortsetzen (wenn unterwegs) und Mähen/Parken – wie am Wand-iPad, Start mit Rückfrage
+  function pnMowerRow(m) {
+    const crit = mowerIcoCls(m) === 'crit', act = mowerActive(m);
+    const info = [mowerText(m), m.battery != null ? `Akku ${Math.round(m.battery)} %${m.charging ? ' · lädt' : ''}` : ''].filter(Boolean).join(' · ');
+    const btn = (attr, icon, lbl, cls = '') => `<button type="button" class="pn-act${cls}" ${attr}="${esc(m.id)}">${svg(icon, 2.2)}<small>${lbl}</small></button>`;
+    const btns = [
+      m.pauseId && act ? btn('data-mower-pause', m.paused ? 'play' : 'pause', m.paused ? 'Weiter' : 'Pause') : '',
+      m.scheduleId ? (m.scheduleOn ? btn('data-mower-main', 'home', 'Parken') : btn('data-mower-main', 'mower', 'Mähen', ' go')) : '',
+    ].join('');
+    return `<div class="pn-row pn-garden${act ? ' on' : ''}${crit ? ' pn-alert' : ''}" style="--lc:#8fd19a"><span class="pn-row-main"><span class="pn-ri">${svg('mower', 2)}</span><span class="pn-rt"><b>${esc(m.name)}</b><small>${esc(info)}</small></span></span>${btns}</div>`;
+  }
+  // Pool am Panel: Wassertemperatur, pH und Redox; darunter die Schalter (Poollicht usw.) und Boost (mit Rückfrage)
+  function pnPoolRows(p) {
+    const vals = [p.ph != null ? `pH ${nf.format(p.ph)}` : '', p.orp != null ? `${p.orp} mV` : ''].filter(Boolean).join(' · ');
+    const warn = [p.phLevel, p.orpLevel].includes('bad') ? ' bad' : [p.phLevel, p.orpLevel].includes('warn') ? ' warn' : '';
+    const sub = p.error ? `${p.error} – bitte in der iAquaLink-App prüfen` : vals || (p.throttled ? 'Werte folgen in Kürze' : p.problem || 'Werte werden geladen …');
+    const rows = [`<div class="pn-row pn-pool${p.error ? ' pn-alert' : ''}"><span class="pn-row-main"><span class="pn-ri">${svg('pool', 2)}</span><span class="pn-rt"><b>${esc(p.name)}${p.temp != null ? ` · ${nf.format(p.temp)} °C` : ''}</b><small class="pn-pool-v${warn}">${esc(sub)}</small></span></span></div>`];
+    const sw = (key, name, on, note, icon, lc) => `<div class="pn-row${on ? ' on' : ''}" style="--lc:${lc}"><button type="button" class="pn-row-main" data-pool-sw="${esc(p.id)}" data-key="${esc(key)}" role="switch" aria-checked="${on}"><span class="pn-ri">${svg(icon, 2)}</span><span class="pn-rt"><b>${esc(name)}</b><small>${esc(note)}</small></span></button></div>`;
+    (p.aux || []).forEach((a) => rows.push(sw(a.key, a.name, a.on, a.on ? 'An' : 'Aus', 'light', '#8fd8ff')));
+    if (p.production != null) rows.push(sw('boost', 'Pool-Boost', p.boost, p.boost ? 'Läuft' : 'Chlor 24 h volle Leistung', 'bolt', '#8fd8ff'));
+    return rows;
   }
   function panelDimCard(d) {
     const lvl = d.on ? Math.round(d.brightness) : 0, id = esc(d.id);
