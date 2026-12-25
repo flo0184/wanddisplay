@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-24-stimmung-normal">
+<meta name="dashboard-version" content="2026-12-25-haptik">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2085,6 +2085,9 @@ html.homera.phone .hm-mood { padding: 8px; gap: 6px; }
 html.homera.phone .hm-moods { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); } /* am iPhone alle Stimmungen in einer Reihe */
 html.homera.phone .hm-mood-b { flex-direction: column; gap: 4px; font-size: 12px; padding: 4px 2px; }
 html.homera.phone .hm-moff { width: 42px; }
+html.homera.phone .hm-moods.many { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } /* 6 Stimmungen (1.28.12): 2 Reihen zu 3, Symbol über dem Namen */
+html.homera.phone .hm-moods.many .hm-mood-b { flex-direction: column; gap: 3px; min-height: 50px; font-size: 13px; padding: 4px 3px; }
+html.homera.phone .hm-moods.many .hm-mood-b svg { width: 15px; height: 15px; }
 html.homera.phone .hm-np { gap: 12px; padding: 12px; grid-row: span 3; }
 .hm-mosaic { padding: 0; }
 .hm-mosaic .cam-hero.mosaic { position: absolute; inset: 0; height: auto; max-height: none; aspect-ratio: auto; margin: 0; border-radius: inherit; overflow: hidden; }
@@ -3981,7 +3984,8 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
   }
   document.addEventListener('click', (e) => {
     if (e.target.closest('#haptic')) return;
-    if (e.target.closest('[role="switch"], [data-toggle], [data-room-power], [data-all-lights], .pill')) haptic();
+    // ab 1.28.12 auch Stimmungen, „Alles aus“, Rollos, Musik und die Panel-Knöpfe
+    if (e.target.closest('[role="switch"], [data-toggle], [data-room-power], [data-all-lights], .pill, [data-mood], .hm-moff, [data-mood-off], [data-cover], [data-cover-grp], [data-play], [data-pn-radio], [data-mower-main], [data-mower-pause], [data-pool-sw]')) haptic();
   }, true);
 
   // ---------------------------------------------------------- Handy: Leiste unten und „Mehr“
