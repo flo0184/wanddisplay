@@ -34,17 +34,32 @@ function createFrigate(cfg = {}) {
   }
 
   const streamUrl = (n, role) => `rtsp://${SELF}:${RTSP_PORT}/frigate_${n}_${role}`;
-  // Liefert der große Stream Frigate kein Bild (z. B. Netatmo 720p), nimmt die Aufnahme den kleinen
-  const badRecord = new Set();
+  // Liefert der große Stream Frigate kein Bild (z. B. Netatmo 720p), nimmt die Aufnahme den kleinen.
+  // Ab 1.28.13 mit Beharrung: einmal ausgefallen, bleibt die Aufnahme 24 h beim kleinen und wechselt erst nach
+  // 3 guten Prüfungen hintereinander zurück – vorher pendelte sie hin und her und Frigate startete alle 20 min neu.
+  const badRecord = new Set(), badSince = new Map(), goodRuns = new Map();
+  const STICK_MS = 24 * 3600 * 1000, GOOD_NEEDED = 3;
+  let restartedAt = 0, seeded = false; // nach einem eigenen Neustart läuft Frigate erst wieder an – dann nicht prüfen
   async function probeRecord(cameras) {
+    if (Date.now() - restartedAt < 5 * 60 * 1000) return;
     for (const c of cameras) {
       const n = frigateName(c.name);
       try {
         const r = await req(`/api/ffprobe?paths=${encodeURIComponent(streamUrl(n, 'record'))}`, {}, 20000);
         const j = await r.json();
         const st = (j && j[0] && j[0].stdout && j[0].stdout.streams) || [];
-        if (st.some((x) => Number(x.width) > 0)) badRecord.delete(n);
-        else { badRecord.add(n); console.log(`Frigate: großer Stream von ${c.name} liefert kein Bild – Aufnahme über den kleinen.`); }
+        if (st.some((x) => Number(x.width) > 0)) {
+          if (!badRecord.has(n)) continue;
+          const g = (goodRuns.get(n) || 0) + 1; goodRuns.set(n, g);
+          if (g >= GOOD_NEEDED && Date.now() - (badSince.get(n) || 0) >= STICK_MS) {
+            badRecord.delete(n); badSince.delete(n); goodRuns.delete(n);
+            console.log(`Frigate: großer Stream von ${c.name} liefert wieder stabil Bild – Aufnahme wieder über den großen.`);
+          }
+        } else {
+          goodRuns.set(n, 0);
+          if (!badRecord.has(n)) { badRecord.add(n); console.log(`Frigate: großer Stream von ${c.name} liefert kein Bild – Aufnahme über den kleinen (mindestens 24 h).`); }
+          badSince.set(n, Date.now());
+        }
       } catch { /* Prüfung nicht möglich: bisherigen Stand behalten */ }
     }
   }
@@ -133,6 +148,17 @@ ${cams.join('\n')}
     const rtsp = cameras.filter((c) => (c.streams || []).some((s) => /^rtsps?:/i.test(s.url || '')) || /^rtsps?:/i.test(c.snapshot || ''));
     names = new Map(cameras.map((c) => [frigateName(c.name), c.name]));
     if (!rtsp.length || !(await reachable())) return;
+    if (!seeded) { // nach dem Start den bisherigen Stand aus Frigates Konfiguration übernehmen, statt gleich umzuschalten
+      seeded = true;
+      try {
+        const r0 = await req('/api/config/raw'); let raw0 = await r0.text();
+        try { const j = JSON.parse(raw0); if (typeof j === 'string') raw0 = j; } catch { /* Text */ }
+        for (const c of rtsp) {
+          const n = frigateName(c.name), det = streamUrl(n, 'detect').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          if (new RegExp(`path: ${det}\\s+input_args: \\S+\\s+roles:\\s+- record`).test(raw0)) { badRecord.add(n); badSince.set(n, Date.now()); }
+        }
+      } catch { /* dann eben neu prüfen */ }
+    }
     await probeRecord(rtsp);
     let yaml = configYaml(rtsp);
     if (yaml === lastKey) return;
@@ -151,7 +177,7 @@ ${cams.join('\n')}
       const r = await req('/api/config/save?save_option=restart', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: yaml }, 20000);
       const t = await r.text();
       if (!r.ok) throw new Error(`${r.status} ${t.slice(0, 200)}`);
-      lastKey = yaml; lastSync = new Date().toISOString();
+      lastKey = yaml; lastSync = new Date().toISOString(); restartedAt = Date.now();
       console.log(`Frigate: Konfiguration geschrieben (${rtsp.map((c) => c.name).join(', ')}) – Frigate startet neu.`);
     } catch (e) { console.log(`Frigate: Konfiguration nicht gespeichert (${e.message})`); }
   }
