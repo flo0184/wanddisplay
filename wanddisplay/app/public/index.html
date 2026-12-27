@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-27-next-gen">
+<meta name="dashboard-version" content="2026-12-27-next-gen-glas">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2930,7 +2930,19 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
 /* das Modell liegt über die ganze Breite, die Kacheln schweben links und rechts darüber */
 .ng-col { grid-row: 1; position: relative; z-index: 1; display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow: hidden; pointer-events: none; }
 .ng-col > * { pointer-events: auto; }
-.ng-col .hm-card { background: var(--hm-head); -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); box-shadow: 0 14px 34px rgba(0, 0, 0, .28); }
+.ng-col .hm-card { position: relative; background: color-mix(in srgb, var(--hm-head) 52%, transparent); border: 1px solid rgba(255, 255, 255, .14);
+  -webkit-backdrop-filter: blur(26px) saturate(1.7) brightness(1.05); backdrop-filter: blur(26px) saturate(1.7) brightness(1.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -1px 0 rgba(255, 255, 255, .05), 0 18px 40px rgba(0, 0, 0, .28); overflow: hidden; }
+/* Lichtkante wie bei Liquid Glass */
+.ng-col .hm-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, .07)); }
+html.homera[data-hm-scheme="hell"] .ng-col .hm-card { background: rgba(255, 255, 255, .5); border-color: rgba(255, 255, 255, .7); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 18px 40px rgba(40, 40, 60, .14); }
+.ng-col .hm-card .ng-3 span, .ng-col .hm-card .ng-cl, .ng-col .hm-card .ng-ri:not(.ng-row.on .ng-ri):not(.ng-row.warn .ng-ri) { background: color-mix(in srgb, var(--hm-well) 70%, transparent); }
+/* beim Drehen/Zoomen gehen die Kacheln nach außen, das Modell wird größer */
+.ng-col { transition: transform .5s cubic-bezier(.2, .8, .2, 1), opacity .4s ease; }
+.ng-grid.focus .ng-col:first-child { transform: translateX(calc(-100% - 40px)); opacity: 0; pointer-events: none; }
+.ng-grid.focus .ng-col:last-child { transform: translateX(calc(100% + 40px)); opacity: 0; pointer-events: none; }
+.ng-grid.focus .ng-col > * { pointer-events: none; }
 .ng-col:first-child { grid-column: 1; } .ng-col:last-child { grid-column: 3; }
 .ng-center { grid-row: 1; grid-column: 1 / -1; position: relative; min-width: 0; }
 #ng-slot { position: absolute; inset: 0; }
@@ -6720,13 +6732,19 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
   function ngFavHtml() {
     const list = moodList(), act = moodActiveId(), e = data.energy;
     const moods = list.length ? `<div class="ng-moods" role="group" aria-label="Stimmung">${list.map((m) => `<button type="button" data-mood="${esc(m.id)}" aria-pressed="${m.id === act}"${m.fault ? ' disabled' : ''}>${svg(MOOD_ICON(m.name), 1.9)}<span>${esc(m.name)}</span></button>`).join('')}<i class="sep"></i><button type="button" data-mood-off aria-label="Alles aus" ${data.moods && data.moods.anyOn ? '' : 'disabled'}>${svg('power', 2)}</button></div>` : '';
-    return `<div class="ng-grid" id="ng-grid">
+    return `<div class="ng-grid${ngFocus ? ' focus' : ''}" id="ng-grid">
       <div class="ng-col">${ngEnergyNow(e)}${ngEnergyDay(e)}</div>
       <div class="ng-center"><div id="ng-slot"></div>${moods}</div>
       <div class="ng-col">${ngRunning()}${ngClimate()}</div></div>`;
   }
 
   // ---------- 3D-Bühne: bleibt über alle Neuzeichnungen erhalten und wird in den jeweils neuen Platzhalter gehängt
+  let ngFocus = false;
+  function ngSetFocus(on) {
+    if (ngFocus === on) return; ngFocus = on;
+    const g = $('ng-grid'); if (g) g.classList.toggle('focus', on);
+    if (ngS) ngS.target(on ? 0.94 : ngS.fBase);
+  }
   let ngStage = null, ngS = null, ngLoading = null, ngRaf = 0, ngLast = 0, ngTags = {};
   function ngLoad() {
     if (window.THREE && window.THREE.OrbitControls) return Promise.resolve();
@@ -6752,7 +6770,7 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
     const w = ngStage.clientWidth, h = ngStage.clientHeight, col = document.querySelector('#ng-grid .ng-col');
     // das Modell füllt die Lücke zwischen den Kacheln und reicht ein Stück darunter
     const frac = clamp((w - 2 * (col ? col.offsetWidth : 0) + 110) / w, 0.4, 1);
-    if (w > 10 && h > 10 && (w !== ngS.w || h !== ngS.h || frac !== ngS.f)) ngS.resize(w, h, frac);
+    if (w > 10 && h > 10 && (w !== ngS.w || h !== ngS.h || frac !== ngS.fBase)) { ngS.fBase = frac; ngS.resize(w, h, ngFocus ? 0.94 : frac); }
   }
   window.addEventListener('resize', () => { if (ngOn() && $('ng-grid')) { ngFit(); ngResize(); } });
   function ngMount() {
@@ -6768,6 +6786,7 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
       if (!ngLoading) {
         ngLoading = ngLoad().then(() => {
           ngS = ngScene(window.THREE, ngStage.querySelector('canvas'));
+          ngS.onStart = () => ngSetFocus(true); ngS.onIdle = () => ngSetFocus(false);
           const l = ngStage.querySelector('.ng-load'); if (l) l.remove();
           ngResize(); ngSync(); ngKick();
         }).catch(() => { const l = ngStage.querySelector('.ng-load'); if (l) l.textContent = 'Die 3D-Ansicht konnte nicht geladen werden.'; ngLoading = null; });
@@ -6843,7 +6862,7 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
     controls.minPolarAngle = 0.55; controls.maxPolarAngle = 1.2; controls.rotateSpeed = 0.55;
     const AZ0 = Math.atan2(HOME.x, HOME.z);
     controls.minAzimuthAngle = AZ0 - 0.7; controls.maxAzimuthAngle = AZ0 + 0.7; controls.minZoom = 0.8; controls.maxZoom = 2.4;
-    let touched = 0; controls.addEventListener('start', () => { touched = Date.now(); }); controls.addEventListener('end', () => { touched = Date.now(); });
+    let touched = 0; controls.addEventListener('start', () => { touched = Date.now(); if (api.onStart) api.onStart(); }); controls.addEventListener('end', () => { touched = Date.now(); });
     controls.update();
 
     const hemi = new T.HemisphereLight(0xffffff, 0xd9cbb5, 0.5); scene.add(hemi);
@@ -7039,11 +7058,15 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
     let state = {}, night = false;
     const api = {
       w: 0, h: 0,
+      fBase: 0.6, fGoal: null,
       resize(w, h, frac = 0.6) {
-        api.w = w; api.h = h; api.f = frac; renderer.setSize(w, h, false);
-        const a = w / h; const s = Math.max(3.4, 14.2 / frac / 2 / a);
+        api.w = w; api.h = h; api.f = frac; renderer.setSize(w, h, false); api.frust();
+      },
+      frust() {
+        const a = api.w / api.h, s = Math.max(3.4, 14.2 / api.f / 2 / a);
         cam.left = -s * a; cam.right = s * a; cam.top = s; cam.bottom = -s; cam.updateProjectionMatrix();
       },
+      target(f) { api.fGoal = f; },
       set(st, n) {
         state = st; night = n;
         hemi.intensity = n ? 0.16 : 0.5; hemi.color.set(n ? 0x9fb0d0 : 0xffffff); amb.intensity = n ? 0.08 : 0.15;
@@ -7066,9 +7089,15 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
         const v = a.clone().project(cam); return { x: (v.x + 1) / 2 * api.w, y: (1 - v.y) / 2 * api.h };
       },
       frame(time) {
-        if (touched && Date.now() - touched > 45000) { // nach 45 s ohne Bedienung zurück in die Grundansicht
+        if (touched && Date.now() - touched > 20000) { // nach 20 s ohne Bedienung: Kacheln kommen zurück, Modell in die Grundansicht
+          if (api.onIdle) api.onIdle();
           const goal = CENTER.clone().add(HOME); cam.position.lerp(goal, 0.06); cam.zoom += (1 - cam.zoom) * 0.06; cam.updateProjectionMatrix();
           if (cam.position.distanceTo(goal) < 0.02 && Math.abs(cam.zoom - 1) < 0.005) touched = 0;
+        }
+        if (api.fGoal != null && api.w) { // Modell weich größer/kleiner, passend zu den Kacheln
+          api.f += (api.fGoal - api.f) * 0.12;
+          if (Math.abs(api.fGoal - api.f) < 0.002) { api.f = api.fGoal; api.fGoal = null; }
+          api.frust();
         }
         controls.update();
         paths.forEach((p, i) => { p.t = (p.t + 0.007) % 1; const q = at(p.segs, p.t * p.len); tmpM.makeTranslation(q.x, 0.05, q.z); pkts.setMatrixAt(i, tmpM); });
