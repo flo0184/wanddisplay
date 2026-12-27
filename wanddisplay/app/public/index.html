@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-27-energie-check">
+<meta name="dashboard-version" content="2026-12-27-next-gen">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -2925,6 +2925,85 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(1) { height: 1.9vmin; }
 html.panel.pidle-a #idle .pc-eq i:nth-child(2) { height: 3.5vmin; }
 html.panel.pidle-a #idle .pc-eq i:nth-child(3) { height: 5vmin; }
 html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
+/* ---------- Homera Next Gen (ab 1.30.0): 3D-Modell in der Mitte, Kacheln links und rechts */
+.ng-grid { position: relative; display: grid; grid-template-columns: minmax(240px, 270px) minmax(0, 1fr) minmax(240px, 270px); grid-template-rows: minmax(0, 1fr); gap: 14px; min-height: 440px; }
+/* das Modell liegt über die ganze Breite, die Kacheln schweben links und rechts darüber */
+.ng-col { grid-row: 1; position: relative; z-index: 1; display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow: hidden; pointer-events: none; }
+.ng-col > * { pointer-events: auto; }
+.ng-col .hm-card { background: var(--hm-head); -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); box-shadow: 0 14px 34px rgba(0, 0, 0, .28); }
+.ng-col:first-child { grid-column: 1; } .ng-col:last-child { grid-column: 3; }
+.ng-center { grid-row: 1; grid-column: 1 / -1; position: relative; min-width: 0; }
+#ng-slot { position: absolute; inset: 0; }
+.ng-stage { position: absolute; inset: 0; }
+.ng-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.ng-load { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--hm-muted); font-size: 15px; }
+.ng-tags { position: absolute; inset: 0; pointer-events: none; }
+.ng-tag { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.ng-tag[hidden] { display: none; }
+.ng-pin { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #e9a23b; box-shadow: 0 0 0 4px rgba(233, 162, 59, .25); }
+.ng-lead { position: absolute; left: -1px; top: -24px; height: 24px; border-left: 2px dotted #e9a23b; }
+.ng-bub { position: absolute; left: 0; top: -26px; transform: translate(-50%, -100%); pointer-events: auto; display: grid; justify-items: center; gap: 4px; padding: 0; border: 0; background: none; color: var(--hm-text); font: inherit; }
+.ng-ic { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; background: var(--hm-head); border: 1px solid var(--hm-card-border); color: var(--hm-muted);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 8px 22px rgba(0, 0, 0, .28); transition: background .25s, color .25s, transform .15s; }
+.ng-ic svg { width: 20px; height: 20px; }
+.ng-bub:active .ng-ic { transform: scale(.92); }
+.ng-tag.on .ng-ic { background: #f6c64e; border-color: #f6c64e; color: #3a2a05; box-shadow: 0 8px 24px rgba(246, 198, 78, .45); }
+.ng-tag.run .ng-ic { background: var(--hm-accent); border-color: var(--hm-accent); color: #fff; }
+.ng-val { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--hm-head); border: 1px solid var(--hm-card-border); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ng-val:empty { display: none; }
+.ng-moods { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: var(--hm-head); border: 1px solid var(--hm-card-border);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 10px 28px rgba(0, 0, 0, .3); max-width: calc(100% - 20px); overflow-x: auto; scrollbar-width: none; }
+.ng-moods::-webkit-scrollbar { display: none; }
+.ng-moods button { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 13px; border-radius: 999px; color: var(--hm-text); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.ng-moods button svg { width: 17px; height: 17px; }
+.ng-moods button[aria-pressed="true"] { background: var(--hm-accent); color: var(--hm-accent-ink); }
+.ng-moods button:disabled { opacity: .4; }
+.ng-moods .sep { width: 1px; margin: 8px 2px; background: var(--hm-card-border); flex: none; }
+@media (max-width: 1250px) { .ng-moods button span { display: none; } .ng-moods button { padding: 0 12px; } }
+.ng-card { display: block; width: 100%; padding: 16px; text-align: left; color: var(--hm-text); font: inherit; min-height: 0; }
+.ng-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.ng-h b { font-size: 15px; font-weight: 700; }
+.ng-live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--hm-muted); }
+.ng-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--hm-mint); }
+.ng-live i.tip { background: #f0b43c; } .ng-live i.alert { background: var(--hm-coral); }
+.ng-big b { font-size: 34px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.05; }
+.ng-big small { display: block; font-size: 13px; color: var(--hm-muted); margin-top: 2px; }
+.ng-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.ng-3 span { display: grid; gap: 2px; padding: 10px; border-radius: 14px; background: var(--hm-well); }
+.ng-3 i { color: var(--hm-muted); } .ng-3 .pv i { color: #f0b43c; }
+.ng-3 svg { width: 17px; height: 17px; }
+.ng-3 b { font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; } .ng-3 small { font-size: 11.5px; color: var(--hm-muted); }
+.ng-tip { margin: 12px 0 0; font-size: 13px; color: var(--hm-muted); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ng-tip.alert { color: var(--hm-coral); } .ng-tip.tip { color: #f0b43c; }
+.ng-leg { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--hm-muted); }
+.ng-leg i { width: 8px; height: 8px; border-radius: 3px; background: #f0b43c; margin-left: 6px; } .ng-leg i.ld { background: #6aa6ef; }
+.ng-chart { width: 100%; height: 92px; display: block; overflow: visible; }
+.ng-chart line { stroke: var(--hm-card-border); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ng-chart line.now { stroke: var(--hm-muted); stroke-dasharray: 3 3; }
+.ng-chart .pva { fill: rgba(240, 180, 60, .25); } .ng-chart .pvl { fill: none; stroke: #f0b43c; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.ng-chart .ld { fill: none; stroke: #6aa6ef; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.ng-ax { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--hm-faint); margin-top: 3px; }
+.ng-kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+.ng-kpi b { font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; } .ng-kpi em { font-style: normal; font-size: 11px; color: var(--hm-muted); margin-left: 2px; }
+.ng-kpi small { display: block; font-size: 11.5px; color: var(--hm-muted); }
+.ng-run { flex: 1 1 auto; overflow: hidden; }
+.ng-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 0; text-align: left; color: var(--hm-text); font: inherit; border-top: 1px solid var(--hm-card-border); }
+.ng-h + .ng-row { border-top: 0; padding-top: 0; }
+.ng-ri { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--hm-well); color: var(--hm-muted); flex: none; }
+.ng-ri svg { width: 19px; height: 19px; }
+.ng-row.on .ng-ri { background: var(--hm-accent); color: #fff; } .ng-row.warn .ng-ri { background: var(--hm-coral); color: var(--hm-coral-ink); }
+.ng-rt { display: grid; min-width: 0; flex: 1; } .ng-rt b { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ng-rt small { font-size: 12.5px; color: var(--hm-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.ng-bar { display: block; height: 4px; border-radius: 2px; background: var(--hm-well); margin-top: 5px; overflow: hidden; } .ng-bar i { display: block; height: 100%; background: var(--hm-accent); border-radius: inherit; }
+.ng-act { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--hm-well); color: var(--hm-text); flex: none; }
+.ng-act svg { width: 16px; height: 16px; }
+.ng-act.txt { width: auto; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--hm-accent); color: #fff; }
+.ng-clim { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ng-clim .ng-h { grid-column: 1 / -1; margin-bottom: 2px; }
+.ng-cl { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 8px; border-radius: 14px; background: var(--hm-well); min-width: 0; }
+.ng-cl .ng-ri { grid-row: 1 / 3; width: 30px; height: 30px; border-radius: 10px; background: none; }
+.ng-cl small { font-size: 11.5px; color: var(--hm-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ng-cl b { font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 </style>
 <script>document.documentElement.lang = "de"; try { var t = /[?&]modus=klassisch/.test(location.search) ? (localStorage.getItem('theme') || 'nacht') : 'nacht', au = localStorage.getItem('themeAuto') === '1', n = new Date(), h = n.getHours() + n.getMinutes() / 60; document.documentElement.dataset.theme = (au && t !== 'nacht' && (h >= 20.5 || h < 6.5)) ? 'nacht' : t; } catch (e) { document.documentElement.dataset.theme = 'nacht'; }</script>
 
@@ -3544,12 +3623,20 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
           L('uRail Deckenspot 3', { on: true, brightness: 55, colorTemperature: 370, ...CT }),
           L('uRail Deckenspot 4', { on: false, brightness: 55, colorTemperature: 370, ...CT }),
           { id: id(), kind: 'light', name: 'Vitrine', on: false },
+          L('Ambilight TV', { on: true, brightness: 35, color: { hue: 220, saturation: 60 } }),
+          L('Christbaum', { on: true, brightness: 100 }),
           { id: id(), kind: 'outlet', name: 'Fernseher', on: true, inUse: true },
           S('Sonos Arc', { playing: true, volume: 24, track: 'Kammerton Quartett – Nachtfahrt', title: 'Nachtfahrt', artist: 'Kammerton Quartett', album: 'Lichter der Stadt', source: 'Spotify', speakers: ['media_player.sonos_arc', 'media_player.symfonisk_kuche'], art: DEMO_ART('#1d3b5a', '#e2814a'), position: 74, duration: 251, positionAt: new Date().toISOString(), shuffle: false, repeat: 'off', can: { prev: true, next: true, seek: true, shuffle: true, repeat: true, stop: true } }),
           { id: id(), kind: 'temperature', name: 'Temperatur', value: 21.4 },
           { id: id(), kind: 'humidity', name: 'Luftfeuchte', value: 46 },
         ] },
         { name: 'Küche', devices: [
+          L('Küche Deckenlicht', { on: true, brightness: 100, colorTemperature: 300, ...CT }),
+          L('Pendellampe Esstisch', { on: true, brightness: 60, colorTemperature: 370, ...CT }),
+          L('Esstisch Spot 1', { on: true, brightness: 50, colorTemperature: 370, ...CT }),
+          L('Esstisch Spot 2', { on: true, brightness: 50, colorTemperature: 370, ...CT }),
+          L('Esstisch Spot 3', { on: false, brightness: 50, colorTemperature: 370, ...CT }),
+          L('Gradient Sideboard', { on: true, brightness: 35, color: { hue: 32, saturation: 85 } }),
           L('Spots', { on: true, brightness: 85 }),
           L('Arbeitsplatte', { brightness: 100 }),
           { id: id(), kind: 'outlet', name: 'Kaffeemaschine', on: false },
@@ -6519,7 +6606,487 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
   }
   const hmUseScore = (id) => { const u = hmUse[id]; return u ? u.n * Math.pow(.5, (Date.now() - u.t) / HM_HALF) : 0; };
   const hmIsOn = (d) => (['light', 'outlet', 'switch'].includes(d.kind) && d.on) || (d.kind === 'media' && d.playing) || (d.kind === 'appliance' && ['run', 'pause', 'delayed', 'action'].includes(d.op));
+  // ---------------------------------------------------------------- Homera Next Gen (ab 1.30.0)
+  // Wand-iPad: Übersicht als isometrisches 3D-Modell des offenen Bereichs (Wohnen + Wohnküche, nach Grundriss EG),
+  // Lampen und Geräte mit echten Zuständen, ringsum Kacheln. Einschalten: Einstellungen → Homera Next Gen.
+  const NG_OK = HOMERA && !PHONE && !PANEL;
+  const ngOn = () => NG_OK && store.get('hmNext') === '1';
+  const NG_BIND = {
+    urail: { re: /u-?rail/i, name: 'uRail Spots' },
+    steh: { re: /^stehlampe( switchbot)?$/i, room: /wohn/i, name: 'Stehlampe' },
+    sideb: { re: /lightstrip tv/i, name: 'Lightstrip TV' },
+    ambi: { re: /ambilight/i, name: 'Ambilight TV', ic: 'tv' },
+    baum: { re: /christbaum/i, name: 'Christbaum', ic: 'sparkle' },
+    pendel: { re: /pendel/i, name: 'Pendellampe' },
+    esst: { re: /esstisch spot/i, name: 'Esstisch Spots' },
+    gradient: { re: /gradient/i, name: 'Gradient Sideboard' },
+    kueche: { re: /k(ü|ue)che deckenlicht/i, name: 'Küche Deckenlicht' },
+    dish: { re: /geschirr/i, kind: 'appliance', name: 'Geschirrspüler', ic: 'dishwasher' },
+    ofen: { re: /backofen/i, kind: 'appliance', name: 'Backofen', ic: 'oven' },
+    sonos: { re: /sonos/i, kind: 'media', room: /wohn/i, name: 'Sonos', ic: 'media' },
+  };
+  function ngDevs(key) {
+    const b = NG_BIND[key], kind = b.kind || 'light';
+    return all().filter((d) => d.kind === kind && b.re.test(d.name) && (!b.room || b.room.test((roomOf(d) || {}).name || '')));
+  }
+  const ngMembers = (list) => list.flatMap((d) => (d.members && d.members.length ? d.members : [d]));
+  function ngColor(css, T) {
+    const c = new T.Color(0xffd2a1), n = String(css || '').match(/[\d.]+/g);
+    if (!n || n.length < 3) return c;
+    if (/^hsl/.test(css)) c.setHSL(+n[0] / 360, Math.min(1, +n[1] / 100), 0.6); else c.setRGB(+n[0] / 255, +n[1] / 255, +n[2] / 255);
+    return c;
+  }
+  function ngLightState(key) {
+    const list = ngDevs(key), ms = ngMembers(list), on = ms.filter((d) => d.on);
+    const bri = (d) => (d.brightness != null ? clamp(d.brightness, 1, 100) : 100);
+    const num = (d) => { const m = String(d.name).match(/(\d+)\s*$/); return m ? +m[1] : 0; };
+    return {
+      list, on: on.length > 0, b: on.length ? Math.round(on.reduce((s0, d) => s0 + bri(d), 0) / on.length) : 0,
+      color: on.length ? hmLightColor(on) : '#efe2c9',
+      spots: ms.map((d) => ({ n: num(d), on: Boolean(d.on), b: d.on ? bri(d) : 0 })).sort((a, c) => a.n - c.n),
+    };
+  }
+  function ngToggle(key) {
+    const list = ngDevs(key); if (!list.length) return;
+    const anyOn = ngMembers(list).some((d) => d.on);
+    list.forEach((d) => { if (Boolean(d.on) === anyOn || (d.members && anyOn)) toggle(d); });
+    haptic();
+  }
+
+  // ---------- Kacheln rund um das Modell
+  function ngEnergyNow(e) {
+    if (!e) return '';
+    const t = e.tip, lvl = t && t.level === 'alert' ? 'alert' : t && t.level === 'tip' ? 'tip' : 'ok';
+    const g = e.gridImport > 20 ? ['Netzbezug', e.gridImport] : e.gridExport > 20 ? ['Einspeisung', e.gridExport] : ['Netz', 0];
+    const bat = e.battery && e.battery.soc != null ? `<span><i>${svg('battery', 2)}</i><b>${Math.round(e.battery.soc)} %</b><small>Akku</small></span>` : '';
+    return `<button type="button" class="hm-card ng-card ng-en" data-view="energy" aria-label="Energie öffnen">
+      <div class="ng-h"><b>Energie jetzt</b><span class="ng-live"><i class="${lvl}"></i>live</span></div>
+      <div class="ng-big"><b>${fmtW(e.house)}</b><small>Verbrauch im Haus</small></div>
+      <div class="ng-3"><span class="pv"><i>${svg('sun', 2)}</i><b>${fmtW(e.pv)}</b><small>Sonne</small></span><span><i>${svg('grid', 2)}</i><b>${fmtW(g[1])}</b><small>${g[0]}</small></span>${bat}</div>
+      <p class="ng-tip ${lvl}">${esc(lvl === 'ok' ? 'Energie im üblichen Rahmen' : t.title)}</p></button>`;
+  }
+  function ngEnergyDay(e) {
+    if (!e) return '';
+    const hist = (e.hist || []).filter((p) => p && p.t), t = e.today || {};
+    const day0 = new Date(); day0.setHours(0, 0, 0, 0);
+    const W = 260, Hh = 92, peak = Math.max(1000, ...hist.map((p) => Math.max(p.pv || 0, p.house || 0)));
+    const X = (ts) => ((ts - day0.getTime()) / 864e5) * W, Y = (w) => Hh - 4 - (w / peak) * (Hh - 10);
+    const line = (k) => hist.filter((p) => p[k] != null).map((p, i) => `${i ? 'L' : 'M'}${X(p.t).toFixed(1)},${Y(p[k]).toFixed(1)}`).join('');
+    const pv = line('pv'), hs = line('house');
+    const pvA = pv ? `${pv}L${X(hist.filter((p) => p.pv != null).slice(-1)[0].t).toFixed(1)},${Hh}L${X(hist.find((p) => p.pv != null).t).toFixed(1)},${Hh}Z` : '';
+    const nowX = X(Date.now());
+    const kpi = (l, v, u) => `<span><b>${v}<em>${u}</em></b><small>${l}</small></span>`;
+    return `<button type="button" class="hm-card ng-card ng-day" data-view="energy" aria-label="Energie heute öffnen">
+      <div class="ng-h"><b>Heute</b><span class="ng-leg"><i class="pv"></i>Sonne<i class="ld"></i>Verbrauch</span></div>
+      <svg class="ng-chart" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" aria-hidden="true">
+        ${[0.25, 0.5, 0.75].map((f) => `<line x1="${W * f}" x2="${W * f}" y1="0" y2="${Hh}"/>`).join('')}
+        ${pvA ? `<path class="pva" d="${pvA}"/>` : ''}${pv ? `<path class="pvl" d="${pv}"/>` : ''}${hs ? `<path class="ld" d="${hs}"/>` : ''}
+        <line class="now" x1="${nowX.toFixed(1)}" x2="${nowX.toFixed(1)}" y1="0" y2="${Hh}"/></svg>
+      <div class="ng-ax"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+      <div class="ng-kpi">${kpi('erzeugt', fmtKWh(t.production), 'kWh')}${kpi('verbraucht', fmtKWh(t.consumption), 'kWh')}${kpi('Eigenverbr.', t.selfUse != null ? Math.round(t.selfUse * 100) : '–', '%')}</div></button>`;
+  }
+  function ngRunning() {
+    const rows = [];
+    all().filter((d) => d.kind === 'appliance' && (hmIsOn(d) || d.op === 'finished')).forEach((a) => {
+      const i = applInfo(a), run = hmIsOn(a);
+      rows.push(`<button type="button" class="ng-row${run ? ' on' : ''}" data-detail="${esc(a.id)}"><span class="ng-ri">${svg(applIcon(a), 2)}</span><span class="ng-rt"><b>${esc(a.name)}</b><small>${esc(run && a.remaining != null ? `noch ${durShort(a.remaining)} · bis ${tFmt.format(new Date(Date.now() + a.remaining * 1000))}` : i.line || i.big || '')}</small>${run && a.progress != null ? `<i class="ng-bar"><i style="width:${Math.round(a.progress)}%"></i></i>` : ''}</span></button>`);
+    });
+    medias().filter((m) => m.playing).slice(0, 2).forEach((m) => {
+      rows.push(`<button type="button" class="ng-row on" data-play="${esc(m.id)}" aria-label="${esc(m.name)} pausieren"><span class="ng-ri">${svg('media', 2)}</span><span class="ng-rt"><b>${esc(m.title || m.track || m.name)}</b><small>${esc([m.artist, m.name].filter(Boolean).join(' · '))}</small></span><span class="ng-act">${svg('pause', 2)}</span></button>`);
+    });
+    all().filter((d) => d.kind === 'lock').slice(0, 1).forEach((l) => {
+      const locked = ['locked', 'locking'].includes(l.state);
+      rows.push(`<div class="ng-row${locked ? '' : ' warn'}"><span class="ng-ri">${svg(locked ? 'lock' : 'unlock', 2)}</span><span class="ng-rt"><b>${esc(l.name)}</b><small>${locked ? 'Versperrt' : l.state === 'unlocked' ? 'Aufgesperrt' : esc(l.state || '')}</small></span>${!locked && l.canLock ? `<button type="button" class="ng-act txt" data-lock="${esc(l.id)}">Zusperren</button>` : ''}</div>`);
+    });
+    const open = data.rooms.filter((r) => moodRooms().includes(r.name)).flatMap((r) => litOf(r.devices));
+    rows.push(`<div class="ng-row${open.length ? ' on' : ''}"><span class="ng-ri">${svg('light', 2)}</span><span class="ng-rt"><b>${open.length ? `${open.length} ${open.length === 1 ? 'Licht' : 'Lichter'} an` : 'Alle Lichter aus'}</b><small>Wohnen, Essen, Küche</small></span></div>`);
+    return `<div class="hm-card ng-card ng-run"><div class="ng-h"><b>Im Haus</b></div>${rows.join('')}</div>`;
+  }
+  function ngClimate() {
+    const wz = data.rooms.find((r) => /wohn/i.test(r.name));
+    const t = wz && wz.devices.find((d) => d.kind === 'temperature' && d.value != null);
+    const h = wz && wz.devices.find((d) => d.kind === 'humidity' && d.value != null);
+    const w = data.weather, n = w && w.now, td = w && (w.days || [])[0];
+    const cell = (ic, l, v) => `<div class="ng-cl"><span class="ng-ri">${svg(ic, 2)}</span><small>${l}</small><b>${v}</b></div>`;
+    const cells = [
+      t ? cell('thermo', 'Wohnzimmer', `${nf.format(Math.round(t.value * 10) / 10)}°`) : '',
+      h ? cell('humidity', 'Luftfeuchte', `${Math.round(h.value)} %`) : '',
+      n && n.temp != null ? cell('sun', `Außen · ${esc(wxOf(n.code, n.day)[0])}`, `${degTxt(n.temp)}°`) : '',
+      td && td.max != null ? cell('clock', 'Heute', `${degTxt(td.max)}° / ${degTxt(td.min)}°`) : '',
+    ].filter(Boolean);
+    if (!cells.length) return '';
+    return `<div class="hm-card ng-card ng-clim"><div class="ng-h"><b>Klima</b></div>${cells.join('')}</div>`;
+  }
+  function ngFavHtml() {
+    const list = moodList(), act = moodActiveId(), e = data.energy;
+    const moods = list.length ? `<div class="ng-moods" role="group" aria-label="Stimmung">${list.map((m) => `<button type="button" data-mood="${esc(m.id)}" aria-pressed="${m.id === act}"${m.fault ? ' disabled' : ''}>${svg(MOOD_ICON(m.name), 1.9)}<span>${esc(m.name)}</span></button>`).join('')}<i class="sep"></i><button type="button" data-mood-off aria-label="Alles aus" ${data.moods && data.moods.anyOn ? '' : 'disabled'}>${svg('power', 2)}</button></div>` : '';
+    return `<div class="ng-grid" id="ng-grid">
+      <div class="ng-col">${ngEnergyNow(e)}${ngEnergyDay(e)}</div>
+      <div class="ng-center"><div id="ng-slot"></div>${moods}</div>
+      <div class="ng-col">${ngRunning()}${ngClimate()}</div></div>`;
+  }
+
+  // ---------- 3D-Bühne: bleibt über alle Neuzeichnungen erhalten und wird in den jeweils neuen Platzhalter gehängt
+  let ngStage = null, ngS = null, ngLoading = null, ngRaf = 0, ngLast = 0, ngTags = {};
+  function ngLoad() {
+    if (window.THREE && window.THREE.OrbitControls) return Promise.resolve();
+    const one = (src) => new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+    return (window.THREE ? Promise.resolve() : one('vendor/three.min.js')).then(() => one('vendor/OrbitControls.js'));
+  }
+  const ngActive = () => Boolean(ngS && ngOn() && view === 'fav' && ngStage && ngStage.isConnected && document.visibilityState === 'visible' && $('idle').hidden);
+  function ngKick() { if (!ngRaf && ngActive()) ngRaf = requestAnimationFrame(ngLoop); }
+  function ngLoop(ts) {
+    ngRaf = 0;
+    if (!ngActive()) return;
+    if (ts - ngLast > 32) { ngLast = ts; ngS.frame(ts / 1000); ngPlaceTags(); }
+    ngRaf = requestAnimationFrame(ngLoop);
+  }
+  document.addEventListener('visibilitychange', () => ngKick());
+  function ngFit() {
+    const g = $('ng-grid'), main = $('main'); if (!g || !main) return;
+    const top = g.getBoundingClientRect().top - main.getBoundingClientRect().top;
+    g.style.height = `${Math.max(440, main.clientHeight - top - 104)}px`;
+  }
+  function ngResize() {
+    if (!ngS || !ngStage) return;
+    const w = ngStage.clientWidth, h = ngStage.clientHeight, col = document.querySelector('#ng-grid .ng-col');
+    // das Modell füllt die Lücke zwischen den Kacheln und reicht ein Stück darunter
+    const frac = clamp((w - 2 * (col ? col.offsetWidth : 0) + 110) / w, 0.4, 1);
+    if (w > 10 && h > 10 && (w !== ngS.w || h !== ngS.h || frac !== ngS.f)) ngS.resize(w, h, frac);
+  }
+  window.addEventListener('resize', () => { if (ngOn() && $('ng-grid')) { ngFit(); ngResize(); } });
+  function ngMount() {
+    const slot = $('ng-slot');
+    if (!slot) return;
+    if (!ngStage) {
+      ngStage = document.createElement('div'); ngStage.className = 'ng-stage';
+      ngStage.innerHTML = '<canvas aria-label="3D-Ansicht Wohnen und Wohnküche"></canvas><div class="ng-tags"></div><p class="ng-load">3D-Ansicht wird geladen …</p>';
+    }
+    if (ngStage.parentNode !== slot) slot.appendChild(ngStage);
+    ngFit();
+    if (!ngS) {
+      if (!ngLoading) {
+        ngLoading = ngLoad().then(() => {
+          ngS = ngScene(window.THREE, ngStage.querySelector('canvas'));
+          const l = ngStage.querySelector('.ng-load'); if (l) l.remove();
+          ngResize(); ngSync(); ngKick();
+        }).catch(() => { const l = ngStage.querySelector('.ng-load'); if (l) l.textContent = 'Die 3D-Ansicht konnte nicht geladen werden.'; ngLoading = null; });
+      }
+      return;
+    }
+    ngResize(); ngSync(); ngKick();
+  }
+  function ngSync() {
+    if (!ngS) return;
+    const h = new Date().getHours() + new Date().getMinutes() / 60;
+    const night = h < 7.5 || h >= 16.75;
+    const st = {};
+    for (const k of Object.keys(NG_BIND)) if (!NG_BIND[k].kind) st[k] = ngLightState(k);
+    ngS.set(st, night);
+    // Kacheln
+    const layer = ngStage.querySelector('.ng-tags');
+    for (const k of Object.keys(NG_BIND)) {
+      const b = NG_BIND[k], list = ngDevs(k);
+      let t = ngTags[k];
+      if (!list.length) { if (t) t.el.hidden = true; continue; }
+      if (!t) {
+        const el = document.createElement('div'); el.className = 'ng-tag';
+        el.innerHTML = '<i class="ng-lead"></i><i class="ng-pin"></i><button type="button" class="ng-bub"><span class="ng-ic"></span><span class="ng-val"></span></button>';
+        layer.appendChild(el);
+        t = ngTags[k] = { el, btn: el.querySelector('.ng-bub'), ic: el.querySelector('.ng-ic'), val: el.querySelector('.ng-val'), icon: '' };
+      }
+      t.el.hidden = false;
+      const btn = t.btn; let on = false, val = '', label = b.name, icon = b.ic || 'light';
+      ['data-toggle', 'data-ng-toggle', 'data-detail', 'data-play'].forEach((a) => btn.removeAttribute(a));
+      if (!b.kind) {
+        const s = st[k]; on = s.on; val = on ? `${s.b} %` : '';
+        label = `${b.name}: ${on ? `an, ${s.b} Prozent` : 'aus'}`;
+        if (list.length === 1) btn.setAttribute('data-toggle', list[0].id); else btn.setAttribute('data-ng-toggle', k);
+        btn.setAttribute('role', 'switch'); btn.setAttribute('aria-checked', String(on));
+      } else if (b.kind === 'appliance') {
+        const a = list[0]; on = hmIsOn(a); icon = applIcon(a);
+        val = on && a.remaining != null ? durShort(a.remaining) : a.op === 'finished' ? 'fertig' : '';
+        label = `${a.name}: ${on ? 'läuft' : 'aus'}`; btn.setAttribute('data-detail', a.id); btn.removeAttribute('role');
+      } else {
+        const m = list[0]; on = Boolean(m.playing); val = on ? 'läuft' : '';
+        label = `${m.name}: ${on ? 'spielt, pausieren' : 'abspielen'}`; btn.setAttribute('data-play', m.id); btn.removeAttribute('role');
+      }
+      t.el.classList.toggle('on', on && !b.kind); t.el.classList.toggle('run', on && Boolean(b.kind));
+      if (t.icon !== icon) { t.ic.innerHTML = svg(icon, 2); t.icon = icon; }
+      t.val.textContent = val; btn.setAttribute('aria-label', label);
+    }
+    ngPlaceTags();
+  }
+  function ngPlaceTags() {
+    if (!ngS) return;
+    for (const [k, t] of Object.entries(ngTags)) {
+      if (t.el.hidden) continue;
+      const p = ngS.project(k); if (!p) continue;
+      t.el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
+    }
+  }
+
+  // ---------- das Modell selbst (Maße in m: x nach Osten, z nach Süden; Wohnen 4,02 × 5,93, Wohnküche 4,02 × 3,70)
+  function ngScene(T, canvas) {
+    const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setClearColor(0x000000, 0);
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+    const scene = new T.Scene();
+    const H = 2.55, X1 = 4.02, ZP = 5.93, ZK0 = 6.05, Z1 = 9.75;
+    const CENTER = new T.Vector3(2.0, 1.5, 4.9), HOME = new T.Vector3(-15, 12.5, 3.2);
+    const cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+    cam.position.copy(CENTER).add(HOME); cam.lookAt(CENTER);
+    const controls = new T.OrbitControls(cam, canvas);
+    controls.target.copy(CENTER); controls.enablePan = false; controls.enableDamping = true; controls.dampingFactor = 0.08;
+    controls.minPolarAngle = 0.55; controls.maxPolarAngle = 1.2; controls.rotateSpeed = 0.55;
+    const AZ0 = Math.atan2(HOME.x, HOME.z);
+    controls.minAzimuthAngle = AZ0 - 0.7; controls.maxAzimuthAngle = AZ0 + 0.7; controls.minZoom = 0.8; controls.maxZoom = 2.4;
+    let touched = 0; controls.addEventListener('start', () => { touched = Date.now(); }); controls.addEventListener('end', () => { touched = Date.now(); });
+    controls.update();
+
+    const hemi = new T.HemisphereLight(0xffffff, 0xd9cbb5, 0.5); scene.add(hemi);
+    const amb = new T.AmbientLight(0xffffff, 0.15); scene.add(amb);
+    const sun = new T.DirectionalLight(0xfff1dc, 1.05);
+    sun.position.set(-7, 10, 5); sun.target.position.copy(CENTER); scene.add(sun.target);
+    sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+    Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 30 }); scene.add(sun);
+
+    const M = (c, o = {}) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.85, metalness: 0 }, o));
+    const E = (c) => M(0x222222, { emissive: c, emissiveIntensity: 0 });
+    const mat = {
+      wall: M(0xf4f1ec), grey: M(0xa6a39d), cut: M(0xe6e1d8), plinth: M(0xd8d1c5),
+      sofa: M(0x9db39a, { roughness: 1 }), sofa2: M(0x93aa90, { roughness: 1 }), pillow: M(0xf6f3ec, { roughness: 1 }),
+      oak: M(0xb98448, { roughness: 0.55 }), walnut: M(0x6f4428, { roughness: 0.5 }), cream: M(0xf2ecdf, { roughness: 0.45 }),
+      black: M(0x1c1c1e, { roughness: 0.5, metalness: 0.2 }), stove: M(0x3b3d40, { roughness: 0.6, metalness: 0.2 }),
+      steel: M(0xc8ccd0, { metalness: 0.75, roughness: 0.3 }), white: M(0xfbfbfa, { roughness: 0.6 }),
+      glass: new T.MeshStandardMaterial({ color: 0xcfe4ee, transparent: true, opacity: 0.32, roughness: 0.05 }),
+      frame: M(0xfafafa, { roughness: 0.4 }), screen: M(0x0f1115, { roughness: 0.25, metalness: 0.2 }),
+      tree: M(0x2d5a37, { roughness: 1 }), leaf: M(0x3d7d48, { roughness: 0.9 }), trunk: M(0x5a3d26), pot: M(0xf3f3f1),
+      pole: M(0x8c6a45, { roughness: 1 }), blind: M(0xf7f5f0, { roughness: 1 }), diele: M(0xdcd6cc),
+    };
+    // Holzboden als gezeichnete Textur
+    const wood = (() => {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 1024; const g = c.getContext('2d'); const pw = 128;
+      for (let i = 0; i < 4; i++) {
+        let y = -((i * 211) % 380);
+        while (y < 1024) {
+          const len = 300 + ((i * 97 + y * 13) % 220 + 220) % 220, l = 52 + ((i * 31 + Math.abs(y) * 7) % 13);
+          g.fillStyle = `hsl(${28 + (i % 2)}, 46%, ${l}%)`; g.fillRect(i * pw, y, pw, len);
+          for (let k = 0; k < 16; k++) {
+            g.strokeStyle = `rgba(95,55,25,${0.05 + 0.08 * ((k * 13 + i) % 5) / 5})`; g.lineWidth = 1 + (k % 3);
+            const xx = i * pw + ((k * 37 + Math.abs(y)) % pw);
+            g.beginPath(); g.moveTo(xx, y); g.bezierCurveTo(xx + 7, y + len * 0.3, xx - 7, y + len * 0.6, xx + 3, y + len); g.stroke();
+          }
+          g.fillStyle = 'rgba(55,32,14,.45)'; g.fillRect(i * pw, y, pw, 2); y += len;
+        }
+        g.fillStyle = 'rgba(55,32,14,.35)'; g.fillRect(i * pw, 0, 2, 1024);
+      }
+      const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.encoding = T.sRGBEncoding; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t;
+    })();
+    function box(x0, y0, z0, x1, y1, z1, m, cast = true, recv = true, parent = scene) {
+      const o = new T.Mesh(new T.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m);
+      o.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); o.castShadow = cast; o.receiveShadow = recv; parent.add(o); return o;
+    }
+    function cyl(x, y0, z, r, h, m, seg = 16, r2) {
+      const o = new T.Mesh(new T.CylinderGeometry(r2 == null ? r : r2, r, h, seg), m);
+      o.position.set(x, y0 + h / 2, z); o.castShadow = true; o.receiveShadow = true; scene.add(o); return o;
+    }
+    function wall(axis, a0, a1, t0, t1, holes, m, h = H) {
+      let cur = a0; holes = (holes || []).slice().sort((p, q) => p.a - q.a);
+      const seg = (s, e, y0, y1) => { if (e - s < 0.001 || y1 - y0 < 0.001) return; if (axis === 'x') box(s, y0, t0, e, y1, t1, m); else box(t0, y0, s, t1, y1, e, m); };
+      for (const o of holes) { seg(cur, o.a, 0, h); seg(o.a, o.b, 0, Math.min(o.y0, h)); if (o.y1 < h) seg(o.a, o.b, o.y1, h); cur = o.b; }
+      seg(cur, a1, 0, h);
+      for (const o of holes) {
+        if (!o.glass) continue;
+        const y1 = Math.min(o.y1, h), y0 = Math.min(o.y0, h); if (y1 - y0 < 0.05) continue;
+        const tm = (t0 + t1) / 2, f = 0.05;
+        const B = axis === 'x' ? (a, b, ya, yb, d) => box(a, ya, tm - d, b, yb, tm + d, d < 0.01 ? mat.glass : mat.frame, d >= 0.01, d >= 0.01)
+          : (a, b, ya, yb, d) => box(tm - d, ya, a, tm + d, yb, b, d < 0.01 ? mat.glass : mat.frame, d >= 0.01, d >= 0.01);
+        B(o.a, o.b, y0, y1, 0.002); B(o.a, o.a + f, y0, y1, 0.03); B(o.b - f, o.b, y0, y1, 0.03);
+        if (o.y1 <= h) B(o.a, o.b, y1 - f, y1, 0.03);
+        if (o.y0 > 0) B(o.a, o.b, y0, y0 + f, 0.03);
+        if (o.mid) B((o.a + o.b) / 2 - f / 2, (o.a + o.b) / 2 + f / 2, y0, y1, 0.03);
+      }
+    }
+    // Sockel, Boden, Wände
+    box(-0.42, -0.22, -0.42, X1 + 0.32, 0, Z1 + 0.42, mat.plinth, false, true);
+    const floor = new T.Mesh(new T.PlaneGeometry(X1, Z1), M(0xffffff, { map: wood, roughness: 0.55 }));
+    floor.rotation.x = -Math.PI / 2; floor.position.set(X1 / 2, 0.002, Z1 / 2); floor.receiveShadow = true; wood.repeat.set(X1 / 0.76, Z1 / 1.6); scene.add(floor);
+    wall('x', -0.3, X1 + 0.2, -0.3, 0, [{ a: 0.95, b: 2.43, y0: 0.92, y1: 2.24, glass: true, mid: true }], mat.wall);
+    wall('z', -0.3, ZP, X1, X1 + 0.2, [{ a: 4.55, b: 5.75, y0: 0, y1: 2.05 }], mat.wall);
+    box(X1 - 0.004, 0, 0, X1, H, 4.55, mat.grey, false, true);
+    box(X1 + 0.2, 0, 4.4, X1 + 1.3, 0.01, 5.9, mat.diele, false, true); box(X1 + 1.3, 0, 4.4, X1 + 1.42, H, 5.9, mat.wall);
+    wall('z', ZP, Z1 + 0.3, X1, X1 + 0.2, [], mat.wall);
+    box(1.0, 1.55, -0.16, 2.38, 2.19, -0.13, mat.blind, false, false);
+    const CUT = 0.55;
+    wall('z', -0.3, Z1 + 0.3, -0.3, 0, [{ a: 0.6, b: 2.08, y0: 0.92, y1: 2.24, glass: true }, { a: 2.95, b: 4.93, y0: 0, y1: 2.2, glass: true, mid: true }, { a: 7.1, b: 8.58, y0: 0.92, y1: 2.24, glass: true }], mat.cut, CUT);
+    wall('x', -0.3, X1 + 0.2, Z1, Z1 + 0.3, [{ a: 2.15, b: 3.25, y0: 0.95, y1: 2.2 }], mat.cut, CUT);
+    box(0, 0, ZP, 0.38, H, ZK0, mat.wall); box(3.63, 0, ZP, X1, H, ZK0, mat.wall);
+
+    // Wohnen: Ecksofa (Ecke West/Nord, offen zum TV), Couchtisch, Sideboard mit TV und Sonos, Kaminofen, Stehlampe, Monstera, Christbaum
+    box(0.05, 0, 0.05, 1.0, 0.42, 2.75, mat.sofa); box(0.05, 0.42, 0.05, 0.3, 0.8, 2.75, mat.sofa2);
+    box(1.0, 0, 0.05, 2.25, 0.42, 1.0, mat.sofa); box(0.3, 0.42, 0.05, 2.25, 0.8, 0.3, mat.sofa2);
+    box(0.3, 0.42, 2.52, 1.0, 0.62, 2.75, mat.sofa2); box(0.5, 0.42, 1.75, 0.9, 0.5, 2.25, mat.pillow);
+    box(1.45, 0.4, 1.35, 2.05, 0.44, 2.35, mat.walnut);
+    [[1.47, 1.37], [2.0, 1.37], [1.47, 2.3], [2.0, 2.3]].forEach(([x, z]) => box(x, 0, z, x + 0.025, 0.4, z + 0.025, mat.black));
+    box(3.6, 0.14, 0.95, X1, 0.6, 3.45, mat.white); box(3.58, 0.6, 0.93, X1, 0.63, 3.47, mat.oak);
+    box(3.965, 1.0, 1.3, X1 - 0.01, 1.78, 3.1, mat.screen);
+    const tvGlow = new T.MeshBasicMaterial({ color: 0x0f1115 }); box(3.962, 1.03, 1.33, 3.965, 1.75, 3.07, tvGlow, false, false);
+    box(3.7, 0.63, 1.72, 3.82, 0.7, 2.68, mat.black);
+    box(3.5, 0, 3.6, X1 - 0.04, 1.02, 4.1, mat.stove); box(3.495, 0.42, 3.68, 3.5, 0.86, 4.02, mat.screen, false, false);
+    cyl(3.75, 1.02, 3.85, 0.075, 0.95, mat.black);
+    { const r = new T.Mesh(new T.CylinderGeometry(0.075, 0.075, 0.3, 16), mat.black); r.rotation.z = Math.PI / 2; r.position.set(3.88, 1.92, 3.85); scene.add(r); }
+    box(2.32, 0, 0.04, 2.42, 0.03, 0.14, mat.black);
+    const stehMat = E(0xffc58a); box(2.36, 0.03, 0.08, 2.38, 1.62, 0.1, stehMat, false, false);
+    cyl(0.34, 0, 3.02, 0.17, 0.32, mat.pot, 20, 0.2); cyl(0.34, 0.32, 3.02, 0.022, 1.6, mat.pole, 8);
+    for (let i = 0; i < 11; i++) {
+      const a = i * 2.3, y = 0.55 + i * 0.12, r = 0.14 + (i % 3) * 0.05;
+      const lf = new T.Mesh(new T.SphereGeometry(0.13, 10, 6), mat.leaf);
+      lf.scale.set(1, 0.18, 0.75); lf.position.set(0.34 + Math.cos(a) * r, y, 3.02 + Math.sin(a) * r); lf.rotation.set(0.4 * Math.sin(a), a, 0.5 * Math.cos(a)); lf.castShadow = true; scene.add(lf);
+    }
+    const TX = 3.0, TZ = 4.62;
+    cyl(TX, 0, TZ, 0.27, 0.09, mat.black, 20); cyl(TX, 0.09, TZ, 0.05, 0.25, mat.trunk, 8);
+    [[0.3, 0.78, 0.66], [0.75, 0.7, 0.54], [1.15, 0.6, 0.42], [1.5, 0.5, 0.28], [1.8, 0.4, 0.15]].forEach(([y, h, r]) => { const c = new T.Mesh(new T.ConeGeometry(r, h, 12), mat.tree); c.position.set(TX, y + h / 2, TZ); c.castShadow = true; scene.add(c); });
+    const TWN = 90, twinkle = new T.InstancedMesh(new T.SphereGeometry(0.022, 6, 4), new T.MeshBasicMaterial({ color: 0xffffff }), TWN), tmpM = new T.Matrix4(), twBase = [];
+    const TW_COL = [0xffc46b, 0xff6b6b, 0x6bd0ff, 0x9dff7a, 0xd58cff, 0xffe28a];
+    for (let i = 0; i < TWN; i++) {
+      const t = i / TWN, y = 0.32 + t * 1.85, r = 0.68 * (1 - t) + 0.04, a = i * 2.39996;
+      tmpM.makeTranslation(TX + Math.cos(a) * r, y, TZ + Math.sin(a) * r); twinkle.setMatrixAt(i, tmpM);
+      twBase.push(new T.Color(TW_COL[i % TW_COL.length])); twinkle.setColorAt(i, twBase[i]);
+    }
+    scene.add(twinkle);
+    // Schienen mit Spots: jeder Spot hat eine eigene Linse und folgt seiner Leuchte in Home Assistant
+    function track(x, z0, z1) { box(x - 0.02, 2.47, z0, x + 0.02, 2.5, z1, mat.black, false, false); }
+    function spot(x, z, col) {
+      cyl(x, 2.22, z, 0.042, 0.2, mat.black, 12);
+      const m = E(col), l = new T.Mesh(new T.CircleGeometry(0.036, 14), m); l.rotation.x = Math.PI / 2; l.position.set(x, 2.218, z); scene.add(l); return m;
+    }
+    track(2.01, 0.45, 5.7); const urailMats = [];
+    for (let i = 0; i < 8; i++) urailMats.push(spot(2.01 + (i % 2 ? 0.07 : -0.07), 0.75 + i * 0.66, 0xffd2a1));
+    // Wohnküche: Esstisch mit Stühlen, Pendelleuchte, Schienen, Küchenzeile, durchgehende Insel, Sideboard mit Gradient
+    const DX = 1.15, DZ = 7.65;
+    { const t = new T.Mesh(new T.CylinderGeometry(1, 1, 0.035, 40), mat.oak); t.scale.set(0.47, 1, 0.98); t.position.set(DX, 0.745, DZ); t.castShadow = true; t.receiveShadow = true; scene.add(t); }
+    [[-0.25, -0.6], [0.25, -0.6], [-0.25, 0.6], [0.25, 0.6]].forEach(([dx, dz]) => cyl(DX + dx, 0, DZ + dz, 0.022, 0.73, mat.oak, 8, 0.03));
+    function chair(x, z, rot, m) {
+      const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g);
+      box(-0.21, 0.43, -0.2, 0.21, 0.47, 0.2, m, true, true, g);
+      [[-0.18, -0.17], [0.18, -0.17], [-0.18, 0.17], [0.18, 0.17]].forEach(([a, b]) => box(a - 0.015, 0, b - 0.015, a + 0.015, 0.43, b + 0.015, m, true, true, g));
+      for (let i = 0; i < 5; i++) { const a = -0.16 + i * 0.08; box(a - 0.01, 0.47, 0.16, a + 0.01, 0.8, 0.18, m, true, true, g); }
+      box(-0.22, 0.78, 0.13, 0.22, 0.84, 0.2, m, true, true, g);
+    }
+    chair(DX - 0.62, DZ - 0.42, Math.PI * 1.5, mat.black); chair(DX - 0.62, DZ + 0.42, -Math.PI / 2, mat.oak);
+    chair(DX + 0.62, DZ - 0.42, Math.PI / 2, mat.oak); chair(DX + 0.62, DZ + 0.42, Math.PI / 2, mat.black);
+    chair(DX, DZ - 1.2, Math.PI, mat.black); chair(DX, DZ + 1.2, 0, mat.oak);
+    const pendMat = E(0xffd9a8);
+    box(DX - 0.03, 1.74, DZ - 0.62, DX + 0.03, 1.78, DZ + 0.62, mat.black); box(DX - 0.022, 1.735, DZ - 0.6, DX + 0.022, 1.742, DZ + 0.6, pendMat, false, false);
+    [DZ - 0.55, DZ + 0.55].forEach((z) => box(DX - 0.002, 1.78, z - 0.002, DX + 0.002, 2.48, z + 0.002, mat.black, false, false));
+    track(DX, 6.35, 9.2); const esstMats = [6.7, 8.35, 8.95].map((z) => spot(DX, z, 0xffd2a1));
+    track(3.0, 6.4, 9.45); const kuMats = [6.8, 7.6, 8.4, 9.15].map((z) => spot(3.0, z, 0xfff0dc));
+    box(3.4, 0, 6.3, X1, 2.2, 6.95, mat.cream); box(3.4, 0, 6.95, X1, 2.2, 7.62, mat.cream); box(3.38, 2.2, 6.28, X1, 2.5, 7.64, mat.walnut);
+    box(3.385, 0.86, 7.02, 3.4, 1.45, 7.55, mat.screen);
+    [1.0, 1.6].forEach((y) => box(3.36, y, 6.38, 3.38, y + 0.5, 6.4, mat.steel));
+    box(3.42, 0, 7.62, X1, 0.86, Z1, mat.cream); box(3.4, 0.86, 7.62, X1, 0.9, Z1, mat.walnut); box(X1 - 0.02, 0.9, 7.62, X1, 1.5, 9.15, mat.walnut, false, true);
+    box(3.5, 0.9, 7.95, 3.95, 0.906, 8.55, mat.screen); box(3.48, 1.7, 7.95, X1, 1.78, 8.55, mat.steel); box(3.75, 1.78, 8.1, X1, H, 8.4, mat.steel);
+    box(2.0, 0, 9.15, 3.42, 0.86, Z1, mat.cream); box(1.98, 0.86, 9.13, 3.42, 0.9, Z1, mat.walnut);
+    box(2.35, 0.896, 9.25, 2.95, 0.902, 9.62, mat.steel); cyl(2.65, 0.9, 9.66, 0.015, 0.32, mat.steel, 8);
+    box(2.02, 0, 7.15, 2.7, 0.86, 9.15, mat.cream); box(2.0, 0.86, 7.13, 2.72, 0.9, 9.15, mat.walnut);
+    box(0, 0.32, 8.75, 0.42, 0.78, 9.65, mat.walnut); box(0.42, 0.34, 8.77, 0.425, 0.76, 9.63, mat.cream, false, false);
+    const gradMat = E(0xff9a4a); box(0.05, 0.31, 8.8, 0.4, 0.32, 9.6, gradMat, false, false);
+    const gradGlow = new T.Mesh(new T.PlaneGeometry(1.4, 0.45), new T.MeshBasicMaterial({ color: 0xff9a4a, transparent: true, opacity: 0, depthWrite: false }));
+    gradGlow.rotation.x = -Math.PI / 2; gradGlow.position.set(0.32, 0.006, 9.2); scene.add(gradGlow);
+    const sidebGlow = new T.Mesh(new T.PlaneGeometry(2.5, 0.7), new T.MeshBasicMaterial({ color: 0xffa860, transparent: true, opacity: 0, depthWrite: false }));
+    sidebGlow.rotation.y = -Math.PI / 2; sidebGlow.position.set(X1 - 0.006, 0.4, 2.2); scene.add(sidebGlow);
+    const ambiGlow = new T.Mesh(new T.PlaneGeometry(2.4, 1.15), new T.MeshBasicMaterial({ color: 0x8fb0ff, transparent: true, opacity: 0, depthWrite: false }));
+    ambiGlow.rotation.y = -Math.PI / 2; ambiGlow.position.set(X1 - 0.006, 1.39, 2.2); scene.add(ambiGlow);
+    // dieses Wand-iPad am Pfeiler neben dem Durchgang, Wandpanel neben der Dielentür
+    box(3.68, 1.24, ZK0, 3.98, 1.46, ZK0 + 0.015, mat.screen); box(3.69, 1.25, ZK0 + 0.0151, 3.97, 1.45, ZK0 + 0.016, new T.MeshBasicMaterial({ color: 0x2f9d5b }), false, false);
+    box(X1 - 0.02, 1.29, 4.27, X1, 1.41, 4.39, mat.screen);
+
+    // Leuchten: Punktlicht + leuchtende Teile
+    const LS = {
+      urail: { mats: urailMats, pl: [2.0, 2.0, 3.0], pi: 2.2, dist: 6.5, tag: [2.01, 2.5, 3.4] },
+      steh: { mats: [stehMat], pl: [2.3, 1.2, 0.4], pi: 1.4, dist: 3.5, tag: [2.37, 1.3, 0.09] },
+      sideb: { mats: [], glow: sidebGlow, pl: [3.45, 0.25, 2.2], pi: 1.2, dist: 2.2, tag: [3.6, 0.5, 1.0] },
+      ambi: { mats: [], glow: ambiGlow, pl: [3.8, 1.4, 2.2], pi: 1.4, dist: 2.6, tag: [3.98, 1.78, 2.2] },
+      baum: { mats: [], pl: [TX, 1.1, TZ - 0.3], pi: 0.9, dist: 2.4, tag: [TX, 2.22, TZ] },
+      pendel: { mats: [pendMat], pl: [DX, 1.45, DZ], pi: 2.2, dist: 3.6, tag: [DX, 1.78, DZ - 0.2] },
+      esst: { mats: esstMats, pl: [DX, 2.0, 8.4], pi: 1.2, dist: 3.5, tag: [DX, 2.5, 9.0] },
+      gradient: { mats: [gradMat], glow: gradGlow, pl: [0.5, 0.25, 9.2], pi: 1.0, dist: 2.2, tag: [0.42, 0.78, 9.2] },
+      kueche: { mats: kuMats, pl: [3.0, 2.0, 8.2], pi: 2.2, dist: 4.5, tag: [3.0, 2.5, 9.15] },
+    };
+    for (const l of Object.values(LS)) { l.light = new T.PointLight(0xffd2a1, 0, l.dist, 2); l.light.position.set(...l.pl); scene.add(l.light); }
+    const ANCH = { ...Object.fromEntries(Object.entries(LS).map(([k, l]) => [k, new T.Vector3(...l.tag)])), sonos: new T.Vector3(3.76, 0.72, 2.2), ofen: new T.Vector3(3.39, 1.2, 7.3), dish: new T.Vector3(3.2, 0.55, 9.15) };
+
+    // Datenwege vom Wand-iPad zu den Geräten
+    const HUB = new T.Vector3(3.8, 0.012, 6.3), paths = [], dotPos = [];
+    const at = (segs, s) => { for (const [a, b, s0, d] of segs) if (s <= s0 + d) return a.clone().lerp(b, d ? (s - s0) / d : 0); return segs[segs.length - 1][1].clone(); };
+    [[2.01, 3.0], [2.37, 0.25], [3.45, 2.2], [2.4, TZ], [DX, DZ], [DX + 0.3, 8.6], [0.6, 9.2], [3.05, 8.6], [3.2, 9.05], [3.3, 7.3], [3.85, 4.33]].forEach(([dx, dz]) => {
+      const pts = [HUB.clone(), new T.Vector3(3.3, 0.012, 6.3), new T.Vector3(3.3, 0.012, dz), new T.Vector3(dx, 0.012, dz)];
+      if (dz > 6.3) pts.splice(1, 1);
+      let len = 0; const segs = [];
+      for (let i = 1; i < pts.length; i++) { const d = pts[i].distanceTo(pts[i - 1]); segs.push([pts[i - 1], pts[i], len, d]); len += d; }
+      for (let s = 0.09; s < len; s += 0.16) dotPos.push(at(segs, s));
+      paths.push({ segs, len, t: Math.random() });
+    });
+    const lineMat = new T.MeshBasicMaterial({ color: 0xe59a2f });
+    const dots = new T.InstancedMesh(new T.CylinderGeometry(0.024, 0.024, 0.004, 10), lineMat, dotPos.length);
+    dotPos.forEach((p, i) => { tmpM.makeTranslation(p.x, p.y, p.z); dots.setMatrixAt(i, tmpM); }); scene.add(dots);
+    const pkts = new T.InstancedMesh(new T.SphereGeometry(0.045, 12, 8), new T.MeshBasicMaterial({ color: 0xffb547 }), paths.length); scene.add(pkts);
+    { const r = new T.Mesh(new T.RingGeometry(0.1, 0.15, 28), lineMat); r.rotation.x = -Math.PI / 2; r.position.copy(HUB).setY(0.014); scene.add(r); }
+
+    let state = {}, night = false;
+    const api = {
+      w: 0, h: 0,
+      resize(w, h, frac = 0.6) {
+        api.w = w; api.h = h; api.f = frac; renderer.setSize(w, h, false);
+        const a = w / h; const s = Math.max(3.4, 14.2 / frac / 2 / a);
+        cam.left = -s * a; cam.right = s * a; cam.top = s; cam.bottom = -s; cam.updateProjectionMatrix();
+      },
+      set(st, n) {
+        state = st; night = n;
+        hemi.intensity = n ? 0.16 : 0.5; hemi.color.set(n ? 0x9fb0d0 : 0xffffff); amb.intensity = n ? 0.08 : 0.15;
+        sun.intensity = n ? 0.15 : 1.05; sun.color.set(n ? 0x8fa3cf : 0xfff1dc); renderer.toneMappingExposure = n ? 1.2 : 0.95;
+        for (const [k, l] of Object.entries(LS)) {
+          const s = st[k] || { on: false, b: 0, spots: [] }, f = s.on ? s.b / 100 : 0;
+          const col = ngColor(s.color, T);
+          l.light.color.copy(col); l.light.intensity = l.pi * f * (n ? 1.6 : 0.5);
+          l.mats.forEach((m, i) => {
+            const sp = l.mats.length > 1 && s.spots.length === l.mats.length ? s.spots[i] : null;
+            const ff = sp ? (sp.on ? sp.b / 100 : 0) : f;
+            m.emissive.copy(col); m.emissiveIntensity = ff > 0 ? 0.35 + 1.6 * ff : 0;
+          });
+          if (l.glow) { l.glow.material.color.copy(col); l.glow.material.opacity = s.on ? 0.15 + 0.5 * f : 0; }
+        }
+        tvGlow.color.set(st.ambi && st.ambi.on ? 0x4a7cc4 : 0x0f1115);
+      },
+      project(k) {
+        const a = ANCH[k]; if (!a) return null;
+        const v = a.clone().project(cam); return { x: (v.x + 1) / 2 * api.w, y: (1 - v.y) / 2 * api.h };
+      },
+      frame(time) {
+        if (touched && Date.now() - touched > 45000) { // nach 45 s ohne Bedienung zurück in die Grundansicht
+          const goal = CENTER.clone().add(HOME); cam.position.lerp(goal, 0.06); cam.zoom += (1 - cam.zoom) * 0.06; cam.updateProjectionMatrix();
+          if (cam.position.distanceTo(goal) < 0.02 && Math.abs(cam.zoom - 1) < 0.005) touched = 0;
+        }
+        controls.update();
+        paths.forEach((p, i) => { p.t = (p.t + 0.007) % 1; const q = at(p.segs, p.t * p.len); tmpM.makeTranslation(q.x, 0.05, q.z); pkts.setMatrixAt(i, tmpM); });
+        pkts.instanceMatrix.needsUpdate = true;
+        const on = state.baum && state.baum.on, c = new T.Color();
+        for (let i = 0; i < TWN; i++) {
+          const k = on ? Math.max(0.25, 0.55 + 0.45 * Math.sin(time * 3 + i * 1.7) * Math.sin(time * 1.3 + i)) : 1;
+          c.copy(on ? twBase[i] : new T.Color(0x444444)).multiplyScalar(k); twinkle.setColorAt(i, c);
+        }
+        twinkle.instanceColor.needsUpdate = true;
+        renderer.render(scene, cam);
+      },
+    };
+    return api;
+  }
+
   function renderHmFav() {
+    if (ngOn()) return ngFavHtml();
     if (DEMO && !Object.keys(hmUse).length) { // Vorschau: ein paar Beispiel-Bedienungen
       const pick = ['Stehlampe', 'Spiegel', 'Kaffeemaschine', 'Nachttisch', 'Sonos One'];
       all().filter((d) => pick.some((n) => d.name.includes(n))).forEach((d, i) => { hmUse[d.id] = { n: 6 - i, t: Date.now() - i * 36e5 }; });
@@ -6915,6 +7482,7 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
     if (q('#hm-undo')) { const f = hmUndoFn; hmUndoFn = null; $('hm-toast').hidden = true; if (f) { f(); haptic(); } return; }
     if (!$('hm-quick').hidden && !q('#hm-quick, #hm-quick-btn')) hmCloseQuick();
     if ((el = q('button[data-hm-scheme]'))) { store.set('hmScheme', el.dataset.hmScheme); hmApplyScheme(); hmRenderQuick(); if (!$('themes').hidden) renderHmSettings(); return; }
+    if ((el = q('button[data-hm-next]'))) { store.set('hmNext', el.dataset.hmNext); renderHmSettings(); if (view !== 'fav') setView('fav'); else render(); return; }
     if ((el = q('button[data-hm-pal]'))) { store.set('hmPal', el.dataset.hmPal); hmApplyScheme(); renderHmSettings(); return; }
     if (e.target.closest('#detail-wrap, #confirm, #idle, #camfull, #more, #grp, #themes, #conn, #hm-favs')) return;
     if (q('#hm-cmd')) {
@@ -6989,7 +7557,10 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
       ${HOMERA ? `<span class="d-label" style="display:block;margin-top:16px">Homera-Farbe</span>
       <div class="hm-seg" style="margin-top:10px;width:max-content">${HM_PALS.map(([k, l, c]) => `<button type="button" data-hm-pal="${k}" aria-pressed="${hmPal() === k}" style="min-height:38px;display:inline-flex;align-items:center;gap:7px"><i style="width:12px;height:12px;border-radius:50%;background:${c}"></i>${l}</button>`).join('')}</div>
       <span class="d-label" style="display:block;margin-top:16px">Hell / Dunkel</span>
-      <div class="hm-seg" style="margin-top:10px;width:max-content">${[['dunkel', 'Dunkel'], ['hell', 'Hell'], ['auto', 'Automatisch']].map(([k, l]) => `<button type="button" data-hm-scheme="${k}" aria-pressed="${hmSchemePref() === k}" style="min-height:38px">${l}</button>`).join('')}</div>` : '<p class="sub" style="margin:8px 0 0;color:var(--muted);font-size:14px">Homera: eine Seite pro Raum mit großen Karten, Befehlsfeld mit Home Assistant Assist.</p>'}`;
+      <div class="hm-seg" style="margin-top:10px;width:max-content">${[['dunkel', 'Dunkel'], ['hell', 'Hell'], ['auto', 'Automatisch']].map(([k, l]) => `<button type="button" data-hm-scheme="${k}" aria-pressed="${hmSchemePref() === k}" style="min-height:38px">${l}</button>`).join('')}</div>
+      ${NG_OK ? `<span class="d-label" style="display:block;margin-top:16px">Homera Next Gen</span>
+      <div class="hm-seg" style="margin-top:10px;width:max-content">${[['0', 'Aus'], ['1', 'An']].map(([k, l]) => `<button type="button" data-hm-next="${k}" aria-pressed="${(ngOn() ? '1' : '0') === k}" style="min-height:38px">${l}</button>`).join('')}</div>
+      <p class="sub" style="margin:8px 0 0;color:var(--muted);font-size:14px">Übersicht als 3D-Modell von Wohnen und Wohnküche, ringsum Energie, laufende Geräte und Klima. Nur an diesem iPad.</p>` : ''}` : '<p class="sub" style="margin:8px 0 0;color:var(--muted);font-size:14px">Homera: eine Seite pro Raum mit großen Karten, Befehlsfeld mit Home Assistant Assist.</p>'}`;
   }
 
   function hmTitleHtml() {
@@ -7033,6 +7604,7 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
     });
     main.classList.toggle('fit', view === 'home' && !HOMERA);
     main.scrollTop = scroll;
+    if (ngOn() && view === 'fav') ngMount();
     if (view === 'calendar' && cal && cal.configured) loadMonth();
     if (view === 'media') mediaLoad();
     if (detailId) syncDetail();
@@ -7450,6 +8022,7 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
     if ((el = q('[data-shop-add]'))) { shopAction('add', el.dataset.shopAdd); return; }
     if ((el = q('[data-detail]'))) { if (!el.disabled) openDetail(el.dataset.detail); return; }
     if ((el = q('[data-room-power]'))) { roomPower(el.dataset.roomPower); return; }
+    if ((el = q('[data-ng-toggle]'))) { ngToggle(el.dataset.ngToggle); return; }
     if ((el = q('[data-toggle]'))) {
       const p = press; press = null;
       if (p && (p.long || p.moved)) return;

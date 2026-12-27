@@ -1020,6 +1020,9 @@ const STATIC = {
   '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png'],
   // Produktbilder für Homera (Herd, Geschirrspüler, Lautsprecher)
   ...Object.fromEntries(['oven', 'dishwasher', 'symfonisk', 'sonos-beam'].map((n) => [`/img/${n}.webp`, [`img/${n}.webp`, 'image/webp']])),
+  // three.js (MIT) für Homera Next Gen, nur geladen, wenn die 3D-Ansicht eingeschaltet ist
+  '/vendor/three.min.js': ['vendor/three.min.js', 'text/javascript; charset=utf-8'],
+  '/vendor/OrbitControls.js': ['vendor/OrbitControls.js', 'text/javascript; charset=utf-8'],
   // Schrift Manrope (SIL Open Font License) für den Ruhebildschirm am Wandpanel
   ...Object.fromEntries([400, 500, 600, 700].map((w) => [`/fonts/manrope-${w}.woff2`, [`fonts/manrope-${w}.woff2`, 'font/woff2']])),
 };
