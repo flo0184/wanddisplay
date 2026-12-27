@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-25-haptik">
+<meta name="dashboard-version" content="2026-12-27-energie-check">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -1119,6 +1119,31 @@ img[src*="/api/media/logo"] { object-fit: contain !important; background: #f3f1e
 .outdoor.three .mower-bar .m-btn .lbl { display: none; }
 .energy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--gap); align-items: start; }
 .energy .col { display: grid; gap: var(--gap); min-width: 0; }
+.card.ec { margin-top: var(--gap); }
+.ec-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 18px; align-items: start; }
+.ec-tips { display: grid; gap: 10px; }
+.ec-tip { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; background: rgba(255, 255, 255, .06); }
+.ec-tip .ec-i { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .1); }
+.ec-tip .ec-i svg { width: 18px; height: 18px; }
+.ec-tip b { display: block; font-size: 15px; }
+.ec-tip small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.4; opacity: .78; }
+.ec-tip.alert .ec-i { background: rgba(255, 120, 100, .22); color: #ff9f8c; }
+.ec-tip.tip .ec-i { background: rgba(247, 183, 51, .22); color: #f7c35a; }
+.ec-tip.info .ec-i { color: #9fd6a6; }
+.ec-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 14px; margin-bottom: 10px; }
+.ec-k small { display: block; font-size: 12px; opacity: .65; }
+.ec-k b { font-size: 16px; white-space: nowrap; }
+.ec-chart { width: 100%; height: 150px; display: block; }
+.ec-chart .ec-use { fill: var(--c-load); opacity: .55; }
+.ec-chart .ec-over { fill: #ff8a73; opacity: .85; }
+.ec-chart .ec-pv { fill: var(--c-pv); opacity: .9; }
+.ec-chart .ec-exp { stroke: currentColor; stroke-width: 2; opacity: .75; }
+.ec-chart .ec-lbl { font-size: 11px; fill: currentColor; opacity: .6; text-anchor: middle; }
+.ec-dash { display: inline-block; width: 12px; height: 0; border-top: 2px solid currentColor; vertical-align: middle; margin-right: 4px; opacity: .75; }
+.ec-note { margin: 6px 0 0; font-size: 12px; opacity: .6; }
+.card.ec .c-head { flex-wrap: wrap; gap: 6px 14px; }
+html.phone .card.ec .c-head .legend { width: 100%; justify-content: flex-start; font-size: 12px; }
+@media (max-width: 1080px), (orientation: portrait) { .ec-grid { grid-template-columns: minmax(0, 1fr); } .ec-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .flow { padding: 18px 20px 20px; display: grid; gap: 6px; }
 .flow svg { width: 100%; max-width: 440px; justify-self: center; height: auto; }
 .flow .ln { fill: none; stroke: rgba(var(--fg), .14); stroke-width: 3; stroke-linecap: round; }
@@ -1708,6 +1733,14 @@ html.homera .hm-head { display: grid; grid-template-columns: minmax(0, 1fr) minm
 .hm-kw.hm-out .wx-ic { width: 22px; height: 22px; margin: -2px 0; }
 .hm-kw svg { width: 15px; height: 15px; color: #f5b83d; }
 .hm-kw.pv svg { color: var(--hm-mint); }
+.hm-echip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; margin-top: 10px; min-height: 36px; padding: 0 12px 0 12px; border-radius: 999px; border: 1px solid var(--hm-card-border); background: var(--hm-chip); color: inherit; font: inherit; font-size: 14px; font-weight: 600; text-align: left; }
+.hm-echip > i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #7fd18b; }
+.hm-echip.tip > i { background: #f7b733; }
+.hm-echip.alert > i { background: #ff7a66; box-shadow: 0 0 0 3px rgba(255, 122, 102, .25); }
+.hm-echip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-echip em { flex: none; font-style: normal; font-weight: 500; opacity: .65; white-space: nowrap; }
+.hm-echip svg { flex: none; width: 14px; height: 14px; opacity: .6; }
+html.phone .hm-echip em { display: none; }
 .hm-kw.hm-tmp svg { color: #f0a25a; }
 .hm-kw small { color: var(--hm-muted); font-size: 12.5px; margin-left: 2px; }
 .hm-kw.warn { position: relative; box-shadow: inset 0 0 0 1px rgba(245, 184, 61, .55); }
@@ -2893,7 +2926,7 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(2) { height: 3.5vmin; }
 html.panel.pidle-a #idle .pc-eq i:nth-child(3) { height: 5vmin; }
 html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
 </style>
-<script>document.documentElement.lang = "de"; try { var t = localStorage.getItem('theme') || 'nacht', au = localStorage.getItem('themeAuto') === '1', n = new Date(), h = n.getHours() + n.getMinutes() / 60; document.documentElement.dataset.theme = (au && t !== 'nacht' && (h >= 20.5 || h < 6.5)) ? 'nacht' : t; } catch (e) { document.documentElement.dataset.theme = 'nacht'; }</script>
+<script>document.documentElement.lang = "de"; try { var t = /[?&]modus=klassisch/.test(location.search) ? (localStorage.getItem('theme') || 'nacht') : 'nacht', au = localStorage.getItem('themeAuto') === '1', n = new Date(), h = n.getHours() + n.getMinutes() / 60; document.documentElement.dataset.theme = (au && t !== 'nacht' && (h >= 20.5 || h < 6.5)) ? 'nacht' : t; } catch (e) { document.documentElement.dataset.theme = 'nacht'; }</script>
 
 <div class="scene" id="scene" aria-hidden="true"></div>
 
@@ -3113,7 +3146,8 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
   const themePref = () => (THEMES.some((x) => x.key === store.get('theme')) ? store.get('theme') : 'nacht');
   const themeAuto = () => store.get('themeAuto') === '1';
   const nightTime = () => { const n = new Date(), h = n.getHours() + n.getMinutes() / 60; return h >= 20.5 || h < 6.5; };
-  const activeTheme = () => (themeAuto() && themePref() !== 'nacht' && nightTime() ? 'nacht' : themePref());
+  // Homera hat eigene Farben (Akzent + Hell/Dunkel); das klassische Farbschema gilt nur im klassischen Modus
+  const activeTheme = () => (HOMERA ? 'nacht' : themeAuto() && themePref() !== 'nacht' && nightTime() ? 'nacht' : themePref());
   let themeCache = null;
   function applyTheme(force) {
     const t = activeTheme();
@@ -4285,7 +4319,63 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
           <div class="e-plot">${chartInner(e, energyHoverT)}</div>
         </div>
       </div>
+    </div>${renderEnergyCheck()}`;
+  }
+
+  // ---------------------------------------------------------------- Energie-Check (ab 1.29.0)
+  // Auswertung der letzten 30 Tage vom Server (/api/energy/insights): Empfehlungen, Verlauf, Grundlast, Spitzen
+  let energyIns = null, energyInsAt = 0, energyInsBusy = false;
+  const EC_ICON = { flame: 'thermo', moon: 'moon', bolt: 'bolt', sun: 'sun', plug: 'pv', 'trend-up': 'clock', 'trend-down': 'check' };
+  function loadEnergyCheck() {
+    if (energyInsBusy || Date.now() - energyInsAt < 10 * 60 * 1000) return;
+    energyInsBusy = true;
+    (DEMO ? Promise.resolve(demoInsights()) : fetch('/api/energy/insights', { cache: 'no-store' }).then((r) => r.json()))
+      .then((j) => { energyIns = j; energyInsAt = Date.now(); if (view === 'energy') render(); })
+      .catch(() => { energyInsAt = Date.now() - 8 * 60 * 1000; })
+      .finally(() => { energyInsBusy = false; });
+  }
+  function renderEnergyCheck() {
+    loadEnergyCheck();
+    const r = energyIns;
+    if (!r) return '<div class="card glass ec"><div class="c-head"><h3>Energie-Check</h3></div><p class="empty">Wird geladen …</p></div>';
+    const n1 = (v) => (v == null ? '–' : nf.format(Math.round(v * 10) / 10));
+    const days = r.days || [], y = r.yesterday;
+    if (!r.ready) return `<div class="card glass ec"><div class="c-head"><h3>Energie-Check</h3></div><p class="empty">${esc(r.problem || `Sammle den Verlauf aus dem SolarEdge-Portal … (${days.length} Tage)`)}</p></div>`;
+    const tips = (r.tips || []).map((t) => `<div class="ec-tip ${t.level}"><span class="ec-i">${svg(EC_ICON[t.icon] || 'info', 2)}</span><span><b>${esc(t.title)}</b><small>${esc(t.text)}</small></span></div>`).join('');
+    // 30 Tage: Verbrauch als Balken (PV-Anteil hell), Strich = bei der Temperatur üblich
+    const W = 600, H = 150, pad = 18, max = Math.max(10, ...days.map((d) => Math.max(d.use || 0, d.expected || 0))) * 1.08;
+    const bw = (W - 2 * pad) / Math.max(days.length, 1);
+    const yv = (v) => H - 20 - (v / max) * (H - 30);
+    const bars = days.map((d, i) => {
+      const x = pad + i * bw + 1.5, w = Math.max(2, bw - 3), u = d.use || 0, own = Math.max(0, (d.pv || 0) - (d.exp || 0));
+      const over = d.expected != null && u > d.expected * 1.15 && u - d.expected > 3;
+      return `<rect x="${x.toFixed(1)}" y="${yv(u).toFixed(1)}" width="${w.toFixed(1)}" height="${(H - 20 - yv(u)).toFixed(1)}" rx="2" class="${over ? 'ec-over' : 'ec-use'}"/>`
+        + (own > 0.05 ? `<rect x="${x.toFixed(1)}" y="${yv(Math.min(own, u)).toFixed(1)}" width="${w.toFixed(1)}" height="${(H - 20 - yv(Math.min(own, u))).toFixed(1)}" rx="2" class="ec-pv"/>` : '')
+        + (d.expected != null ? `<line x1="${(x - 1).toFixed(1)}" x2="${(x + w + 1).toFixed(1)}" y1="${yv(d.expected).toFixed(1)}" y2="${yv(d.expected).toFixed(1)}" class="ec-exp"/>` : '')
+        + (i % 5 === 0 || i === days.length - 1 ? `<text x="${(x + w / 2).toFixed(1)}" y="${H - 5}" class="ec-lbl">${Number(d.date.slice(8))}.${Number(d.date.slice(5, 7))}.</text>` : '');
+    }).join('');
+    const kpi = (label, v) => `<div class="ec-k"><small>${label}</small><b>${v}</b></div>`;
+    const kpis = y ? [kpi('Gestern verbraucht', `${n1(y.use)} kWh`), kpi('Bei der Temperatur üblich', y.expected != null ? `${n1(y.expected)} kWh` : '–'),
+      kpi('Grundlast nachts', y.base != null ? `${nf.format(Math.round(y.base))} W` : '–'), kpi('Höchste Viertelstunde', y.peak != null ? `${n1(y.peak / 1000)} kW · ${esc(y.peakAt || '')}` : '–'),
+      kpi('Außentemperatur', y.temp != null ? `${n1(y.temp)} °C` : '–'), kpi('Eigenverbrauch PV', y.self != null ? `${Math.round(y.self * 100)} %` : '–')].join('') : '';
+    return `<div class="card glass ec">
+      <div class="c-head"><h3>Energie-Check</h3><div class="legend"><span><i style="--c:var(--c-load)"></i>Verbrauch</span><span><i style="--c:var(--c-pv)"></i>davon Sonne</span><span><i class="ec-dash"></i>bei der Temperatur üblich</span></div></div>
+      <div class="ec-grid"><div class="ec-tips">${tips || '<p class="empty">Alles im üblichen Rahmen.</p>'}</div>
+        <div class="ec-right"><div class="ec-kpis">${kpis}</div><svg class="ec-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Verbrauch der letzten 30 Tage">${bars}</svg>
+        ${r.model && r.model.perDegree > 0.2 ? `<p class="ec-note">Wärmepumpe: je Grad kälter etwa ${n1(r.model.perDegree)} kWh mehr am Tag · Preis ${nf.format(Math.round(r.price.import * 100))} ct/kWh</p>` : ''}</div></div>
     </div>`;
+  }
+  function demoInsights() {
+    const t0 = new Date(); const out = [];
+    for (let n = 30; n >= 1; n--) { const d = new Date(t0); d.setDate(d.getDate() - n); const temp = 1 + 4 * Math.sin(n / 4); const exp = Math.max(8, 30 - temp * 1.6); const use = n === 1 ? exp + 9 : exp + Math.sin(n) * 2; const pv = 1 + Math.max(0, Math.sin(n / 3)) * 5;
+      out.push({ date: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, use, pv, exp: 0, expected: exp, temp, base: 950, peak: 7200, peakAt: '18:15', self: 1 }); }
+    const y = { ...out[out.length - 1], base: 1420, peak: 11800 };
+    out[out.length - 1] = y;
+    return { ready: true, days: out, yesterday: y, model: { perDegree: 1.6 }, price: { import: 0.22, export: 0.1 }, tips: [
+      { level: 'alert', icon: 'flame', title: 'Gestern 9 kWh mehr als üblich', text: '37 kWh bei 1,2 °C – sonst wären bei dieser Temperatur etwa 28 kWh normal (+32 %, rund 1,98 €). Lief etwas außer der Reihe (E-Auto, Sauna, Heizstab)? Sonst Wärmepumpe/Warmwasser prüfen.' },
+      { level: 'alert', icon: 'bolt', title: 'Lastspitze 11,8 kW um 18:15', text: 'Deine Anschlussleistung ist 8 kW. Liefen da mehrere große Verbraucher gleichzeitig (Wärmepumpe, Backofen, Waschmaschine, E-Auto)? Nacheinander statt gleichzeitig schont das Netz.' },
+      { level: 'tip', icon: 'sun', title: 'Morgen sonnig – Geräte mittags starten', text: 'Etwa 6 Sonnenstunden, rund 9 kWh PV erwartet. Geschirrspüler und Waschmaschine zwischen 11 und 14 Uhr laufen lassen – je Waschgang etwa 0,18 € günstiger als am Abend.' },
+      { level: 'info', icon: 'trend-down', title: 'Woche: 196 kWh (−4 %)', text: 'Vorwoche 204 kWh, im Schnitt 1,8 °C statt 2,1 °C. Auf die Temperatur bezogen 3 % sparsamer.' }] };
   }
 
   // Beispielwerte für die Vorschau: Novembertag mit Sonne von ca. 7 bis 17 Uhr
@@ -4313,7 +4403,7 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
     }
     const pv = pvAt(nowH), house = houseAt(nowH), charge = pv > house ? Math.min(400, pv - house) : -Math.min(300, house - pv);
     const grid = pv - house - charge;
-    return { pv: Math.round(pv), house: Math.round(house), gridExport: Math.max(0, Math.round(grid)), gridImport: Math.max(0, Math.round(-grid)), battery: { soc: 64, power: Math.round(charge) },
+    return { tip: { level: 'alert', icon: 'flame', title: 'Gestern 9 kWh mehr als üblich' }, pv: Math.round(pv), house: Math.round(house), gridExport: Math.max(0, Math.round(grid)), gridImport: Math.max(0, Math.round(-grid)), battery: { soc: 64, power: Math.round(charge) },
       status: pv > 0 ? 'producing' : 'sleeping', temperature: 41, lifetime: 18432000, meter: true, hasBattery: true, hist,
       today: { production: prod, consumption: cons, exported: exp, imported: imp, selfUse: prod ? 1 - exp / prod : null, autarky: cons ? 1 - imp / cons : null },
       updatedAt: new Date().toISOString(), stale: false, problem: '' };
@@ -6462,10 +6552,18 @@ html.panel.pidle-a #idle .pc-eq i:nth-child(4) { height: 2.7vmin; }
     items.forEach((x) => cards.push(hmFavItem(x)));
     if (!favs.length) cards.push(`<div class="hm-card hm-empty w2"><div><b>Deine wichtigsten Geräte auf einen Blick</b><small>Wähle Lichter, Lautsprecher oder das Schloss aus – unabhängig vom Raum.</small></div><button type="button" data-hm-fav-edit>Favoriten auswählen</button></div>`);
     if (PHONE && data.weather && data.weather.now) cards.push(hmWeatherCard());
-    return `<div class="hm-title"><div><h1>${hello}</h1><p>${esc(sub)}</p></div><button class="hm-edit" type="button" data-hm-fav-edit aria-label="Favoriten bearbeiten">${svg('star', 2)}<span>Favoriten bearbeiten</span></button></div>
+    return `<div class="hm-title"><div><h1>${hello}</h1><p>${esc(sub)}</p>${hmEnergyChip()}</div><button class="hm-edit" type="button" data-hm-fav-edit aria-label="Favoriten bearbeiten">${svg('star', 2)}<span>Favoriten bearbeiten</span></button></div>
       ${top.length ? (PHONE ? `<div class="hm-grid hm-top">${top.join('')}</div>` : `<div class="hm-ov-hero${cams.length ? '' : ' nocam'}">${top.join('')}</div>`) : ''}${!PHONE && cards.length ? '<h5 class="hm-sec">Favoriten</h5>' : ''}<div class="hm-grid hm-favs">${cards.join('')}</div>
       ${onNow.length ? `<h5 class="hm-sec">Gerade an</h5><div class="hm-grid rows">${onNow.map(hmMiniRow).join('')}</div>` : ''}
       ${used.length ? `<h5 class="hm-sec">Oft benutzt <small>auf diesem Display</small></h5><div class="hm-grid rows">${used.map(hmMiniRow).join('')}</div>` : ''}`;
+  }
+  // Energie-Anzeige auf der Startseite (ab 1.29.0): Ampel aus dem Energie-Check, Antippen öffnet die Energie-Seite
+  function hmEnergyChip() {
+    const e = data.energy; if (!e) return '';
+    const t = e.tip, lvl = t && t.level === 'alert' ? 'alert' : t && t.level === 'tip' ? 'tip' : 'ok';
+    const label = lvl === 'ok' ? 'Energie im üblichen Rahmen' : t.title;
+    const now = e.house != null ? `<em>jetzt ${fmtW(e.house)}${e.pv > 50 ? ` · Sonne ${fmtW(e.pv)}` : ''}</em>` : '';
+    return `<button class="hm-echip ${lvl}" type="button" data-view="energy" aria-label="Energie: ${esc(label)}"><i></i><span>${esc(label)}</span>${now}${svg('right', 2)}</button>`;
   }
   // Favorit als flache Zeile (Lichter, Schalter, Fernseher, Lautsprecher); Schloss und Kamera behalten ihre Karte
   function hmFavItem(x) {

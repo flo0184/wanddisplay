@@ -257,7 +257,28 @@ function createSolarPortal(cfg = {}, { stateFile = path.join(process.env.DASHBOA
     return { snapshot: snapshot(), raw: { components, live, flow } };
   }
 
-  return { snapshot, probe };
+  // Viertelstundenwerte eines ganzen Tages (für den Energie-Check, ab 1.29.0): Leistung in W je Viertelstunde
+  async function fetchDay(day) {
+    if (Date.now() < backoffUntil) throw new PortalError('Das SolarEdge-Portal bremst gerade die Abfragen.', 429);
+    const id = encodeURIComponent(cfg.siteId);
+    if (!components) { components = await getJson(`/services/dashboard/site-details/${id}/components`); componentsAt = Date.now(); }
+    const j = await getJson(`/services/dashboard/power/sites/${id}?chart-time-unit=quarter-hours&start-date=${day}&end-date=${day}&${types()}`);
+    const out = { pv: new Array(96).fill(null), use: new Array(96).fill(null), imp: new Array(96).fill(null), exp: new Array(96).fill(null) };
+    for (const m of (j && Array.isArray(j.measurements) ? j.measurements : [])) {
+      let t = m && m.measurementTime ? String(m.measurementTime) : '';
+      if (/(Z|[+-]\d\d:?\d\d)$/.test(t)) { // mit Zeitzone: in Ortszeit umrechnen
+        const d = new Date(t); if (Number.isNaN(d.getTime())) continue;
+        const p = Object.fromEntries(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).map((x) => [x.type, x.value]));
+        t = `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+      }
+      const hm = /T(\d\d):(\d\d)/.exec(t); if (!hm || !t.startsWith(day)) continue;
+      const i = Number(hm[1]) * 4 + Math.floor(Number(hm[2]) / 15); if (i < 0 || i > 95) continue;
+      out.pv[i] = num(m.production); out.use[i] = num(m.consumption); out.imp[i] = num(m.import); out.exp[i] = num(m.export);
+    }
+    return out;
+  }
+
+  return { snapshot, probe, fetchDay };
 }
 
 module.exports = { createSolarPortal, PortalError };

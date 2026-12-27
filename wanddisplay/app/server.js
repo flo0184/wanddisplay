@@ -70,6 +70,8 @@ function loadConfig() {
     // Bring!-Einkaufsliste: { "email": "…", "password": "…", "listUuid": "…" } – Einrichtung mit bring.sh
     bring: file.bring && file.bring.email && file.bring.password ? file.bring : null,
     weather: file.weather && Number.isFinite(Number(file.weather.lat)) && Number.isFinite(Number(file.weather.lon)) ? file.weather : null,
+    // Energie-Check (ab 1.29.0): { "importPrice": 0.22, "exportPrice": 0.10, "notify": "notify.mobile_app_iphone_flo" } – alles optional
+    energyCheck: file.energyCheck === false ? null : { importPrice: 0.22, exportPrice: 0.10, notify: 'notify.mobile_app_iphone_flo', ...(file.energyCheck || {}) },
   };
 }
 
@@ -89,6 +91,11 @@ const solar = config.solar ? require('./solar').createSolar(config.solar)
   : config.solarPortal ? require('./solarportal').createSolarPortal(config.solarPortal) : null;
 let bring = config.bring ? require('./bring').createBring(config.bring) : null;
 const weather = config.weather && config.weather.lat != null ? require('./weather').createWeather(config.weather) : null;
+const insights = config.energyCheck && solar && solar.fetchDay ? require('./energyinsights').createInsights({
+  portal: solar, weather: config.weather, dataDir: process.env.DASHBOARD_DATA || __dirname,
+  prices: { import: config.energyCheck.importPrice, export: config.energyCheck.exportPrice },
+  notify: ha && /^notify\.[a-z0-9_]+$/.test(String(config.energyCheck.notify || '')) ? ({ title, message }) => ha.callService('notify', config.energyCheck.notify.slice(7), { title, message, data: { tag: 'energie-check' } }) : null,
+}) : null;
 
 // ---------------------------------------------------------------- Saisonale Geräte
 // Pool und Mähroboter lassen sich am Wanddisplay ein-/ausblenden oder nur in ihrer Saison zeigen.
@@ -893,7 +900,7 @@ async function loadDevices(force = false) {
   applyDeviceList(rooms);
   for (let i = rooms.length - 1; i >= 0; i--) if (!rooms[i].devices.length) rooms.splice(i, 1);
   const data = { title: config.title, updatedAt: new Date().toISOString(), pageVersion: pageVersion(), rooms, lightGroups: settings.lightGroups, favorites: settings.favorites, panelZones: panelZones(), alarms: activeAlarms(), wichtel: settings.wichtel || null,
-    moods: ha ? ha.moods() : { list: [], anyOn: false }, energy: solar ? solar.snapshot() : null, weather: weather ? weather.snapshot() : null, shopping: bring ? bring.snapshot() : null,
+    moods: ha ? ha.moods() : { list: [], anyOn: false }, energy: solar ? { ...solar.snapshot(), tip: insights ? insights.top() : null } : null, weather: weather ? weather.snapshot() : null, shopping: bring ? bring.snapshot() : null,
     sources: { homebridge: useHb ? (hbProblem ? 'error' : 'ok') : 'off', homeassistant: ha ? (ha.status().error ? 'error' : ha.status().live ? 'live' : 'ok') : 'off' },
     problems: [hbProblem && `Homebridge: ${hbProblem}`, ha && ha.status().error && `Home Assistant: ${ha.status().error}`].filter(Boolean) };
   cache = { at: Date.now(), data, raw: byId };
@@ -1152,6 +1159,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/events') return openEvents(req, res);
     // nach jeder Aktion sofort neu zusammenstellen und pushen
     if (req.method === 'POST') res.on('finish', pushKick);
+    if (req.method === 'GET' && url.pathname === '/api/energy/insights') {
+      if (!insights) return send(res, 200, { ready: false, tips: [], days: [], problem: 'Energie-Check braucht das SolarEdge-Portal.' });
+      return send(res, 200, insights.compute());
+    }
     if (req.method === 'GET' && url.pathname === '/api/devices') {
       return send(res, 200, { ...(await loadDevices()), doorbell: bellView() });
     }
