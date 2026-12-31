@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-27-next-gen-glas">
+<meta name="dashboard-version" content="2026-12-31-silvester">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -3016,6 +3016,25 @@ html.homera[data-hm-scheme="hell"] .ng-col .hm-card { background: rgba(255, 255,
 .ng-cl .ng-ri { grid-row: 1 / 3; width: 30px; height: 30px; border-radius: 10px; background: none; }
 .ng-cl small { font-size: 11.5px; color: var(--hm-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ng-cl b { font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- Silvester (31.12. ab 17 Uhr bis 1.1. 1 Uhr, ab 1.31.0): Countdown im Ruhebildschirm, dahinter dezentes Feuerwerk,
+   das sich bis Mitternacht steigert und um 0:00 den Höhepunkt hat */
+#idle.idle > canvas.nye-fx { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; margin: 0; pointer-events: none; z-index: 0; }
+#idle.idle > canvas.nye-fx:not(.on) { display: none; }
+#idle .am { position: relative; z-index: 1; }
+#idle .am-nye { margin-top: 18px; font-size: clamp(20px, 2.2vw, 28px); font-weight: 400; color: rgba(243, 241, 236, .72); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+#idle .am-nye b { font-weight: 600; color: #f3d18a; }
+#idle .am-nye.big b { display: block; font-size: clamp(64px, 8vw, 110px); font-weight: 600; line-height: 1; letter-spacing: -.03em; margin-top: 4px; }
+#idle .am-nye.ny b { display: block; font-size: clamp(44px, 5.4vw, 76px); font-weight: 600; line-height: 1.05; letter-spacing: -.02em; margin-top: 2px;
+  background: linear-gradient(90deg, #f6d48b, #ffb3c1, #b9d8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#idle.nye-final .am-time > time { display: none; }
+#idle.nye-final .am-nye { margin-top: 0; }
+#idle.nye-final .am-nye b { font-size: clamp(120px, 15vw, 210px); color: #f6d48b; text-shadow: 0 0 40px rgba(246, 212, 139, .35); }
+html.panel #idle .am-nye { margin-top: 2.4vmin; font-size: 4.6vmin; text-align: center; font-weight: 500; }
+html.panel #idle .am-nye.big b { font-size: 13vmin; }
+html.panel #idle .am-nye.ny b { font-size: 9.5vmin; -webkit-text-fill-color: #f6d48b; color: #f6d48b; background: none; }
+html.panel #idle.nye-final .am-nye b { font-size: 30vmin; text-shadow: none; }
+html.panel.pidle-a #idle.nye-final .am-time > time, html.panel #idle.nye-final .am-time > time { display: none; }
 </style>
 <script>document.documentElement.lang = "de"; try { var t = /[?&]modus=klassisch/.test(location.search) ? (localStorage.getItem('theme') || 'nacht') : 'nacht', au = localStorage.getItem('themeAuto') === '1', n = new Date(), h = n.getHours() + n.getMinutes() / 60; document.documentElement.dataset.theme = (au && t !== 'nacht' && (h >= 20.5 || h < 6.5)) ? 'nacht' : t; } catch (e) { document.documentElement.dataset.theme = 'nacht'; }</script>
 
@@ -3164,10 +3183,11 @@ html.homera[data-hm-scheme="hell"] .ng-col .hm-card { background: rgba(255, 255,
 <div class="alarm" id="alarm" role="alertdialog" aria-live="assertive" hidden></div>
 
 <div class="idle" id="idle" hidden>
+  <canvas class="nye-fx" id="nye-fx" aria-hidden="true"></canvas>
   <div class="am" id="idle-stage">
     <div class="am-l">
       <div class="am-wx" id="idle-wx"></div>
-      <div class="am-time"><time id="idle-clock">--:--</time><div class="am-date"><span id="idle-date"></span><span class="am-season" id="idle-season"></span></div></div>
+      <div class="am-time"><time id="idle-clock">--:--</time><div class="am-date"><span id="idle-date"></span><span class="am-season" id="idle-season"></span></div><div class="am-nye" id="idle-nye" hidden></div></div>
       <div class="am-list"><div class="am-dots" id="idle-dots"></div><div class="am-grid" id="idle-grid"></div></div>
     </div>
     <div class="am-r" id="idle-side"></div>
@@ -8926,8 +8946,115 @@ html.homera[data-hm-scheme="hell"] .ng-col .hm-card { background: rgba(255, 255,
     el.className = `wi wi-${spot}`;
     el.innerHTML = `${spot[0] === 'b' ? WICHTEL_STEPS : ''}<div class="wi-g">${WICHTEL_SVG}</div><div class="wi-note">${esc(msg)}<small>– dein Wichtel</small></div>`;
   }
+  // ---------------------------------------------------------- Silvester (ab 1.31.0)
+  // 31.12. 17:00 bis 1.1. 01:00: Countdown unter der Uhr, dahinter Feuerwerk auf einer Leinwand. Am Anfang selten und
+  // leise, zur Mitternacht hin immer mehr, um 0:00 der Höhepunkt, danach klingt es bis 1 Uhr aus. Läuft nur, solange
+  // der Ruhebildschirm zu sehen ist. Panel: weniger Funken, 20 Bilder/s. ?nye=23:59:40 (nur Demo) stellt die Uhr vor.
+  const NYE_FAKE = (() => { const v = DEMO && new URLSearchParams(location.search).get('nye'); if (!v) return 0;
+    const [h, mi, se] = v.split(':').map(Number); const t = new Date(); t.setMonth(11, 31); t.setHours(h, mi || 0, se || 0, 0);
+    if (h < 12) t.setFullYear(t.getFullYear(), 11, 32); return t.getTime() - Date.now(); })();
+  const nyeNow = () => new Date(Date.now() + NYE_FAKE);
+  function nyeTarget(now) { // nächste Mitternacht zum Jahreswechsel, bzw. die gerade vergangene
+    const y = now.getMonth() === 0 ? now.getFullYear() : now.getFullYear() + 1;
+    return new Date(y, 0, 1, 0, 0, 0, 0);
+  }
+  function nyeOn(now = nyeNow()) {
+    const m = (nyeTarget(now) - now) / 60000;
+    return m <= 7 * 60 && m > -60;
+  }
+  // Raketen pro Sekunde, abhängig von den Minuten bis Mitternacht (negativ = danach)
+  function nyeRate(m) {
+    if (m > 0) return 0.02 + 0.08 * Math.exp(-m / 90) + 0.9 * Math.exp(-m / 8);
+    const a = -m;
+    if (a < 3) return 3.2;
+    return 0.03 + 2.4 * Math.exp(-(a - 3) / 7);
+  }
+  const NYE_COL = [[255, 210, 130], [255, 160, 180], [170, 210, 255], [200, 170, 255], [255, 240, 210], [140, 230, 200]];
+  const nye = { raf: 0, last: 0, acc: 0, rockets: [], sparks: [], w: 0, h: 0, ctx: null, dpr: 1, lastText: '' };
+  function nyeFit() {
+    const c = $('nye-fx'), dpr = PANEL ? 1 : Math.min(1.5, window.devicePixelRatio || 1);
+    const w = c.clientWidth, h = c.clientHeight;
+    if (w !== nye.w || h !== nye.h || dpr !== nye.dpr) { nye.w = w; nye.h = h; nye.dpr = dpr; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); nye.ctx = c.getContext('2d'); nye.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  }
+  function nyeLaunch(power) {
+    const s0 = Math.min(nye.w, nye.h);
+    const x = nye.w * (0.08 + Math.random() * 0.84);
+    const top = nye.h * (0.12 + Math.random() * (0.38 - 0.12 * power));
+    nye.rockets.push({ x, y: nye.h + 6, vx: (Math.random() - 0.5) * s0 * 0.04, vy: -(nye.h - top) * 1.15, ty: top, col: NYE_COL[Math.floor(Math.random() * NYE_COL.length)], p: power, s0 });
+  }
+  function nyeBurst(r) {
+    const max = PANEL ? 260 : 700;
+    const n = Math.round((PANEL ? 26 : 40) + (PANEL ? 30 : 70) * r.p * Math.random());
+    const sp = r.s0 * (0.26 + 0.26 * r.p) * (0.8 + Math.random() * 0.4) * (PANEL ? 1.3 : 1);
+    const ring = Math.random() < 0.3, col2 = Math.random() < 0.35 ? NYE_COL[Math.floor(Math.random() * NYE_COL.length)] : null;
+    for (let i = 0; i < n && nye.sparks.length < max; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.2, v = sp * (ring ? 0.92 + Math.random() * 0.1 : Math.sqrt(Math.random()));
+      nye.sparks.push({ x: r.x, y: r.y, px: r.x, py: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, ttl: 1.1 + Math.random() * (0.8 + 0.6 * r.p), col: col2 && i % 2 ? col2 : r.col, tw: Math.random() < 0.4 });
+    }
+  }
+  function nyeFrame(ts) {
+    nye.raf = 0;
+    const idle = $('idle'), c = $('nye-fx'), now = nyeNow();
+    if (idle.hidden || !nyeOn(now) || document.visibilityState !== 'visible') { c.classList.remove('on'); nye.rockets = []; nye.sparks = []; idle.classList.remove('nye-final'); return; }
+    const step = PANEL ? 50 : 33;
+    if (ts - nye.last >= step) {
+      const dt = Math.min(0.1, nye.last ? (ts - nye.last) / 1000 : 0.033); nye.last = ts;
+      c.classList.add('on'); nyeFit();
+      const m = (nyeTarget(now) - now) / 60000, rate = nyeRate(m), power = Math.min(1, rate / 1.2);
+      // Gesamthelligkeit: früh am Abend gedämpft, zu Mitternacht voll
+      const alpha = Math.min(1, 0.38 + 0.62 * power);
+      nye.acc += rate * dt * (PANEL ? 0.7 : 1);
+      while (nye.acc >= 1) { nye.acc -= 1; nyeLaunch(power); }
+      if (Math.random() < nye.acc * 0.02) { nye.acc = 0; nyeLaunch(power); }
+      const g = nye.ctx;
+      g.clearRect(0, 0, nye.w, nye.h);
+      g.globalCompositeOperation = 'lighter';
+      // Raketen steigen als schwacher Strich
+      nye.rockets = nye.rockets.filter((r) => {
+        const ny = r.y + r.vy * dt, nx = r.x + r.vx * dt;
+        g.strokeStyle = `rgba(${r.col[0]},${r.col[1]},${r.col[2]},${0.35 * alpha})`; g.lineWidth = 1.4;
+        g.beginPath(); g.moveTo(r.x, r.y); g.lineTo(nx, ny + 10); g.stroke();
+        r.x = nx; r.y = ny; r.vy *= 0.985;
+        if (r.y <= r.ty) { nyeBurst(r); return false; }
+        return true;
+      });
+      const grav = Math.min(nye.w, nye.h) * 0.12;
+      nye.sparks = nye.sparks.filter((p) => {
+        p.life += dt; if (p.life >= p.ttl) return false;
+        p.px = p.x; p.py = p.y; p.vx *= 0.965; p.vy = p.vy * 0.965 + grav * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        const k = 1 - p.life / p.ttl, fl = p.tw ? 0.5 + 0.5 * Math.sin(ts / 45 + p.x) : 1;
+        const a = Math.max(0, k * k * fl * alpha);
+        g.strokeStyle = `rgba(${p.col[0]},${p.col[1]},${p.col[2]},${a})`; g.lineWidth = 1.6;
+        g.beginPath(); g.moveTo(p.px, p.py); g.lineTo(p.x, p.y); g.stroke();
+        return true;
+      });
+      g.globalCompositeOperation = 'source-over';
+      nyeText(now);
+    }
+    nye.raf = requestAnimationFrame(nyeFrame);
+  }
+  function nyeText(now) {
+    const el = $('idle-nye'), idle = $('idle'), t = nyeTarget(now), ms = t - now, s = Math.ceil(ms / 1000);
+    let cls = '', html = '', fin = false;
+    if (ms > 0 && s <= 60) { fin = true; html = `<b>${s}</b>`; cls = 'big'; }
+    else if (ms > 0 && s <= 3600) { const mm = Math.floor(s / 60), ss = s % 60; html = `Noch <b>${mm}:${String(ss).padStart(2, '0')}</b> bis ${t.getFullYear()}`; if (s <= 600) cls = 'big'; }
+    else if (ms > 0) { const h = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60); html = `Noch <b>${h}:${String(mm).padStart(2, '0')} h</b> bis ${t.getFullYear()}`; }
+    else { html = `<b>Prosit ${t.getFullYear()}!</b>`; cls = 'ny'; }
+    if (cls === 'big' && !fin) html = `Noch<b>${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</b>`;
+    const key = cls + html;
+    if (key !== nye.lastText) { nye.lastText = key; el.className = `am-nye ${cls}`; el.innerHTML = html; }
+    el.hidden = false;
+    idle.classList.toggle('nye-final', fin);
+  }
+  function nyeKick() {
+    const on = !$('idle').hidden && nyeOn();
+    if (!on) { $('idle-nye').hidden = true; $('idle').classList.remove('nye-final'); nye.lastText = ''; return; }
+    if (!nye.raf) { nye.last = 0; nye.raf = requestAnimationFrame(nyeFrame); }
+  }
+  setInterval(nyeKick, 5000);
+  document.addEventListener('visibilitychange', nyeKick);
   function updateIdle() {
-    const now = new Date(), idle = $('idle'), night = isIdleNight(now) && Date.now() - lastActive > IDLE_BLACK_MS;
+    const now = new Date(), idle = $('idle'), night = isIdleNight(now) && Date.now() - lastActive > IDLE_BLACK_MS && !nyeOn(now);
     idle.classList.toggle('i-black', night);
     updateWichtel(now, night);
     idleRotate(false);
@@ -8980,7 +9107,7 @@ html.homera[data-hm-scheme="hell"] .ng-col .hm-card { background: rgba(255, 255,
     if (PHONE && !PANEL) return; // am Handy kein Sperrbildschirm (das Wandpanel hat einen)
     if (livePlaying && manual !== true) { idleTimer = setTimeout(sleepNow, IDLE_MS); return; }
     if (PANEL && pnPage !== 'home') { pnPage = 'home'; render(); }
-    closeDetail(); if (camFullId) closeCam(); $('confirm').hidden = true; $('themes').hidden = true; idleRotate(true); updateIdle(); $('idle').hidden = false; document.documentElement.classList.add('is-idle');
+    closeDetail(); if (camFullId) closeCam(); $('confirm').hidden = true; $('themes').hidden = true; idleRotate(true); updateIdle(); $('idle').hidden = false; document.documentElement.classList.add('is-idle'); nyeKick();
   }
   // Präsentation: ?demo&ruhe zeigt sofort den Ruhebildschirm
   if (DEMO && new URLSearchParams(location.search).has('ruhe')) setTimeout(() => sleepNow(true), 900);
