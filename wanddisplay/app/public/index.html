@@ -1,6 +1,6 @@
 <title>Wanddisplay Zuhause</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="dashboard-version" content="2026-12-31-silvester">
+<meta name="dashboard-version" content="2027-01-01-verbraucher">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap">
@@ -3035,6 +3035,17 @@ html.panel #idle .am-nye.big b { font-size: 13vmin; }
 html.panel #idle .am-nye.ny b { font-size: 9.5vmin; -webkit-text-fill-color: #f6d48b; color: #f6d48b; background: none; }
 html.panel #idle.nye-final .am-nye b { font-size: 30vmin; text-shadow: none; }
 html.panel.pidle-a #idle.nye-final .am-time > time, html.panel #idle.nye-final .am-time > time { display: none; }
+
+/* Energie-Check: einzelne Verbraucher (ab 1.31.1) */
+.ec-devs { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line, rgba(255,255,255,.08)); }
+.ec-devs h4 { margin: 0 0 10px; font-size: 14px; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+.ec-dev { display: grid; grid-template-columns: auto minmax(0, 1fr) repeat(3, minmax(74px, auto)); align-items: center; gap: 12px; padding: 8px 0; }
+.ec-dev .ec-i { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--well, rgba(255,255,255,.06)); color: var(--muted); }
+.ec-dev.run .ec-i { background: var(--hm-accent, #2f9d5b); color: #fff; }
+.ec-dev .ec-i svg { width: 19px; height: 19px; }
+.ec-dn { display: grid; min-width: 0; } .ec-dn b { font-size: 15px; } .ec-dn small { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ec-dv { display: grid; text-align: right; } .ec-dv small { font-size: 11.5px; color: var(--muted); } .ec-dv b { font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; } .ec-dv em { font-style: normal; font-size: 12px; color: var(--muted); }
+html.phone .ec-dev, html.homera.phone .ec-dev { grid-template-columns: auto minmax(0, 1fr) auto; } html.phone .ec-dev .ec-dv ~ .ec-dv, html.homera.phone .ec-dev .ec-dv ~ .ec-dv { display: none; }
 </style>
 <script>document.documentElement.lang = "de"; try { var t = /[?&]modus=klassisch/.test(location.search) ? (localStorage.getItem('theme') || 'nacht') : 'nacht', au = localStorage.getItem('themeAuto') === '1', n = new Date(), h = n.getHours() + n.getMinutes() / 60; document.documentElement.dataset.theme = (au && t !== 'nacht' && (h >= 20.5 || h < 6.5)) ? 'nacht' : t; } catch (e) { document.documentElement.dataset.theme = 'nacht'; }</script>
 
@@ -4459,7 +4470,16 @@ html.panel.pidle-a #idle.nye-final .am-time > time, html.panel #idle.nye-final .
     if (!r) return '<div class="card glass ec"><div class="c-head"><h3>Energie-Check</h3></div><p class="empty">Wird geladen …</p></div>';
     const n1 = (v) => (v == null ? '–' : nf.format(Math.round(v * 10) / 10));
     const days = r.days || [], y = r.yesterday;
-    if (!r.ready) return `<div class="card glass ec"><div class="c-head"><h3>Energie-Check</h3></div><p class="empty">${esc(r.problem || `Sammle den Verlauf aus dem SolarEdge-Portal … (${days.length} Tage)`)}</p></div>`;
+    // Einzelne Verbraucher mit eigenem Zähler (Energie-Dashboard in Home Assistant, ab 1.31.1)
+    const eur = (v) => `${Number(v).toLocaleString('de-AT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+    const kw = (v) => (v == null ? '–' : `${nf.format(Math.round(v * 100) / 100)} kWh`);
+    const devs = (r.devices || []).map((d) => `<div class="ec-dev${d.running ? ' run' : ''}"><span class="ec-i">${svg(/trockner|wasch/i.test(d.name) ? 'washer' : 'outlet', 2)}</span>
+      <span class="ec-dn"><b>${esc(d.name)}</b><small>${d.running ? `läuft · ${fmtW(d.power)}` : 'aus'}${d.since ? ` · gemessen ab ${tFmt.format(new Date(d.since))}` : ''}</small></span>
+      <span class="ec-dv"><small>heute</small><b>${kw(d.today)}</b>${d.costToday != null && d.today > 0.05 ? `<em>≈ ${eur(d.costToday)}</em>` : ''}</span>
+      <span class="ec-dv"><small>gestern</small><b>${kw(d.yesterday)}</b></span>
+      <span class="ec-dv"><small>${d.weekDays >= 7 ? '7 Tage' : d.weekDays ? `${d.weekDays} ${d.weekDays === 1 ? 'Tag' : 'Tage'}` : '7 Tage'}</small><b>${kw(d.week)}</b></span></div>`).join('');
+    const devHtml = devs ? `<div class="ec-devs"><h4>Einzelne Verbraucher</h4>${devs}</div>` : '';
+    if (!r.ready) return `<div class="card glass ec"><div class="c-head"><h3>Energie-Check</h3></div><p class="empty">${esc(r.problem || `Sammle den Verlauf aus dem SolarEdge-Portal … (${days.length} Tage)`)}</p>${devHtml}</div>`;
     const tips = (r.tips || []).map((t) => `<div class="ec-tip ${t.level}"><span class="ec-i">${svg(EC_ICON[t.icon] || 'info', 2)}</span><span><b>${esc(t.title)}</b><small>${esc(t.text)}</small></span></div>`).join('');
     // 30 Tage: Verbrauch als Balken (PV-Anteil hell), Strich = bei der Temperatur üblich
     const W = 600, H = 150, pad = 18, max = Math.max(10, ...days.map((d) => Math.max(d.use || 0, d.expected || 0))) * 1.08;
@@ -4482,6 +4502,7 @@ html.panel.pidle-a #idle.nye-final .am-time > time, html.panel #idle.nye-final .
       <div class="ec-grid"><div class="ec-tips">${tips || '<p class="empty">Alles im üblichen Rahmen.</p>'}</div>
         <div class="ec-right"><div class="ec-kpis">${kpis}</div><svg class="ec-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Verbrauch der letzten 30 Tage">${bars}</svg>
         ${r.model && r.model.perDegree > 0.2 ? `<p class="ec-note">Wärmepumpe: je Grad kälter etwa ${n1(r.model.perDegree)} kWh mehr am Tag · Preis ${nf.format(Math.round(r.price.import * 100))} ct/kWh</p>` : ''}</div></div>
+      ${devHtml}
     </div>`;
   }
   function demoInsights() {
@@ -4490,7 +4511,7 @@ html.panel.pidle-a #idle.nye-final .am-time > time, html.panel #idle.nye-final .
       out.push({ date: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, use, pv, exp: 0, expected: exp, temp, base: 950, peak: 7200, peakAt: '18:15', self: 1 }); }
     const y = { ...out[out.length - 1], base: 1420, peak: 11800 };
     out[out.length - 1] = y;
-    return { ready: true, days: out, yesterday: y, model: { perDegree: 1.6 }, price: { import: 0.22, export: 0.1 }, tips: [
+    return { ready: true, days: out, yesterday: y, model: { perDegree: 1.6 }, price: { import: 0.22, export: 0.1 }, devices: [{ key: 't', name: 'Wäschetrockner', today: 2.41, yesterday: 0, week: 7.86, weekDays: 7, power: 2140, running: true, costToday: 0.53, since: null }], tips: [
       { level: 'alert', icon: 'flame', title: 'Gestern 9 kWh mehr als üblich', text: '37 kWh bei 1,2 °C – sonst wären bei dieser Temperatur etwa 28 kWh normal (+32 %, rund 1,98 €). Lief etwas außer der Reihe (E-Auto, Sauna, Heizstab)? Sonst Wärmepumpe/Warmwasser prüfen.' },
       { level: 'alert', icon: 'bolt', title: 'Lastspitze 11,8 kW um 18:15', text: 'Deine Anschlussleistung ist 8 kW. Liefen da mehrere große Verbraucher gleichzeitig (Wärmepumpe, Backofen, Waschmaschine, E-Auto)? Nacheinander statt gleichzeitig schont das Netz.' },
       { level: 'tip', icon: 'sun', title: 'Morgen sonnig – Geräte mittags starten', text: 'Etwa 6 Sonnenstunden, rund 9 kWh PV erwartet. Geschirrspüler und Waschmaschine zwischen 11 und 14 Uhr laufen lassen – je Waschgang etwa 0,18 € günstiger als am Abend.' },
@@ -7819,7 +7840,7 @@ html.panel.pidle-a #idle.nye-final .am-time > time, html.panel #idle.nye-final .
       setTimeout(refresh, 700);
     } catch (err) { pending.delete(id); toast(err.message); refresh(); }
   }
-  const toggle = (d) => { hmCountUse(d.id); if (HOMERA) hmToggleToast(d); return send(d.id, [['On', !d.on]], { on: !d.on }); };
+  const toggle = (d) => { if (d.readonly) { toast(`${d.name} ist hier nur zur Anzeige.`); return; } hmCountUse(d.id); if (HOMERA) hmToggleToast(d); return send(d.id, [['On', !d.on]], { on: !d.on }); };
   function setLevel(d, pct) {
     hmCountUse(d.id);
     pct = Math.round(clamp(pct, 0, 100));

@@ -19,9 +19,10 @@ const sum = (a) => a.reduce((s, v) => s + (v || 0), 0);
 const kwh = (a) => (a && a.some((v) => v != null) ? sum(a) * 0.25 / 1000 : null);
 const median = (a) => { const b = a.filter((v) => v != null && Number.isFinite(v)).sort((x, y) => x - y); if (!b.length) return null; const m = Math.floor(b.length / 2); return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
 const r1 = (v) => (v == null ? null : Math.round(v * 10) / 10);
+const r2 = (v) => (v == null ? null : Math.round(v * 100) / 100);
 const hhmm = (i) => `${String(Math.floor(i / 4)).padStart(2, '0')}:${String((i % 4) * 15).padStart(2, '0')}`;
 
-function createInsights({ portal, weather: wcfg, dataDir, prices = {}, notify = null, log = console.log }) {
+function createInsights({ portal, weather: wcfg, dataDir, prices = {}, notify = null, meters = null, log = console.log }) {
   const file = path.join(dataDir || process.env.DASHBOARD_DATA || __dirname, 'energy-days.json');
   const price = { import: Number(prices.import) || 0.22, export: Number(prices.export) || 0.10 };
   let days = {}; // "YYYY-MM-DD" -> { pv, use, imp, exp }
@@ -29,6 +30,43 @@ function createInsights({ portal, weather: wcfg, dataDir, prices = {}, notify = 
   let wx = { at: 0, temp: {}, sun: {}, rad: {} }, lastFetch = 0, busy = false, lastError = '', pushed = {};
   try { pushed = JSON.parse(fs.readFileSync(`${file}.push`, 'utf8')); } catch { /* noch nichts */ }
   let cache = null, cacheKey = '';
+  // Einzelne Verbraucher mit eigenem Zähler (ab 1.31.1, z. B. Wäschetrockner an einer Eve Energy): die Liste kommt aus dem
+  // Energie-Dashboard von Home Assistant (meters() → [{ key, name, energy, power }], Werte über stateOf). Je Tag merken wir
+  // den Zählerstand um Mitternacht; heute = jetzt − Stand um 0 Uhr.
+  const devFile = `${file.replace(/\.json$/, '')}-devices.json`;
+  let dev = { base: {}, first: {} };
+  try { dev = { base: {}, first: {}, ...JSON.parse(fs.readFileSync(devFile, 'utf8')) }; } catch { /* erster Start */ }
+  function sampleMeters() {
+    if (!meters) return;
+    let list; try { list = meters.list() || []; } catch { return; }
+    const today = isoDay(new Date()); let changed = false;
+    for (const m of list) {
+      const v = meters.value(m.energy); if (v == null) continue;
+      dev.base[today] = dev.base[today] || {};
+      if (dev.base[today][m.key] == null) { dev.base[today][m.key] = v; if (!dev.first[m.key]) dev.first[m.key] = Date.now(); changed = true; }
+    }
+    if (changed) {
+      const keys = Object.keys(dev.base).sort(); for (const k of keys.slice(0, Math.max(0, keys.length - 70))) delete dev.base[k];
+      try { fs.writeFileSync(devFile, JSON.stringify(dev)); } catch (e) { log(`Energie-Check: Speichern fehlgeschlagen (${e.message})`); }
+    }
+  }
+  setInterval(sampleMeters, 60 * 1000); setTimeout(sampleMeters, 20 * 1000);
+  function meterStats() {
+    if (!meters) return [];
+    let list; try { list = meters.list() || []; } catch { return []; }
+    const today = isoDay(new Date()), yday = addDays(today, -1), d0 = new Date(); d0.setHours(0, 5, 0, 0);
+    return list.map((m) => {
+      const now = meters.value(m.energy), w = m.power ? meters.value(m.power) : null;
+      const b0 = dev.base[today] && dev.base[today][m.key], b1 = dev.base[yday] && dev.base[yday][m.key];
+      const todayK = now != null && b0 != null ? Math.max(0, now - b0) : null;
+      const ydayK = b0 != null && b1 != null ? Math.max(0, b0 - b1) : null;
+      let week = 0, wdays = 0;
+      for (let n = 1; n <= 7; n++) { const a = dev.base[addDays(today, -n + 1)], b = dev.base[addDays(today, -n)]; if (a && b && a[m.key] != null && b[m.key] != null) { week += a[m.key] - b[m.key]; wdays++; } }
+      return { key: m.key, name: m.name, today: r2(todayK), yesterday: r2(ydayK), week: wdays ? r2(week) : null, weekDays: wdays,
+        power: w != null ? Math.round(w) : null, running: w != null && w > 30, costToday: todayK != null ? r2(todayK * price.import) : null,
+        since: dev.first[m.key] && dev.first[m.key] > d0.getTime() && !b1 ? new Date(dev.first[m.key]).toISOString() : null };
+    });
+  }
 
   function save() {
     const keys = Object.keys(days).sort();
@@ -92,7 +130,8 @@ function createInsights({ portal, weather: wcfg, dataDir, prices = {}, notify = 
     return { a, b, mad: median(resid) || 1, n, at: (t) => Math.max(0, a + b * t) };
   }
 
-  function compute() {
+  function compute() { return { ...computeDays(), devices: meterStats() }; }
+  function computeDays() {
     const key = `${Object.keys(days).length}|${wx.at}|${isoDay(new Date())}`;
     if (cache && cacheKey === key) return cache;
     const today = isoDay(new Date()), yday = addDays(today, -1), tomorrow = addDays(today, 1);
@@ -131,7 +170,7 @@ function createInsights({ portal, weather: wcfg, dataDir, prices = {}, notify = 
     if (sunT != null && sunT >= 4 && (pvTomorrow == null || pvTomorrow >= 6)) {
       const save = 1.5 * (price.import - price.export);
       tips.push({ level: 'tip', icon: 'sun', title: 'Morgen sonnig – Geräte mittags starten',
-        text: `Etwa ${Math.round(sunT)} Sonnenstunden${pvTomorrow != null ? `, rund ${Math.round(pvTomorrow)} kWh PV erwartet` : ''}. Geschirrspüler und Waschmaschine zwischen 11 und 14 Uhr laufen lassen – je Waschgang etwa ${eur(save)} günstiger als am Abend.${seasonSnap(tomorrow) ? ' Dazu gilt 10–16 Uhr der günstigere Sommer-Netzpreis (SNAP).' : ''}` });
+        text: `Etwa ${Math.round(sunT)} Sonnenstunden${pvTomorrow != null ? `, rund ${Math.round(pvTomorrow)} kWh PV erwartet` : ''}. ${meterNames().length ? `Geschirrspüler, Waschmaschine und ${meterNames().join(', ')}` : 'Geschirrspüler und Waschmaschine'} zwischen 11 und 14 Uhr laufen lassen – je Waschgang etwa ${eur(save)} günstiger als am Abend.${seasonSnap(tomorrow) ? ' Dazu gilt 10–16 Uhr der günstigere Sommer-Netzpreis (SNAP).' : ''}` });
     }
     // 5. Einspeisung, die man selbst hätte nutzen können
     if (y && y.exp != null && y.exp > 3 && y.self != null && y.self < 0.6) {
@@ -155,6 +194,7 @@ function createInsights({ portal, weather: wcfg, dataDir, prices = {}, notify = 
     cacheKey = key;
     return cache;
   }
+  function meterNames() { try { return meters ? (meters.list() || []).map((m) => m.name) : []; } catch { return []; } }
   function nfk(v) { return v == null ? '–' : (Math.round(v * 10) / 10).toLocaleString('de-AT'); }
   function nft(t) { return t == null ? '–' : `${(Math.round(t * 10) / 10).toLocaleString('de-AT')} °C`; }
   function seasonSnap(day) { const m = Number(day.slice(5, 7)); return m >= 4 && m <= 9; }

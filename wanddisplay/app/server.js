@@ -94,6 +94,7 @@ const weather = config.weather && config.weather.lat != null ? require('./weathe
 const insights = config.energyCheck && solar && solar.fetchDay ? require('./energyinsights').createInsights({
   portal: solar, weather: config.weather, dataDir: process.env.DASHBOARD_DATA || __dirname,
   prices: { import: config.energyCheck.importPrice, export: config.energyCheck.exportPrice },
+  meters: ha ? { list: () => ha.energyMeters(), value: (eid) => ha.numState(eid) } : null,
   notify: ha && /^notify\.[a-z0-9_]+$/.test(String(config.energyCheck.notify || '')) ? ({ title, message }) => ha.callService('notify', config.energyCheck.notify.slice(7), { title, message, data: { tag: 'energie-check' } }) : null,
 }) : null;
 
@@ -188,6 +189,7 @@ function cleanDevices(map) {
     if (!id || id.length > 200 || !v || typeof v !== 'object') continue;
     const e = {};
     if (v.hide === true) e.hide = true;
+    if (v.readonly === true) e.readonly = true; // nur Anzeige: kein Ein/Aus (z. B. Wäschetrockner-Steckdose)
     if (typeof v.name === 'string' && v.name.trim()) e.name = v.name.trim().slice(0, 80);
     if (typeof v.room === 'string' && v.room.trim()) e.room = v.room.trim().slice(0, 60);
     if (Object.keys(e).length) out[id] = e;
@@ -203,6 +205,7 @@ function applyDeviceList(rooms) {
       const e = map[d.id];
       if (!e) return true;
       if (e.hide) return false;
+      if (e.readonly) d.readonly = true;
       if (e.name) { d.name = e.name; d.devName = e.name; }
       if (e.room && e.room !== r.name) { moves.push([e.room, d]); return false; }
       return true;
@@ -909,6 +912,7 @@ async function loadDevices(force = false) {
 
 async function setCharacteristic(id, characteristic, value) {
   if (typeof characteristic !== 'string' || !characteristic) throw new HttpError(400, 'Eigenschaft fehlt.');
+  if (characteristic === 'On' && settings.devices && settings.devices[id] && settings.devices[id].readonly) throw new HttpError(403, 'Dieses Gerät ist im Wanddisplay nur zur Anzeige.');
   if (String(id).startsWith('ha:')) {
     if (!ha) throw new HttpError(404, 'Home Assistant ist nicht eingerichtet.');
     try { await ha.set(id, characteristic, value); cache.at = 0; return { id, characteristic, value }; } catch (err) { throw new HttpError(err.status && err.status < 500 ? err.status : 502, err.message); }

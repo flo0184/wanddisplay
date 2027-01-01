@@ -188,6 +188,26 @@ function createHA(cfg = {}) {
     }
     return map;
   }
+  // Einzelverbraucher aus dem Energie-Dashboard (ab 1.31.1): [{ key, name, energy, power }]. Die Leistung (W) ist der
+  // Leistungssensor am selben Gerät. Alle 10 min neu gelesen.
+  let energyDev = { at: 0, list: [] };
+  function energyMeters() {
+    if (Date.now() - energyDev.at > 10 * 60 * 1000 && wsOk) {
+      energyDev.at = Date.now();
+      wsRequest({ type: 'energy/get_prefs' }, 15000).then((r) => {
+        energyDev.list = ((r && r.device_consumption) || []).map((d) => {
+          const e = d.stat_consumption; if (!/^sensor\./.test(String(e || ''))) return null;
+          const st = states.get(e), dv = (meta.get(e) || {}).device;
+          let power = null;
+          if (dv) for (const [eid, s2] of states) { const a2 = s2.attributes || {}; if (eid.startsWith('sensor.') && a2.device_class === 'power' && (meta.get(eid) || {}).device === dv) { power = eid; break; } }
+          const name = d.name || (meta.get(e) || {}).devName || ((st && st.attributes && st.attributes.friendly_name) || e);
+          return { key: e.slice(7), name, energy: e, power };
+        }).filter(Boolean);
+      }).catch(() => { energyDev.at = Date.now() - 9 * 60 * 1000; });
+    }
+    return energyDev.list;
+  }
+  function numState(eid) { const st = states.get(eid); return st ? num(st.state) : null; }
   // „my“-Position (Somfy io): eigener Knopf am selben Gerät, z. B. button.terrasse_zip_1_meine_position
   function myButtonFor(eid) {
     const dev = (meta.get(eid) || {}).device;
@@ -470,7 +490,7 @@ function createHA(cfg = {}) {
     return { version: cfgInfo.version, location: cfgInfo.location_name, rooms: rooms() };
   }
 
-  return { stateOf: (eid) => states.get(eid) || null, rooms, moods, moodsOff, moodEditor, saveMood, previewLamp, set, probe, browseMedia, playMedia, fetchImage, mediaPlayers, assist, callService: call, status: () => ({ live: wsOk, error: lastError, changed }) };
+  return { energyMeters, numState, stateOf: (eid) => states.get(eid) || null, rooms, moods, moodsOff, moodEditor, saveMood, previewLamp, set, probe, browseMedia, playMedia, fetchImage, mediaPlayers, assist, callService: call, status: () => ({ live: wsOk, error: lastError, changed }) };
 }
 
 // Radiosender ermitteln: media_channel, sonst Stream-Adresse (z. B. „…orf-live…/oe3…“) mit der Senderliste des Lautsprechers abgleichen
